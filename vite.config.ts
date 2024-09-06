@@ -1,0 +1,90 @@
+import { fileURLToPath, URL } from 'node:url'
+
+import { defineConfig, loadEnv } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import CompressionPlugin from 'vite-plugin-compression'
+
+const timestamp = new Date().getTime()
+
+// https://vitejs.dev/config/
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname);
+  console.log('env', env, 'mode', mode)
+  return {
+    plugins: [
+      vue(), 
+      vueJsx(),
+      /** gzip压缩 生产环境生成 .gz 文件 */
+      CompressionPlugin({
+        verbose: true,
+        disable: false,
+        threshold: 10240,
+        algorithm: 'gzip',
+        ext: '.gz',
+      }),
+    ],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url))
+      }
+    },
+    server: {
+      host: '0.0.0.0',
+      port: 3100,
+      open: true,
+      https: false,
+      proxy: {
+        '/wikiapi': {
+          target: env.VITE_PROXY_URL,
+          changeOrigin: true,
+          pathRewrite: {
+            '^/wikiapi': '/wikiapi'
+          },
+        }
+      }
+    },
+    css:{
+      preprocessorOptions:{
+        less: {
+          javascriptEnabled: true,
+          modifyVars: {
+            // 可以在项目中使用antdv定义的less变量
+            hack: `true; @import 'ant-design-vue/es/style/themes/default.less'`, // dark.less
+          }
+        },
+        scss:{
+          additionalData: '@import "@/assets/style/index.scss";'
+        }
+      }
+    },
+    optimizeDeps: {
+      include: ['ant-design-vue', 'lodash-es', '@ant-design/icons-vue'],
+    },
+    // 生产环境打包配置
+    build: {
+      terserOptions: {
+        compress: {
+          // 去除 console debugger
+          drop_console: true,
+          drop_debugger: true,
+        },
+      },
+      rollupOptions: {
+        output: {
+          // 入口文件名
+          entryFileNames: `assets/[name].${timestamp}.js`,
+          // 块文件名
+          chunkFileNames: `assets/[name]-[hash].${timestamp}.js`,
+          // 资源文件名 css 图片等等
+          assetFileNames: `assets/[name]-[hash].${timestamp}.[ext]`,
+        },
+        input: {
+          main: 'index.html',
+          tinymce: 'node_modules/tinymce/tinymce.min.js',
+          // add other TinyMCE resources as needed
+        }
+      }
+    },
+  }
+})

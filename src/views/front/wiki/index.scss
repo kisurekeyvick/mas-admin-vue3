@@ -1,0 +1,151 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/theme.scss';
+
+@mixin boxBgStyle {
+    border-radius: 3px;
+    padding: 12px 8px;
+    overflow: hidden;
+    box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.15);
+    color: #aaa;
+}
+
+.frontWiki-home {
+    height: 100vh;
+    overflow-y: auto;
+
+    .wiki {
+        &-menuList {
+            display: grid;
+            grid-gap: 16px;
+            animation: fadeIn 0.5s;
+            width: 800px;
+            margin: 0 auto;
+    
+            &__item {
+                @include boxBgStyle;
+                // color: #fff;
+                text-align: left;
+                font-size: 14px;
+                padding: 0;
+                cursor: pointer;
+    
+                .subMenu-content {
+                    padding: 12px 8px 12px 0;
+                }
+    
+                .item-border {
+                    border-radius: 5px;
+                    width: 6px;
+                    height: 100%;
+                    float: left;
+                    margin-right: 5px;
+                }
+    
+                .item-title {
+                    text-align: center;
+                    padding: 12px 8px;
+                }
+            }
+    
+            &.firstMenu {
+                position: fixed;
+                top: calc(50% + 55px);
+                left: 50%;
+                transform: translate(-50%, -50%);
+                grid-template-columns: 1fr 1fr;
+            }
+
+            &.hasSubMenu {
+                grid-template-columns: 1fr 1fr 1fr;
+                position: relative;
+                padding: 150px 0;
+    
+                .wiki-menuList__item {
+                    font-size: 14px;
+    
+                    .item-title {
+                        text-align: left;
+                        padding: 0px 8px;
+                    }
+    
+                    .item-subTitle {
+                        font-size: 16px;
+                        color: #333;
+                        font-weight: 600;
+                        margin-bottom: 6px;
+                    }
+    
+                    .item-viewLike {
+                        text-align: right;
+                        display: flex;
+                        flex-direction: row-reverse;
+                        margin-top: 6px;
+                        padding-top: 6px;
+                        font-size: 14px;
+                        border-top: 1px solid #efefef;
+                        line-height: 15px;
+                        height: 15px;
+        
+                        & > div {
+                            margin-left: 6px;
+        
+                            span {
+                                margin-left: 3px;
+                            }
+        
+                            .iconfont {
+                                margin: 0 3px;
+                                font-size: 16px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+.fix-btn {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+
+    &__item {
+        background-color: #fff;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        box-shadow: 0px 0px 8px #a7a5a5;
+        text-align: center;
+        line-height: 35px;
+        margin-bottom: 12px;
+        position: relative;
+        cursor: pointer;
+
+        .anticon {
+            color: #a7a5a5;
+            font-size: 20px;
+        }
+
+        .like-count {
+            background-color: #8e8e8e;
+            color: #fff;
+            border-radius: 12px;
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            line-height: 20px;
+            height: 20px;
+            width: 28px;
+            font-size: 20px;
+            padding: 0 4px;
+        }
+
+        &.select {
+            .anticon {
+                color: $themeColor;
+            }
+        }
+    }
+}
+

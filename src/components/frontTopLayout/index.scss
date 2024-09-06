@@ -1,0 +1,74 @@
+@import '@/assets/style/theme.scss';
+
+.frontTopLayout {
+    padding: 24px 0;
+    display: grid;
+    grid-template-columns: $leftValue 175px 500px 1fr;
+    box-shadow: 0 1px 2px -2px #00000029, 0 3px 6px #0000001f, 0 5px 12px 4px #00000017;
+    position: fixed;
+    width: 100%;
+    z-index: 100;
+    background-color: #fff;
+
+    &__logo {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 24px;
+
+        img {
+            width: 30px;
+            height: 30px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        span {
+            font-weight: 600;
+            font-size: 20px;
+            color: rgba(0, 0, 0, 0.65);
+        }
+    }
+
+    &__linkMenu {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-right: 24px;
+
+        span {
+            cursor: pointer;
+            margin-right: 12px;
+            padding-bottom: 6px;
+
+            &.select {
+                color: #D42517;
+                border-bottom: 2px solid #D42517;
+            }
+        }
+    }
+
+    &__search {
+        width: 500px;
+        border-radius: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.3);
+        overflow: hidden;
+        height: 60px;
+
+        .search-control {
+            height: 100%;
+
+            &__icon {
+                cursor: pointer;
+                font-size: 24px;
+            }
+        }
+    }
+
+    &__menu {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding-right: 24px;
+    }
+}

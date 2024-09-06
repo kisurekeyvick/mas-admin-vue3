@@ -1,0 +1,34 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/themeV2.scss';
+
+.home-left-picList {
+    padding: 8px 0 24px;
+
+    &_title {
+        // @include blockTitle;
+        @include blockV2Title;
+    }
+
+    .piclist {
+        padding: 0 24px 0 0;
+
+        ::v-deep .ant-skeleton {
+            width: 100%;
+            
+            .ant-skeleton-image {
+                width: 100%;
+                height: 150px;
+            }
+        }
+    }
+
+    ::v-deep .ant-carousel {
+        width: 215px;
+    }
+
+    ::v-deep .ant-image {
+        .ant-image-img {
+            height: 100%;
+        }
+    }
+}

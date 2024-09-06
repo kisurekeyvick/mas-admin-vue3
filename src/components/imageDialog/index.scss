@@ -1,0 +1,67 @@
+@mixin iconBtn {
+    color: #ffffffd9;
+    background: rgba(0,0,0,.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+@mixin iconBox {
+    position: absolute;
+    top: 50%;
+    z-index: 200;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+}
+
+.imageDialog-modal {
+    ::v-deep .ant-modal-close-x {
+        display: none !important;
+    }
+
+    .imageDialog {
+        &.hadPagination {
+
+        }
+
+        &-imgBox {
+            position: relative;
+        }
+    
+        &-left {
+            @include iconBox;
+            left: -100px;
+
+            &_icon {
+                @include iconBtn;
+            }
+        }
+    
+        &-right {
+            @include iconBox;
+            right: -100px;
+
+            &_icon {
+                @include iconBtn;
+            }
+        }
+    
+        &-img {
+            width: 100%;
+        }
+
+        &-close {
+            position: absolute;
+            @include iconBtn;
+            top: -100px;
+            right: -100px;
+        }
+    }
+}
+

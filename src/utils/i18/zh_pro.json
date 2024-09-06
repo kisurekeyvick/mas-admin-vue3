@@ -1,0 +1,15 @@
+{
+    "login": {
+        "title": "上海地铁基本词条"
+    },
+    "front": {
+        "home": {
+            "title": "上海地铁基本词条"
+        }
+    },
+    "components": {
+        "frontTopLayout": {
+            "title": "上海地铁基本词条"
+        }
+    }
+}

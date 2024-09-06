@@ -1,0 +1,40 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/themeV2.scss';
+
+
+.wiki-Anchor {
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ebebed;
+
+    &_title {
+        // @include blockTitle;
+        @include blockV2Title;
+    }
+
+    &_list {
+        padding-right: 24px;
+
+        &-item {
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 4px;
+            display: block;
+            color: #333;
+
+            span {
+                padding: 3px 12px;
+                border-radius: 2px;
+                font-weight: 600;
+                display: block;
+                text-align: center;
+            }
+
+            &:hover, &.active {
+                span {
+                    // background-color: rgba(255,246,26,0.5);
+                    background-color: $themeColorOpacity;
+                }
+            }
+        }
+    }
+}

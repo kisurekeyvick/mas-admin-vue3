@@ -1,0 +1,74 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/theme.scss';
+
+.search {
+    min-height: 100vh;
+    background-color: #f4f4f4;
+
+    &-top {
+    }
+
+    &-info {
+        padding: 24px 24px 24px $leftValue;
+        animation: fadeInUpBig 0.5s;
+
+        span {
+            font-weight: 600;
+            font-size: 16px;
+        }
+    }
+
+    &-skeleton {
+        padding: 110px 124px 24px $leftValue;
+    }
+
+    &-result {
+        padding-top: 110px;
+    }
+
+    &-list {
+        padding: 0 48px 24px calc($leftValue - 24px);
+        animation: fadeInUpBig 0.7s;
+        width: 1200px;
+
+        &__item {
+            margin-bottom: 24px;
+            cursor: pointer;
+            padding: 12px 24px;
+
+            &:hover {
+                background: #fafafa;
+                box-shadow: 0 1px 2px -2px #00000029, 0 3px 6px #0000001f, 0 5px 12px 4px #00000017;
+            }
+
+            .list-item {
+                &__title {
+                    color: #333;
+
+                    &-content {
+                        border-bottom: 1px solid #ececec;
+                        display: inline-block;
+                        padding-bottom: 12px;
+                    }
+
+                    &-simpleDescTitle {
+                        margin-bottom: 12px;
+                        display: inline-block;
+                    }
+                }
+
+                &__simpleDesc {
+                    color: #70757a;
+                    font-size: 12px;
+                    padding: 12px 0;
+                }
+            }
+        }
+    }
+
+    &-pagination {
+        padding: 0 48px 48px calc($leftValue - 8px);
+
+        @include paginationStyle;
+    }
+}

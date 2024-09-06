@@ -1,0 +1,15 @@
+{
+    "login": {
+        "title": "内测词条"
+    },
+    "front": {
+        "home": {
+            "title": "内测词条"
+        }
+    },
+    "components": {
+        "frontTopLayout": {
+            "title": "内测词条"
+        }
+    }
+}

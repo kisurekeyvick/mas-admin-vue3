@@ -1,0 +1,22 @@
+export interface IMenu {
+    title: string;  
+    key: string;
+    icon?: string
+}
+
+export interface ISearchChangeParmas {
+    action: string
+    payload: any
+}
+
+export interface ISearchItem {
+    id: string
+    brief: any
+    termName: string
+    [key: string]: any
+}
+
+export const enum topMenuEnum {
+    WIKI = 'wiki',
+    DICT = 'dict'
+} 

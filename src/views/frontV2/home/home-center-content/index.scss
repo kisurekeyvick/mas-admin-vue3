@@ -1,0 +1,19 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/themeV2.scss';
+
+.home-center-content {
+    .block-title {
+        @include blockTitle;
+    }
+
+    .wiki-content {
+        &__item {
+            border-bottom: 1px solid #ebebed;
+            margin-bottom: 24px;
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+    }
+}

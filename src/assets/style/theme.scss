@@ -1,0 +1,23 @@
+$themeColor: #D42517;
+$leftValue: 224px;
+$labelColor: #8e8e8e;
+$contentColor: #585858;
+
+@mixin paginationStyle {
+    ::v-deep .ant-pagination {
+        .ant-pagination-item-active {
+            border-color: $themeColor;
+
+            a {
+                color: $themeColor;
+            }
+        }
+
+        .ant-pagination-item:hover a,
+        .ant-pagination-item-link:hover,
+        .ant-pagination-jump-next:hover span,
+        .ant-pagination-jump-prev:hover span {
+            color: $themeColor;
+        }
+    }
+}
