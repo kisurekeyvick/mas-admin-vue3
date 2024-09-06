@@ -1,0 +1,35 @@
+.analyer {
+    &-search {
+
+    }
+
+    &-center {
+
+    }
+
+    &-bottom {
+
+    }
+
+    &-fixed {
+        &_item {
+            position: fixed;
+            right: 24px;
+            bottom: 150px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px -4px #00000029, 0 6px 12px #0000001f, 0 10px 24px 8px #00000017;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            &.calculator {
+                right: 48px;
+                font-size: 40px;
+                padding-left: 2px;
+            }
+        }
+    }
+}
