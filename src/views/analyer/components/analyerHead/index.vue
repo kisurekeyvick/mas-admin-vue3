@@ -1,0 +1,268 @@
+<template>
+    <div class="analyer-HeadControl">
+        <div class="search-input"
+            :class="[
+                activeMenuKey !== topMenuEnum.SHARE ? 'whiteBg' : ''
+            ]"
+        >
+            <div 
+                class="inline-search"
+                :class="[
+                    canShowSearchResultList ? 'showList' : 'noList'
+                ]"
+                id="FRONTV2_SEARCH_CONTROL"
+            >
+                <a-input
+                    class="search-control"
+                    size="large"
+                    v-model:value="searchInfo.keywords" 
+                    placeholder="请输入"
+                    @focus="handleInputFocus"
+                    @blur="handleInputBlur"
+                    @change="handleInputChange"
+                    :bordered="false"
+                    :loading="searchInfo.loading" >
+                    <template #suffix>
+                        <span 
+                            class="search-control__icon" 
+                        >
+                            <search-outlined />
+                        </span>
+                    </template>
+                </a-input>
+
+                <div class="inline-search_border" />
+
+                <div 
+                    class="fixSearchList"
+                    :class="[
+                        canShowSearchResultList ? 'show' : 'hide'
+                    ]"
+                >
+                    <template v-if="searchInfo.loading">
+                        <div class="searchItem">
+                            <a-skeleton active />
+                        </div>
+                    </template>
+                    <template v-else>
+                        <template
+                            v-for="searchItem in searchResultList"
+                            :key="searchItem.id"
+                        >
+                            <div 
+                                class="searchItem"
+                                @click="handleSelectSearchItem(searchItem)"
+                            >
+                                <span class="searchItem-icon">
+                                    <search-outlined />
+                                </span>
+
+                                <span class="searchItem-keyword">
+                                    {{ searchItem.termName }}
+                                </span>
+                                
+                                <span class="searchItem-brief">
+                                    {{ searchItem.brief || '' }}
+                                </span>
+                            </div>
+                        </template>
+
+                        <template v-if="searchResultList.length === 0">
+                            <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" />
+                        </template>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-menu">
+            <template
+                v-for="menu in topMenuList"
+                :key="menu.key"
+            >
+                <p 
+                    class="search-menu_item"
+                    :class="[
+                        menu.key,
+                        menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'whiteBg' : '',
+                        menu.key === activeMenuKey ? 'active' : '',
+                    ]"
+                    @click="handleSwitchTopMenu(menu)"
+                >
+                    <IconFont class="icon-font" :type="menu.icon" />
+                    {{ menu.title }}
+                </p>
+            </template>
+        </div>
+
+        <div class="switch-account">
+            <div class="switch-account_left">
+                <img  class="baseImg" :src="usePicture('companyLogo')" />
+            </div>
+            <div class="switch-account_right">
+                <FrontTopRightMenu />
+            </div>
+        </div>
+    </div>
+</template>
+<script lang="ts" setup>
+import {
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+} from 'vue';
+import { SearchOutlined } from '@ant-design/icons-vue';
+import IconFont from '@/components/routerIcon/index';
+import FrontTopRightMenu from '@/components/frontTopRightMenu/index.vue';
+import { Empty } from 'ant-design-vue';
+import { cloneDeep } from 'lodash';
+import { useRouter } from 'vue-router';
+import { isProEnv } from '@/utils/common';
+import apis from '@/api';
+import { useAppStore } from '@/stores/app.ts';
+import { usePicture } from '@/utils/i18/index.ts';
+import type { IMenu, ISearchItem } from './config';
+import { topMenuEnum } from './config';
+
+/** app Store */
+const appStore = useAppStore();
+const router = useRouter();
+/** 环境 */
+const proEnv = ref<boolean>(isProEnv());
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+/** 传递的参数 */
+const props = defineProps<{
+    searchType: string
+}>();
+
+const appNavitageQueryInfo = appStore.appNavitageQueryInfo;
+const searchMenuKey = ref<string>(appNavitageQueryInfo?.query || 'SHARE');
+/** 搜索查询结果选项 */
+const searchResultList = ref<Array<ISearchItem>>([]);
+/** 是否展示查询结果 */
+const canShowSearchResultList = ref<boolean>(false);
+
+/**
+ * @desc 查询参数
+ */
+ const searchInfo = reactive<{
+    loading: boolean
+    keywords: string
+}>({
+    loading: false,
+    keywords: ''
+});
+
+/** 顶部菜单 */
+const topMenuList = ref<Array<IMenu>>([
+    { title: 'COMET', key: topMenuEnum.COMET, icon: 'icon-lib' },
+    { title: 'CAMET', key: topMenuEnum.CAMET, icon: 'icon-lib' },
+    { title: 'SHARE', key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
+]);
+const activeMenuKey = ref<string>(topMenuEnum.SHARE);
+
+/**
+ * @function
+ * @desc 切换顶部菜单
+ */
+const handleSwitchTopMenu = (menu: IMenu) => {
+    if (menu.key === activeMenuKey.value) {
+        /**
+         * @desc 优化，重复点击，就没必要再执行如下操作
+         */
+        return;
+    }
+
+    activeMenuKey.value = menu.key;
+    Object.assign(searchInfo, { keywords: '' });
+
+    /**
+     * @desc 向外部推送change事件
+     */
+    emit('change', {
+        action: 'topMenu',
+        payload: {
+            menu: menu.key
+        }
+    });
+}
+
+/**
+ * @function
+ * @desc 聚集焦点
+ */
+ const handleInputFocus = () => {
+    if (!searchInfo.keywords) {
+        searchResultList.value = [];
+        canShowSearchResultList.value = false;
+    } else {
+        canShowSearchResultList.value = true;
+    }
+}
+
+/**
+ * @function
+ * @desc 失去焦点
+ */
+const handleInputBlur = () => {
+    setTimeout(() => {
+        canShowSearchResultList.value = false;
+    }, 100);
+}
+
+/**
+ * @function
+ * @desc 输入内容发生变化
+ * @param event 
+ */
+const handleInputChange = (event: any) => {
+    const value = event.target.value.trim();
+    if (!value) {
+        searchResultList.value = [];
+        canShowSearchResultList.value = false;
+        return;
+    } else {
+        canShowSearchResultList.value = true;
+    }
+
+    Object.assign(searchInfo, { loading: true });
+
+    apis.fastSearch({
+        size: 5,
+        keyword: value,
+        query: searchMenuKey.value,
+        type: activeMenuKey.value
+    }).then((res: any) => {
+        if (res.code === 0) {
+            searchResultList.value = res.data;
+        }
+    }).finally(() => {
+        Object.assign(searchInfo, { loading: false });
+    });
+}
+
+/**
+ * @function
+ * @desc 选择查询结果项
+ * @param searchItem 
+ */
+ const handleSelectSearchItem = (searchItem: ISearchItem) => {
+    searchInfo.keywords = searchItem.termName;
+    searchResultList.value = [cloneDeep(searchItem)];
+
+    emit('change', {
+        action: 'search',
+        payload: {
+            ...searchItem
+        }
+    });
+}
+
+</script>
+<script lang="ts">
+export default { name: 'AnalyerHead' };
+</script>
+<style lang="scss" scoped>
+@import './index.scss';
+</style>

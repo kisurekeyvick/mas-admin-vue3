@@ -1,7 +1,9 @@
 <template>
     <div class="analyer">
         <div class="analyer-search">
-
+          <AnalyerHead 
+            @change="handleSearchChange"
+          />
         </div>
         <div class="analyer-center">
 
@@ -24,7 +26,7 @@
         </div>
 
         <template v-if="calculatorProps.show">
-          <Calculator 
+          <AnalyerCalculator 
             @close="handleCloseCalculator"
           />
         </template>
@@ -36,7 +38,8 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import { useRouter } from 'vue-router';
-import Calculator from '@/views/analyer/components/calculator/index.vue';
+import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
+import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 
 const router = useRouter();
 /** 获取查询参数 */
@@ -50,6 +53,15 @@ const calculatorProps = reactive<{
 }>({
   show: false,
 })
+
+/**
+ * @function
+ * @desc 搜索发生改变
+ * @param payload 
+ */
+const handleSearchChange = (payload: any) => {
+
+}
 
 /**
  * @function
