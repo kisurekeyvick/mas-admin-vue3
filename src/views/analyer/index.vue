@@ -6,6 +6,11 @@
           />
         </div>
         <div class="analyer-center">
+          <div class="analyer-center_config">
+            <AnalyerYearSelect />
+            <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
+            <AnalyerSetting />
+          </div>
           <AnalyerChart />
         </div>
         <div class="analyer-bottom">
@@ -39,8 +44,14 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
+import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
+import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
+import { useAppStore } from '@/stores/app.ts';
+
+/** app Store */
+const appStore = useAppStore();
 
 const router = useRouter();
 /** 获取查询参数 */
@@ -53,7 +64,7 @@ const calculatorProps = reactive<{
   [key: string]: any
 }>({
   show: false,
-})
+});
 
 /**
  * @function

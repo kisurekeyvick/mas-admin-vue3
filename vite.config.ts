@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => {
           modifyVars: {
             // 可以在项目中使用antdv定义的less变量
             hack: `true; @import 'ant-design-vue/es/style/themes/default.less'`, // dark.less
+            'primary-color': '#feaf59',
           }
         },
         scss:{

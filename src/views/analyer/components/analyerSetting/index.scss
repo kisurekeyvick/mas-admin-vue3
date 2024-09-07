@@ -1,0 +1,14 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/themeV2.scss';
+
+.analyer-setting {
+    display: flex;
+    align-items: center;
+
+    .chatView-button {
+        cursor: pointer;
+        margin-left: 24px;
+        font-size: 30px;
+        color: $yellowColor;
+    }
+}

@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { cloneDeep } from 'lodash'
 import { topMenuEnum } from '@/components/frontV2Search/config.ts';
+import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { StorageListEnum } from '@/utils/enums/storage';
 import { localStorage } from '@/utils/storage/index';
 
@@ -51,17 +52,35 @@ export interface IAppNavitageQueryInfo {
 }
 
 export const useAppStore = defineStore('app', () => {
-    // const count = ref(0)
-    // const doubleCount = computed(() => count.value * 2)
-    // function increment() {
-    //   count.value++
-    // }
-  
     // return { count, doubleCount, increment }
     const wikiToken = ref('')
     function updateWikiToken(token: string) {
         wikiToken.value = token;
     }
+
+    /** 图表的title名称 */
+    const appChartTitle = ref<string>('运营里程(公里)指标对比图【mock Data】');
+    function updateChartTitle(title: string) {
+        appChartTitle.value = title;
+    }
+
+    /** 图表的展示类型 */
+    const appChatViewType = ref<string>(chatViewTypeEnum.CHART);
+    function updateChatViewType(viewType: string) {
+        appChatViewType.value = viewType;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
     /** 当前的wikiId */
     const appCurrentWikiId = ref<string>('')
@@ -160,11 +179,16 @@ export const useAppStore = defineStore('app', () => {
         appNavitageQueryInfo.value = queryInfo;
     }
 
-   
+    
 
     return {
         wikiToken,
         updateWikiToken,
+        appChartTitle,
+        updateChartTitle,
+        appChatViewType,
+        updateChatViewType,
+
         appWikiInfo,
         appUpdateWikiInfo,
         appWikiTreeList,

@@ -1,5 +1,10 @@
 <template>
   <a-config-provider 
+    :theme="{
+      token: {
+        colorPrimary: '#f5d998',
+      },
+    }"
     :locale="zhCN"
   >
     <RouterView />
