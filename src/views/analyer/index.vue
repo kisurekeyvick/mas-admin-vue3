@@ -6,7 +6,7 @@
           />
         </div>
         <div class="analyer-center">
-
+          <AnalyerChart />
         </div>
         <div class="analyer-bottom">
 
@@ -39,6 +39,7 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
+import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 
 const router = useRouter();
