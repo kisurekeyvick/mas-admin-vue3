@@ -8,11 +8,19 @@
     cursor: pointer;
     display: grid;
     grid-template-columns: 1fr 30px;
-    grid-gap: 24px;
+    grid-gap: 12px;
 
-    .placeholder-text {
-        color: #ccccd1;
+    .yearSelect-input {
+        width: 200px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
         text-align: left;
+
+        .placeholder-text {
+            color: #ccccd1;
+            text-align: left;
+        }
     }
 
     .select-operation  {
@@ -29,6 +37,40 @@
 
         .select-operation  {
             color: $yellowColor;
+        }
+    }
+}
+
+.yearSelect-modalBox {
+    .add-btn {
+        margin-bottom: 24px;
+    }
+
+    .dateTime-list {
+        max-height: 500px;
+        overflow-y: auto;
+
+        &_item {
+            padding: 12px 0;
+            border-top: 1px solid #f0f0f0;
+            display: grid;
+            grid-template-columns: 1fr 60px;
+
+            .item-operationList {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                font-size: 20px;
+                color: $yellowColor;
+
+                .operation-item {
+                    margin-left: 12px;
+
+                    &.delete {
+                        color: $redColor;
+                    }
+                }
+            }
         }
     }
 }

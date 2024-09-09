@@ -7,7 +7,9 @@
         </div>
         <div class="analyer-center">
           <div class="analyer-center_config">
-            <AnalyerYearSelect />
+            <AnalyerYearSelect 
+              @change="handleYearChange"
+            />
             <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
             <AnalyerSetting />
           </div>
@@ -49,6 +51,7 @@ import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue'
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 
 /** app Store */
 const appStore = useAppStore();
@@ -57,6 +60,9 @@ const router = useRouter();
 /** 获取查询参数 */
 const { query } = router.currentRoute.value;
 console.log('query', query)
+
+/** 时间范围 */
+const dateTimeList = ref<Array<IDateTimeItem>>([]);
 
 /** 反馈弹窗信息 */
 const calculatorProps = reactive<{
@@ -73,6 +79,15 @@ const calculatorProps = reactive<{
  */
 const handleSearchChange = (payload: any) => {
 
+}
+
+/**
+ * @function
+ * @desc 年份发生变化
+ */
+const handleYearChange = (data: any) => {
+  const { action, payload } = data;
+  dateTimeList.value = payload.dateTimeList;
 }
 
 /**
