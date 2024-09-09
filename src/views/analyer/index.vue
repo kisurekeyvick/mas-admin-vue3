@@ -11,7 +11,9 @@
               @change="handleYearChange"
             />
             <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
-            <AnalyerSetting />
+            <AnalyerSetting 
+              @change="handleSettingChange"
+            />
           </div>
           <AnalyerChart />
         </div>
@@ -88,6 +90,18 @@ const handleSearchChange = (payload: any) => {
 const handleYearChange = (data: any) => {
   const { action, payload } = data;
   dateTimeList.value = payload.dateTimeList;
+}
+
+/**
+ * @function
+ * @desc 图标设置发生变化
+ */
+const handleSettingChange = (data: any) => {
+  const { action, payload } = data;
+  if (action === 'chartViewChange') {
+    /** 图表视图发生变化 */
+    console.log('payload', payload)
+  }
 }
 
 /**

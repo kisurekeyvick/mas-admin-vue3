@@ -6,19 +6,17 @@
             </template>
 
             <template v-if="dateTimeList.length > 0">
-                <a-tooltip placement="top">
-                    <template #title>
-                        <span>{{ dateTimeList.map(item => item.viewValue).join('、') }}</span>
+                <div class="select-timeList">
+                    <template v-for="(dateTime, index) in dateTimeList.slice(0, 2)" :key="index">
+                        <a-tag color="#333">
+                            {{ dateTime.viewValue }}
+                        </a-tag>
                     </template>
 
-                    <div class="select-timeList">
-                        <template v-for="(dateTime, index) in dateTimeList" :key="index">
-                            <a-tag color="#333">
-                                {{ dateTime.viewValue }}
-                            </a-tag>
-                        </template>
-                    </div>
-                </a-tooltip>
+                    <template v-if="dateTimeList.length > 2">
+                        <a-tag color="#333">......</a-tag>
+                    </template>
+                </div>
             </template>
         </div>
         
@@ -210,10 +208,25 @@ const handleSubmitDateTime = () => {
 
     dateTimeList.value = cloneDeep(valueList);
 
+    const emitDateTimeList = valueList.reduce((pre, cur) => {
+        const { type, value } = cur;
+        if (type === 'range') {
+            pre.push([
+                //@ts-ignore
+                value[0].format('YYYY-MM-DD'), value[1].format('YYYY-MM-DD')
+            ])
+        } else if (type === 'date') {
+            //@ts-ignore
+            pre.push(value.format('YYYY-MM-DD'))
+        }
+
+        return pre;
+    }, []);
+    
     emit('change', {
         action: 'yearChange',
         payload: {
-            dateTimeList: valueList
+            dateTimeList: emitDateTimeList
         }
     });
 

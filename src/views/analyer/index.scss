@@ -18,16 +18,21 @@
 
         &_config {
             text-align: center;
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr 3fr 1fr;
             align-items: center;
             justify-content: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
         }
 
         .appChartTitle {
             color: $yellowColor;
             font-size: 22px;
             font-weight: 600;
-            margin: 0 100px 0 24px;
+            text-align: center;
+            cursor: pointer;
         }
     }
 

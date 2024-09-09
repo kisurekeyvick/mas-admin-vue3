@@ -70,7 +70,11 @@ export const useAppStore = defineStore('app', () => {
         appChatViewType.value = viewType;
     }
 
-
+    /** 是否为管理员账号 */
+    const isAppAdmin = ref<boolean>(true);
+    function updateIsAppAdmin(bool: boolean) {
+        isAppAdmin.value = bool;
+    }
 
 
 
@@ -188,6 +192,8 @@ export const useAppStore = defineStore('app', () => {
         updateChartTitle,
         appChatViewType,
         updateChatViewType,
+        isAppAdmin,
+        updateIsAppAdmin,
 
         appWikiInfo,
         appUpdateWikiInfo,
