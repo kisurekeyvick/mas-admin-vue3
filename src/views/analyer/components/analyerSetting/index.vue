@@ -27,6 +27,7 @@
           width='700px' 
           title="图表设置" 
           :maskClosable="false"
+          @cancel="handleCloseSettingModal"
           wrapClassName="chart-settingModal"
         > 
           <div class="chartSettingForm-box">
