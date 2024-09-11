@@ -12,3 +12,29 @@
         color: $yellowColor;
     }
 }
+
+.chartSettingForm-box {
+    .chartLine-list {
+        &_item {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+
+            ::v-deep {
+                .ant-card-head {
+                    min-height: 40px;
+
+                    .ant-card-head-title {
+                        padding: 6px 0;
+                    }
+                }
+            }
+
+            .form-item {
+                display: grid;
+                grid-template-columns: 80px 1fr;
+                grid-gap: 12px;
+                
+            }
+        }
+    }
+}

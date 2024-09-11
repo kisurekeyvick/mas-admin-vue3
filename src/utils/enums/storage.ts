@@ -12,7 +12,10 @@ export enum StorageListEnum {
   /** 是否处于快速登录中 */
   QUICKLOGIN = 'WIKI_QUICKLOGIN',
   /** 词条的右侧导航缓存 */
-  WIKIRIGHTTREELIST = 'WIKI_WIKIRIGHTTREELIST'
+  WIKIRIGHTTREELIST = 'WIKI_WIKIRIGHTTREELIST',
+
+  /** 图表配置 */
+  CHARTSETTING = 'ANALYER_CHARTSETTING'
 }
 
 export enum PageTypeEnum {

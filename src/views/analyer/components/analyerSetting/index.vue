@@ -21,33 +21,71 @@
         </div>
       </a-tooltip>      
 
-      <a-modal 
-          :visible="settingModalProps.show" 
+      <template v-if="settingModalProps.show">
+        <a-modal 
+          :visible="true" 
           width='700px' 
           title="图表设置" 
-          @cancel="handleCloseSettingModal"
           :maskClosable="false"
           wrapClassName="chart-settingModal"
-      > 
-        <a-form
-          :model="settingFormData"
-          ref="settingFormRef"
-        >
-          <template v-if="appStore.isAppAdmin">
-            <a-divider orientation="left">城市排序</a-divider>
+        > 
+          <div class="chartSettingForm-box">
+            <a-form
+              ref="settingFormRef"
+            >
+              <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
+              <template v-if="appStore.isAppAdmin">
+                <a-divider orientation="left">城市排序</a-divider>
 
-            <a-form-item label="排序">
-              <a-radio-group v-model:value="settingFormData.sort">
-                <a-radio value="default">默认</a-radio>
-                <a-radio value="highToLow">高→低</a-radio>
-              </a-radio-group>
-            </a-form-item>
+                <a-form-item label="排序">
+                  <a-radio-group v-model:value="settingFormData.citySort">
+                    <a-radio value="default">默认</a-radio>
+                    <a-radio value="highToLow">高→低</a-radio>
+                  </a-radio-group>
+                </a-form-item>
+              </template>
+              
+              <a-divider orientation="left">图表辅助线</a-divider>
+              <a-form-item label="辅助线">
+                <a-select 
+                  v-model:value="settingFormData.chartLineValue" 
+                  mode="multiple"
+                  :options="chartLineOption"
+                  @change="handleChartLineSelect"
+                />
+              </a-form-item>
+
+              <div class="chartLine-list">
+                <template v-for="config in settingFormData.chartLineConfigList" :key="config.value">
+                  <p>{{ config }}</p>
+                  <div class="chartLine-list_item">
+                    <a-card hoverable>
+                      <template #title>
+                        {{ config.label }}
+                      </template>
+
+                      <div class="form-item">
+                        <span class="form-item_label">线条色系：</span>
+                        <div class="form-item_value">
+                          <Vue3ColorPicker 
+                            v-model:gradientColor="config.color"
+                          />
+                        </div>
+                      </div>
+                    </a-card>
+                  </div>
+                </template>
+              </div>
+            </a-form>
+          </div>
+
+          <template #footer>
+            <a-button @click="handleCloseSettingModal">取消</a-button>
+            <a-button @click="handleResetSettingModal">重置</a-button>
+            <a-button type="primary" @click="handleOKSettingModal">确定</a-button>
           </template>
-          
-          <a-divider orientation="left">图表辅助线</a-divider>
-      
-        </a-form>
-      </a-modal>
+        </a-modal>
+      </template>
     </div>
 </template>
 <script lang="ts" setup>
@@ -57,29 +95,27 @@ import {
 import { SettingOutlined } from '@ant-design/icons-vue'; 
 import IconFont from '@/components/routerIcon/index';
 import { useAppStore } from '@/stores/app.ts';
-import { chatViewTypeEnum } from './config';
+import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
+import type { IChartSetting } from './config';
 import { cloneDeep } from 'lodash-es';
 
-/** app Store */
+/** 配置图表线条选项 */
+const chartLineOption = getChartLineOption();
+
+/** Store数据 */
 const appStore = useAppStore();
+const chartSettingStore = useChartSettingStore();
+
 /** 图表视图展示类型 */
 const chatViewType = ref<string>(appStore.appChatViewType);
 
-/** 表单数据 */
-const settingFormData = reactive<{
-  sort: string
-  [key: string]: any
-}>({
-  sort: 'default'
-});
-
 /** 设置弹窗数据 */
+const settingFormData = ref<IChartSetting>(getDefaultSetting());
 const settingModalProps = ref<{
     show: boolean,
-    formData: any
 }>({
     show: false,
-    formData: {}
 });
 
 /** emit事件 */
@@ -90,7 +126,8 @@ const emit = defineEmits(['change']);
  * @desc 切换图表类型
  */
 const handleChangeChatView = () => {
-  const nextChatViewType = chatViewType.value === chatViewTypeEnum.CHART ? chatViewTypeEnum.TABLE : chatViewTypeEnum.CHART;
+  const nextChatViewType = chatViewType.value === chatViewTypeEnum.CHART ? 
+    chatViewTypeEnum.TABLE : chatViewTypeEnum.CHART;
   appStore.updateChatViewType(nextChatViewType);
   chatViewType.value = nextChatViewType;
 
@@ -102,18 +139,61 @@ const handleChangeChatView = () => {
 
 /**
  * @function
+ * @desc 重置表单
+ */
+const handleResetSettingModal = () => {
+  settingFormData.value = getDefaultSetting();
+}
+
+/**
+ * @function
  * @desc 关闭设置弹窗
  */
 const handleCloseSettingModal = () => {
   Object.assign(settingModalProps.value, { show: false });
 }
 
+/**
+ * @desc 点击展示设置弹窗
+ */
 const handleShowSettingModal = () => {
-  Object.assign(settingModalProps.value, { show: true,
-    formData: cloneDeep(settingFormData)
-  });
+  settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
+  Object.assign(settingModalProps.value, { show: true });
 }
 
+
+/**
+ * @function
+ * @desc 完成设置，并反比弹窗
+ */
+const handleOKSettingModal = () => {
+  handleCloseSettingModal();
+  chartSettingStore.updateAllSetting(settingFormData.value);
+}
+
+/**
+ * @function
+ * @desc 选择图表线条之后展示对应的配置
+ */
+const handleChartLineSelect = (value: string[]) => {
+  const oldConfigList = settingFormData.value.chartLineConfigList;
+  const newConfigList = [];
+
+  value.forEach(key => {
+    const target = oldConfigList.find(item => item.value === key);
+    if (target) {
+      newConfigList.push(target);
+    } else {
+      const info = chartLineOption.find(item => item.value === key);
+      newConfigList.push({
+        ...info,
+        color: '#fff'
+      });
+    }
+  })
+
+  settingFormData.value.chartLineConfigList = newConfigList;
+}
 </script>
 <script lang="ts">
 export default { name: 'AnalyerSetting' };
