@@ -6,7 +6,7 @@
     height: 100vh;
     
     &-search {
-
+        height: 75px;
     }
 
     &-center {
@@ -15,6 +15,8 @@
         margin: 0 auto;
         padding-top: 48px;
         position: relative;
+        height: calc(100vh - 75px);
+        grid-template-rows: 75px 1fr;
 
         &_config {
             text-align: center;
