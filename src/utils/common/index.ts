@@ -102,3 +102,15 @@ export const paramsToQuery = (obj: any): string => {
       .map((key) => `${key}=${obj[key]}`)
       .join("&");
 };
+
+/**
+ * @function
+ * @desc 随机生成rgb色系
+ * @returns
+ */
+export const generateRandomRGB = () => {
+  const r = Math.floor(Math.random() * 256);
+  const g = Math.floor(Math.random() * 256);
+  const b = Math.floor(Math.random() * 256);
+  return "rgb(" + r + ", " + g + ", " + b + ")";
+}

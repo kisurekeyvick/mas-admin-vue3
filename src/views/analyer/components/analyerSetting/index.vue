@@ -57,7 +57,6 @@
 
               <div class="chartLine-list">
                 <template v-for="config in settingFormData.chartLineConfigList" :key="config.value">
-                  <p>{{ config }}</p>
                   <div class="chartLine-list_item">
                     <a-card hoverable>
                       <template #title>
@@ -68,7 +67,7 @@
                         <span class="form-item_label">线条色系：</span>
                         <div class="form-item_value">
                           <Vue3ColorPicker 
-                            v-model:gradientColor="config.color"
+                            v-model:pureColor="config.color"
                           />
                         </div>
                       </div>
@@ -96,6 +95,7 @@ import { SettingOutlined } from '@ant-design/icons-vue';
 import IconFont from '@/components/routerIcon/index';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { generateRandomRGB } from '@/utils/common/index.ts';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
 import type { IChartSetting } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -109,7 +109,6 @@ const chartSettingStore = useChartSettingStore();
 
 /** 图表视图展示类型 */
 const chatViewType = ref<string>(appStore.appChatViewType);
-
 /** 设置弹窗数据 */
 const settingFormData = ref<IChartSetting>(getDefaultSetting());
 const settingModalProps = ref<{
@@ -187,7 +186,7 @@ const handleChartLineSelect = (value: string[]) => {
       const info = chartLineOption.find(item => item.value === key);
       newConfigList.push({
         ...info,
-        color: '#fff'
+        color: generateRandomRGB()
       });
     }
   })
