@@ -37,7 +37,7 @@ export const getChartLineOption = (): IChartLine[] => ([
  */
 export const getDefaultSetting = ():IChartSetting => {
     return {
-        citySort: 'default',
+        citySort: 'highToLow',
         chartLineValue: [],
         chartLineConfigList: []
     }
