@@ -56,11 +56,16 @@
               </a-form-item>
 
               <div class="chartLine-list">
-                <template v-for="config in settingFormData.chartLineConfigList" :key="config.value">
+                <template v-for="(config, index) in settingFormData.chartLineConfigList" :key="config.value">
                   <div class="chartLine-list_item">
                     <a-card hoverable>
                       <template #title>
                         {{ config.label }}
+                      </template>
+                      <template #extra>
+                        <span class="list-item_delete">
+                          <IconFont type="icon-delete" @click="handleDeleteLineItem(config, index)"/>
+                        </span>
                       </template>
 
                       <div class="form-item">
@@ -69,6 +74,16 @@
                           <Vue3ColorPicker 
                             v-model:pureColor="config.color"
                           />
+                        </div>
+                      </div>
+
+                      <div class="form-item">
+                        <span class="form-item_label">线条样式：</span>
+                        <div class="form-item_value">
+                          <a-radio-group v-model:value="config.lineStyle" name="radioGroup">
+                            <a-radio value="solid">实线</a-radio>
+                            <a-radio value="dash">虚线</a-radio>
+                          </a-radio-group>
                         </div>
                       </div>
                     </a-card>
@@ -91,11 +106,12 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
-import { SettingOutlined } from '@ant-design/icons-vue'; 
+import { SettingOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'; 
 import IconFont from '@/components/routerIcon/index';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
+import { Modal } from 'ant-design-vue';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
 import type { IChartSetting } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -186,12 +202,33 @@ const handleChartLineSelect = (value: string[]) => {
       const info = chartLineOption.find(item => item.value === key);
       newConfigList.push({
         ...info,
+        lineStyle: 'solid',
         color: generateRandomRGB()
       });
     }
   })
 
   settingFormData.value.chartLineConfigList = newConfigList;
+}
+
+/**
+ * @function
+ * @desc 删除路线选项
+ */
+const handleDeleteLineItem = (
+  config: IChartSetting['chartLineConfigList'][0],
+  configIndex: number
+) => {
+  Modal.confirm({
+    title: '是否确认删除？',
+    icon: createVNode(ExclamationCircleOutlined),
+    onOk() {
+      const { value } = config;
+      const valueIndex = settingFormData.value.chartLineValue.findIndex(item => item === value);
+      settingFormData.value.chartLineConfigList.splice(configIndex, 1);
+      settingFormData.value.chartLineValue.splice(valueIndex, 1);
+    },
+  });
 }
 </script>
 <script lang="ts">

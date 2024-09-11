@@ -29,11 +29,28 @@
                 }
             }
 
+            .list-item_delete {
+                font-size: 20px;
+                color: $redColor;
+            }
+
             .form-item {
                 display: grid;
                 grid-template-columns: 80px 1fr;
                 grid-gap: 12px;
-                
+                margin-bottom: 12px;
+                padding-bottom: 12px;
+                border-bottom: 1px dashed #ddd;
+
+                &:last-child {
+                    margin-bottom: 0;
+                    padding-bottom: 0;
+                    border-bottom: none;
+                }
+
+                &_label {
+                    text-align: right;
+                }
             }
         }
     }

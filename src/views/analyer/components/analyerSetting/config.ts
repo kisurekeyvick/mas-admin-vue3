@@ -15,6 +15,7 @@ export interface IChartSetting {
     chartLineValue: string[]
     chartLineConfigList: Array<{
         color: string
+        lineStyle: 'solid' | 'dash'
         value: string
         name: string
         [key: string]: any
