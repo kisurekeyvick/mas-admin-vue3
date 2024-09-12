@@ -2,7 +2,7 @@
     <div class="analyer-HeadControl">
         <div class="search-input"
             :class="[
-                activeMenuKey !== topMenuEnum.SHARE ? 'whiteBg' : ''
+                activeMenuKey
             ]"
         >
             <div 
@@ -84,7 +84,7 @@
                     class="search-menu_item"
                     :class="[
                         menu.key,
-                        menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'whiteBg' : '',
+                        menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
                         menu.key === activeMenuKey ? 'active' : '',
                     ]"
                     @click="handleSwitchTopMenu(menu)"

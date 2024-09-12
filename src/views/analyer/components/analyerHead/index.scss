@@ -1,8 +1,15 @@
 @import '@/assets/style/animate.scss';
 @import '@/assets/style/themeV2.scss';
 
+$cometColor: rgba(245, 173, 85, 1);
+$rgbaCometColor: rgba(245, 173, 85, 0.3);
+$cametColor: rgba(89, 95, 237, 1);
+$rgbaCametColor: rgba(89, 95, 237, 0.3);
+$shareColor: rgba(235, 33, 33, 1);
+$rgbaShareColor: rgba(235, 33, 33, 0.3);
+
 .analyer-HeadControl {
-    background-color: #ebebed;
+    background-color: #fff;
     display: grid;
     grid-template-columns: 350px 1fr;
     height: 75px;
@@ -144,6 +151,14 @@
                 }
             }
         }
+
+        &.COMET {
+            background-color: $rgbaCometColor;
+        }
+
+        &.CAMET {
+            background-color: $rgbaCametColor;
+        }
     }
 
     
@@ -154,7 +169,7 @@
         align-items: center;
 
         .icon-font {
-            color: #ccccd1;
+            color: #a6a6ab;
             font-size: 28px;
             margin-right: 12px;
         }
@@ -167,34 +182,48 @@
             margin-bottom: 0;
             font-weight: 600;
             // color: #54545d;
-            color: #ccccd1;
+            color: #a6a6ab;
             height: 100%;
             display: inline-flex;
             align-items: center;
+
+            &.CAMET_ACTIVE {
+                background-color: $rgbaCametColor;
+            }
 
             &.active {
                 background-color: #fff;
                 animation: fadeIn 1s;
                 color: #000;
 
-                .icon-font {
-                    color: $yellowColor;
+                &.COMET {
+                    border-radius: 0 32px 0 0;
+                    background-color: $rgbaCometColor;
+                    
+                    .icon-font {
+                        color: $cometColor;
+                    }
                 }
 
-                &.COMET,
                 &.CAMET {
                     border-radius: 0 32px 0 0;
+                    background-color: $rgbaCametColor;
+                    
+                    .icon-font {
+                        color: $cametColor;
+                    }
                 }
 
                 &.SHARE {
                     border-radius: 32px 0 0 0;
+                    background-color: $rgbaShareColor;
+
+                    .icon-font {
+                        color: $shareColor;
+                    }
                 }
             }
         }
-    }
-
-    .whiteBg {
-        background-color: #fff;
     }
 
     .switch-account {
