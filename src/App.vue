@@ -121,11 +121,11 @@ body {
 
 </style>
 <style lang="scss">
-  .ant-drawer-body {
-    & > div:first-child {
-      display: none;
-    }
-  }
+  // .ant-drawer-body {
+  //   & > div:first-child {
+  //     display: none;
+  //   }
+  // }
 
   .ant-pro-sider-logo {
     display: flex;

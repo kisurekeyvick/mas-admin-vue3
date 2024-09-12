@@ -74,6 +74,8 @@ const calculatorProps = reactive<{
   show: false,
 });
 
+const show = ref<boolean>(true)
+
 /**
  * @function
  * @desc 搜索发生改变

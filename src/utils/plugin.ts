@@ -3,7 +3,7 @@ import ProLayout, { PageContainer } from '@ant-design-vue/pro-layout';
 import {
   ConfigProvider, Alert, DatePicker, Layout, Button, Select, Radio, Checkbox, InputNumber, Pagination, SelectOption, Menu, 
   Dropdown, Avatar, Input, Modal, Switch, Table, Tabs, Form, Timeline, Col, Row, Popconfirm, Tag, Spin, Tooltip, PageHeader,
-  Upload, Collapse, BackTop, Skeleton, Empty, Breadcrumb, Tree, Image, Carousel, Divider, Card,
+  Upload, Collapse, BackTop, Skeleton, Empty, Breadcrumb, Tree, Image, Carousel, Divider, Card, Drawer
 } from 'ant-design-vue';
 import 'ant-design-vue/es/button/style';
 import 'ant-design-vue/es/message/style';
@@ -43,6 +43,7 @@ import 'ant-design-vue/es/back-top/style';
 import 'ant-design-vue/es/notification/style';
 import 'ant-design-vue/es/divider/style';
 import 'ant-design-vue/es/card/style';
+import 'ant-design-vue/es/drawer/style';
 
 import '@ant-design-vue/pro-layout/dist/style.less';
 
@@ -51,6 +52,7 @@ export default {
     app.use(ConfigProvider)
       .use(Empty)
       .use(Divider)
+      .use(Drawer)
       .use(Card)
       .use(Upload)
       .use(Layout)

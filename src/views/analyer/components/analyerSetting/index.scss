@@ -13,46 +13,75 @@
     }
 }
 
-.chartSettingForm-box {
-    .chartLine-list {
-        &_item {
-            margin-bottom: 12px;
-            padding-bottom: 12px;
+.chartSetting-drawer {
+    position: relative;
+    height: 100vh;
+    
+    .chartSettingForm-box {    
+        height: calc(100vh - 115px);
+        overflow-y: auto;
+        padding-right: 20px;
+        margin-right: -24px;
 
-            ::v-deep {
-                .ant-card-head {
-                    min-height: 40px;
-
-                    .ant-card-head-title,
-                    .ant-card-extra {
-                        padding: 6px 0;
-                    }
-                }
-            }
-
-            .list-item_delete {
-                font-size: 20px;
-                color: $redColor;
-            }
-
-            .form-item {
-                display: grid;
-                grid-template-columns: 80px 1fr;
-                grid-gap: 12px;
+        .chartLine-list {
+            &_item {
                 margin-bottom: 12px;
                 padding-bottom: 12px;
-                border-bottom: 1px dashed #ddd;
-
-                &:last-child {
-                    margin-bottom: 0;
-                    padding-bottom: 0;
-                    border-bottom: none;
+    
+                ::v-deep {
+                    .ant-card-head {
+                        min-height: 40px;
+    
+                        .ant-card-head-title,
+                        .ant-card-extra {
+                            padding: 6px 0;
+                        }
+                    }
                 }
-
-                &_label {
-                    text-align: right;
+    
+                .list-item_delete {
+                    font-size: 20px;
+                    color: $redColor;
+                }
+    
+                .form-item {
+                    display: grid;
+                    grid-template-columns: 80px 1fr;
+                    grid-gap: 12px;
+                    margin-bottom: 12px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px dashed #ddd;
+    
+                    &:last-child {
+                        margin-bottom: 0;
+                        padding-bottom: 0;
+                        border-bottom: none;
+                    }
+    
+                    &_label {
+                        text-align: right;
+                    }
                 }
             }
         }
     }
+    
+    .chartSettingForm-footer {
+        text-align: right;
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        background-color: #fff;
+        border-top: 1px solid #f5f5f5;
+        padding: 12px 24px;
+
+        button {
+            margin-left: 12px;
+        }
+    }
+}
+
+::v-deep .ant-drawer-body {
+    padding-right: 0;
 }

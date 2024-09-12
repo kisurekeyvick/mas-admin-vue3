@@ -22,13 +22,15 @@
       </a-tooltip>      
 
       <template v-if="settingModalProps.show">
-        <a-modal 
-          :visible="true" 
-          width='700px' 
+        <a-drawer
+          :visible="true"
+          width='400px' 
           title="图表设置" 
+          placement="right"
           :maskClosable="false"
-          @cancel="handleCloseSettingModal"
-          wrapClassName="chart-settingModal"
+          :mask="false"
+          class="chartSetting-drawer"
+          @close="handleCloseSettingModal"
         > 
           <div class="chartSettingForm-box">
             <a-form
@@ -93,13 +95,13 @@
               </div>
             </a-form>
           </div>
-
-          <template #footer>
+          
+          <div class="chartSettingForm-footer">
             <a-button @click="handleCloseSettingModal">取消</a-button>
             <a-button @click="handleResetSettingModal">重置</a-button>
             <a-button type="primary" @click="handleOKSettingModal">确定</a-button>
-          </template>
-        </a-modal>
+          </div>
+        </a-drawer>
       </template>
     </div>
 </template>

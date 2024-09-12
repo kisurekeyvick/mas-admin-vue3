@@ -33,7 +33,7 @@ const indicator = h(LoadingOutlined, {
     fontSize: '24px',
   },
 });
-const spinning = ref<boolean>(true);
+const spinning = ref<boolean>(false);
 
 /** table数据 */
 const dataSource = [
