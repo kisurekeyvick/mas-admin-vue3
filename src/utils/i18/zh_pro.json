@@ -2,6 +2,11 @@
     "login": {
         "title": "上海地铁基本词条"
     },
+    "analyer": {
+        "COMET": "COMET",
+        "CAMET": "CAMET",
+        "SHARE": "SHARE"
+    },
     "front": {
         "home": {
             "title": "上海地铁基本词条"

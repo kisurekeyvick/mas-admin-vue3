@@ -118,7 +118,7 @@ import { useRouter } from 'vue-router';
 import { isProEnv } from '@/utils/common';
 import apis from '@/api';
 import { useAppStore } from '@/stores/app.ts';
-import { usePicture } from '@/utils/i18/index.ts';
+import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import type { IMenu, ISearchItem } from './config';
 import { topMenuEnum } from './config';
 
@@ -156,9 +156,9 @@ const canShowSearchResultList = ref<boolean>(false);
 
 /** 顶部菜单 */
 const topMenuList = ref<Array<IMenu>>([
-    { title: 'COMET', key: topMenuEnum.COMET, icon: 'icon-lib' },
-    { title: 'CAMET', key: topMenuEnum.CAMET, icon: 'icon-lib' },
-    { title: 'SHARE', key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
+    { title: useLanguage(['analyer', 'COMET']), key: topMenuEnum.COMET, icon: 'icon-lib' },
+    { title: useLanguage(['analyer', 'CAMET']), key: topMenuEnum.CAMET, icon: 'icon-lib' },
+    { title: useLanguage(['analyer', 'SHARE']), key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
 ]);
 const activeMenuKey = ref<string>(topMenuEnum.SHARE);
 

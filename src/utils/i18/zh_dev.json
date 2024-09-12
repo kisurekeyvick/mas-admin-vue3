@@ -2,6 +2,11 @@
     "login": {
         "title": "内测词条"
     },
+    "analyer": {
+        "COMET": "CO",
+        "CAMET": "CA",
+        "SHARE": "SHA"
+    },
     "front": {
         "home": {
             "title": "内测词条"
