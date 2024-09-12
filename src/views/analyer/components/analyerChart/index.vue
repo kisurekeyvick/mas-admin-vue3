@@ -10,8 +10,9 @@
     </template>
     <template v-else-if="appStore.appChatViewType === chatViewTypeEnum.TABLE && !spinning">
       <a-table 
-        :dataSource="dataSource" 
-        :columns="columns"
+        :dataSource="tableDataSource" 
+        :columns="tableColumns"
+        :scroll="{ x: 1320 }"
       />
     </template>
   </div>
@@ -23,6 +24,8 @@ import {
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
+import { buildColumnData, getMockData } from './config';
+import type { ITableColumn } from './config';
 
 /** app Store */
 const appStore = useAppStore();
@@ -36,38 +39,8 @@ const indicator = h(LoadingOutlined, {
 const spinning = ref<boolean>(false);
 
 /** table数据 */
-const dataSource = [
-  {
-    key: '1',
-    name: '胡彦斌',
-    age: 32,
-    address: '西湖区湖底公园1号',
-  },
-  {
-    key: '2',
-    name: '胡彦祖',
-    age: 42,
-    address: '西湖区湖底公园1号',
-  },
-];
-
-const columns = [
-  {
-    title: '姓名',
-    dataIndex: 'name',
-    key: 'name',
-  },
-  {
-    title: '年龄',
-    dataIndex: 'age',
-    key: 'age',
-  },
-  {
-    title: '住址',
-    dataIndex: 'address',
-    key: 'address',
-  },
-];
+const tableColumns = ref<ITableColumn[]>([]);
+const tableDataSource = ref<any[]>([]);
 
 watch(() => appStore.appChatViewType, () => {
   spinning.value = true;
@@ -76,6 +49,20 @@ watch(() => appStore.appChatViewType, () => {
     spinning.value = false;
   }, 300);
 });
+
+/**
+ * @function
+ * @desc 加载数据
+ */
+const loadData = () => {
+  const nextColumn = buildColumnData();
+  tableColumns.value = nextColumn;
+  tableDataSource.value = getMockData();
+}
+
+onMounted(() => {
+  loadData();
+})
 </script>
 <script lang="ts">
 export default { name: 'AnalyerChart' };
