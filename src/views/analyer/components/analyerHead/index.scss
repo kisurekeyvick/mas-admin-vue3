@@ -7,6 +7,7 @@ $cametColor: rgba(89, 95, 237, 1);
 $rgbaCametColor: rgba(89, 95, 237, 0.3);
 $shareColor: rgba(235, 33, 33, 1);
 $rgbaShareColor: rgba(235, 33, 33, 0.3);
+$unactivatedColor: #a6a6ab;
 
 .analyer-HeadControl {
     background-color: #fff;
@@ -169,7 +170,7 @@ $rgbaShareColor: rgba(235, 33, 33, 0.3);
         align-items: center;
 
         .icon-font {
-            color: #a6a6ab;
+            color: $unactivatedColor;
             font-size: 28px;
             margin-right: 12px;
         }
@@ -181,8 +182,7 @@ $rgbaShareColor: rgba(235, 33, 33, 0.3);
             cursor: pointer;
             margin-bottom: 0;
             font-weight: 600;
-            // color: #54545d;
-            color: #a6a6ab;
+            color: $unactivatedColor;
             height: 100%;
             display: inline-flex;
             align-items: center;
