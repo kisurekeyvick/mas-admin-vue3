@@ -25,6 +25,7 @@
                     <template #suffix>
                         <span 
                             class="search-control__icon" 
+                            :class="[activeMenuKey]"
                         >
                             <search-outlined />
                         </span>
