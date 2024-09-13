@@ -1,9 +1,23 @@
-export const getMockData = () => ([
-    { cityName: '上海', '2024': '200', '2023': '180', '2022': '150', '2021': '100', '2020': '60', '2019': '156', '2018': '47', '2017': '332', '2016': '112' },
-    { cityName: '北京', '2024': '220', '2023': '160', '2022': '110', '2021': '190', '2020': '20', '2019': '156', '2018': '47', '2017': '332', '2016': '112' },
-    { cityName: '杭州', '2024': '240', '2023': '140', '2022': '160', '2021': '120', '2020': '30', '2019': '156', '2018': '47', '2017': '332', '2016': '112' },
-    { cityName: '苏州', '2024': '260', '2023': '120', '2022': '190', '2021': '130', '2020': '90', '2019': '156', '2018': '47', '2017': '332', '2016': '112' },
-])
+import dayjs from "dayjs";
+
+export const getMockData = () => {
+    const cityList = [
+        '北京','天津','上海','广州','重庆','成都','武汉','郑州','西安', '广州','深圳','杭州',
+        '南京','青岛','武汉','宁波','大连','沈阳','厦门','成都','济南','哈尔滨','西安','长春'
+    ];
+    const nowYear = Number(dayjs().format('YYYY'));
+    const list = cityList.map(item => {
+        const result: any = { cityName: item };
+        Array(30).fill('').forEach((item, index) => {
+            const key = nowYear - index;
+            result[key] = Math.ceil(Math.random() * 100);
+        });
+
+        return result;
+    });
+
+    return list;
+}
 
 export interface ITableColumn {
     title: string
@@ -22,7 +36,7 @@ export const buildColumnData = (): ITableColumn[] => {
                 title: '城市',
                 dataIndex: key,
                 key,
-                width: 100,
+                width: 90,
                 fixed: 'left'
             })
         } else {
@@ -30,6 +44,7 @@ export const buildColumnData = (): ITableColumn[] => {
                 title: `${key}年`,
                 dataIndex: key,
                 key,
+                width: 100,
             })
         }
     });
