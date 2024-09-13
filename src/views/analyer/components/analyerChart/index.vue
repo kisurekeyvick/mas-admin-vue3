@@ -6,7 +6,12 @@
     </template>
 
     <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">
-      CHART
+      <div id="analyerChart" 
+          :style="{
+              height: 'calc(100vh - 290px)',
+              width: '100%'
+          }"
+      />
     </template>
     <template v-else-if="appStore.appChatViewType === chatViewTypeEnum.TABLE && !spinning">
       <a-table 
@@ -22,11 +27,14 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch, h
 } from 'vue';
+import { debounce } from 'lodash';
+import * as echarts from 'echarts';
+import type { ECharts } from 'echarts';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { buildColumnData, getMockData } from './config';
-import type { ITableColumn } from './config';
+import { buildColumnData, getMockData, getAnalyerChartOption } from './config';
+import type { ITableColumn, ITableDataItem } from './config';
 
 /** app Store */
 const appStore = useAppStore();
@@ -41,15 +49,46 @@ const spinning = ref<boolean>(false);
 
 /** table数据 */
 const tableColumns = ref<ITableColumn[]>([]);
-const tableDataSource = ref<any[]>([]);
+const tableDataSource = ref<Array<ITableDataItem>>([]);
 
-watch(() => appStore.appChatViewType, () => {
+/** chat数据 */
+const chrtRef = ref<ECharts | null>(null)
+
+const listenWhenWindowSizeChange = debounce(() => {
+  chrtRef && chrtRef.value.resize();
+}, 500);
+
+/**
+ * @function
+ * @desc 绘制图表
+ */
+const renderChart = () => {
+  const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
+  const option = getAnalyerChartOption(tableDataSource.value);
+  console.log('option', option)
+  if (canvasDom) {
+      chrtRef.value = echarts.init(canvasDom);
+      chrtRef.value.setOption(option);
+  }
+}
+
+/**
+ * @desc 监听图表视图展示类型发生变化
+ */
+watch(() => appStore.appChatViewType, (value) => {
   spinning.value = true;
+
+  if (value === chatViewTypeEnum.CHART) {
+    window.addEventListener('resize', listenWhenWindowSizeChange);
+    setTimeout(() => { renderChart(); }, 500);
+  } else {
+    window.removeEventListener('resize', listenWhenWindowSizeChange)
+  }
 
   setTimeout(() => {
     spinning.value = false;
   }, 300);
-});
+}, { immediate: true });
 
 /**
  * @function

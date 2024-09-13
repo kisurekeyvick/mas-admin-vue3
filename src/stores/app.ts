@@ -65,7 +65,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 图表的展示类型 */
-    const appChatViewType = ref<string>(chatViewTypeEnum.CHART);
+    const appChatViewType = ref<string>(chatViewTypeEnum.TABLE);
     function updateChatViewType(viewType: string) {
         appChatViewType.value = viewType;
     }
