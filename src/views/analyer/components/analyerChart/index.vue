@@ -25,7 +25,8 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch, h
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch, h,
+  markRaw
 } from 'vue';
 import { debounce } from 'lodash';
 import * as echarts from 'echarts';
@@ -65,9 +66,9 @@ const listenWhenWindowSizeChange = debounce(() => {
 const renderChart = () => {
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   const option = getAnalyerChartOption(tableDataSource.value);
-  console.log('option', JSON.stringify(option))
+
   if (canvasDom) {
-      chrtRef.value = echarts.init(canvasDom);
+      chrtRef.value = markRaw(echarts.init(canvasDom));
       chrtRef.value.setOption(option);
   }
 }
@@ -109,4 +110,7 @@ export default { name: 'AnalyerChart' };
 </script>
 <style lang="scss" scoped>
 @import './index.scss';
+</style>
+<style lang="scss">
+@import './echart.scss';
 </style>

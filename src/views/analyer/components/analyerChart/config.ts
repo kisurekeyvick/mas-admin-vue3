@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { hexToRgb } from '@/utils/common';
 
 export interface ITableDataItem {
     cityName: string
@@ -73,8 +74,7 @@ export const buildColumnData = (): ITableColumn[] => {
  */
 export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
     console.log('dataList 数据源头', dataList)
-
-    const cityList = dataList.map(item => item.cityName);
+    
     const cityYearSeries: Array<{
         name: string, type: string
     }> = [];
@@ -109,16 +109,28 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             }
         });
     });
-    console.log('optionSeriesObj', optionSeriesObj)
-    const finalSeriesList: any[] = [];
+    
+    /**
+     * @desc 最终图表需要的xAxis.data数据
+     */
+    const finalXAxisData = dataList.map(item => item.cityName);
+    /**
+     * @desc 最终图表需要的yAxis数据结构
+     */
+    const finalSeriesList: Array<{
+        data: Array<{
+            name: string; value: number | string
+        }>
+    }> = [];
     Object.keys(optionSeriesObj).forEach(optionKey => {
         finalSeriesList.push({
             // year: optionKey,
             data: optionSeriesObj[optionKey]
-        })
+        });
     });
-    console.log('finalSeriesList', finalSeriesList)
 
+    console.log('optionSeriesObj', optionSeriesObj)
+    console.log('finalSeriesList', finalSeriesList)
 
     // dataList.forEach(cityInfo => {
     //     const { cityName } = cityInfo;
@@ -159,7 +171,39 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
                 // }
             },
             tooltip: {
+                trigger: 'axis',
+                formatter: function(params: Array<{
+                    name: string; seriesIndex: number; seriesName: string; value: number
+                    color: string
+                    [key: string]: any
+                }>) {
+                    const [firstData] = params;
+                    const { name: cityName } = firstData;
 
+                    return `<div class="echart-cityDataTolltip">
+                        <p class="cityDataTolltip-title">${cityName}</p>
+                        <div class="cityDataTolltip-list">
+                            ${params.map((paramItem, index) => {
+                                const { seriesName: year, value, color } = paramItem;
+                                const [r, g, b] = hexToRgb(color);
+                                const bgColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
+                                return `<p class="cityDataTolltip-list_item" style="background: ${bgColor}">
+                                    <span class="item-year">${year}：</span> 
+                                    <span class="item-value">${value}</span>
+                                </p>`
+                            }).join('')}
+                        </div>
+                    </div>`
+                },
+                axisPointer: {
+                    type: 'shadow',
+                    label: {
+                        show: true,
+                        formatter: function (params: any) {
+                            return params.value.replace('\n', '');
+                        }
+                    }
+                }
             },
             /** 【图例】不展示 */
             legend: {
@@ -167,28 +211,28 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             },
             calculable: true,
             grid: {
-                top: 50,
+                top: 30,
                 bottom: 80,
-                tooltip: {
-                    trigger: 'axis',
-                    /** 【鼠标悬浮展示的内容】TODO!!!! */
-                    axisPointer: {
-                        type: 'shadow',
-                        label: {
-                            show: true,
-                            formatter: function (params: any) {
-                                console.log('悬浮，参数信息', params)
-                                return params.value.replace('\n', '');
-                            }
-                        }
-                    }
-                }
+                // tooltip: {
+                //     trigger: 'axis',
+                //     /** 【鼠标悬浮展示的内容】TODO!!!! */
+                //     axisPointer: {
+                //         type: 'shadow',
+                //         label: {
+                //             show: true,
+                //             formatter: function (params: any) {
+                //                 console.log('悬浮，参数信息', params)
+                //                 return params.value.replace('\n', '');
+                //             }
+                //         }
+                //     }
+                // }
             },
             xAxis: [
                 {
                     type: 'category',
                     axisLabel: { interval: 0 },
-                    data: cityList,
+                    data: finalXAxisData,
                     splitLine: { show: false }
                 }
             ],
@@ -208,4 +252,6 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             }
         ]
     }
+
+    // return option
 }

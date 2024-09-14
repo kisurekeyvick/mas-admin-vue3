@@ -114,3 +114,29 @@ export const generateRandomRGB = () => {
   const b = Math.floor(Math.random() * 256);
   return "rgb(" + r + ", " + g + ", " + b + ")";
 }
+
+/**
+ * @function
+ * @desc 将hex转化成rgb
+ * @param hex 
+ * @returns 
+ */
+export const hexToRgb = (hex: string) => {
+  // 移除前面的 '#' 字符
+  hex = hex.replace(/^#/, '');
+
+  // 如果是 3 位十六进制，转换为 6 位十六进制
+  if (hex.length === 3) {
+      hex = hex.split('').map(function (item) {
+          return item + item;
+      }).join('');
+  }
+
+  // 解析 RGB 值
+  const bigint = parseInt(hex, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+
+  return [r,g,b];
+}
