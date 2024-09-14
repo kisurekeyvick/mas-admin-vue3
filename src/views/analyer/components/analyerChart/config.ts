@@ -213,20 +213,6 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             grid: {
                 top: 30,
                 bottom: 80,
-                // tooltip: {
-                //     trigger: 'axis',
-                //     /** 【鼠标悬浮展示的内容】TODO!!!! */
-                //     axisPointer: {
-                //         type: 'shadow',
-                //         label: {
-                //             show: true,
-                //             formatter: function (params: any) {
-                //                 console.log('悬浮，参数信息', params)
-                //                 return params.value.replace('\n', '');
-                //             }
-                //         }
-                //     }
-                // }
             },
             xAxis: [
                 {
