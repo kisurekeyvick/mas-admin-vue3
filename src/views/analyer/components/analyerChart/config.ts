@@ -79,7 +79,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
         name: string, type: string
     }> = [];
     Object.keys(dataList[0]).forEach(key => {
-        if (key !== 'cityName') {
+        if (key !== 'cityName' && key !== 'yearList') {
             cityYearSeries.push({
                 name: `${key}年`,
                 type: 'bar'
@@ -144,24 +144,26 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             /** 【时间线】 */
             timeline: {
                 axisType: 'category',
-                autoPlay: true,
-                playInterval: 1000,
+                // autoPlay: true,
+                // playInterval: 1000,
                 /** 底部进度条 */
                 data: [
 
                 ],
                 /** 配套data数据，底部的进度条圆点label展示 */
-                label: {
-                    // formatter: function (s: any) {
-                    //     debugger
-                    //     return new Date(s).getFullYear();
-                    // }
-                }
+                // label: {
+                //     formatter: function (s: any) {
+                //         debugger
+                //         return new Date(s).getFullYear();
+                //     }
+                // }
             },
-            tooltip: {},
+            tooltip: {
+
+            },
             /** 【图例】不展示 */
             legend: {
-                show: false
+                show: false,
             },
             calculable: true,
             grid: {
@@ -175,7 +177,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
                         label: {
                             show: true,
                             formatter: function (params: any) {
-                                debugger
+                                console.log('悬浮，参数信息', params)
                                 return params.value.replace('\n', '');
                             }
                         }
@@ -197,11 +199,11 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
                 }
             ],
             /** 【bar的内容】 */
-            series: cityYearSeries,
+            series: cityYearSeries.reverse(),
         },
         options: [
             {   
-                title: { text: '数据内容' },
+                title: { text: '' },
                 series: finalSeriesList.reverse()
             }
         ]

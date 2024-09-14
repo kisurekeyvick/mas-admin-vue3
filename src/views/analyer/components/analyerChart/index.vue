@@ -65,7 +65,7 @@ const listenWhenWindowSizeChange = debounce(() => {
 const renderChart = () => {
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   const option = getAnalyerChartOption(tableDataSource.value);
-  console.log('option', option)
+  console.log('option', JSON.stringify(option))
   if (canvasDom) {
       chrtRef.value = echarts.init(canvasDom);
       chrtRef.value.setOption(option);
