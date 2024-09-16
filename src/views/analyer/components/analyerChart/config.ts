@@ -230,6 +230,13 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             ],
             /** 【bar的内容】 */
             series: cityYearSeries.reverse(),
+            dataZoom: [
+                { // 这部分是dataZoom组件
+                    type: 'inside', // 表示内置型数据区域缩放组件
+                    start: 0, // 数据窗口范围的起始百分比
+                    end: 100 // 数据窗口范围的结束百分比
+                }
+            ]
         },
         options: [
             {   
