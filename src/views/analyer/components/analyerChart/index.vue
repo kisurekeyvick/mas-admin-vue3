@@ -17,7 +17,7 @@
       <a-table 
         :dataSource="tableDataSource" 
         :columns="tableColumns"
-        :scroll="{ x: 1320, y: 'calc(100vh - 290px)' }"
+        :scroll="{ x: 1100, y: 'calc(100vh - 290px)' }"
         :pagination="false"
       />
     </template>

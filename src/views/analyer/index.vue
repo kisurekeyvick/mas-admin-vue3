@@ -6,16 +6,22 @@
           />
         </div>
         <div class="analyer-center">
-          <div class="analyer-center_config">
-            <AnalyerYearSelect 
-              @change="handleYearChange"
-            />
-            <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
-            <AnalyerSetting 
-              @change="handleSettingChange"
-            />
+          <div class="analyer-center_content">
+            <div class="content-config">
+              <AnalyerYearSelect 
+                @change="handleYearChange"
+              />
+              <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
+              <AnalyerSetting 
+                @change="handleSettingChange"
+              />
+            </div>
+            <AnalyerChart />
           </div>
-          <AnalyerChart />
+
+          <div class="analyer-center_tree">
+            <AnalyerTree />
+          </div>
         </div>
         <div class="analyer-bottom">
 
@@ -51,8 +57,10 @@ import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
+import AnalyerTree from '@/views/analyer/components/AnalyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import apis from '@/api';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 
 /** app Store */
@@ -123,7 +131,9 @@ const handleCloseCalculator = () => {
 }
 
 onMounted(() => {
-    
+    apis.getMcsLogList({}).then(res => {
+      console.log('返回信息', res)
+    })
 });
 </script>
 <script lang="ts">

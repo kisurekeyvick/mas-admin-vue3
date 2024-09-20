@@ -2,7 +2,6 @@
 @import '@/assets/style/themeV2.scss';
 
 .analyer {
-    background-color: #fff;
     height: 100vh;
     
     &-search {
@@ -11,36 +10,46 @@
         width: 100%;
         top: 0;
         left: 0;
+        z-index: 100;
     }
 
     &-center {
-        margin-top: 175px;
-        width: 1320px;
+        background-color: #fff;
+        width: 1350px;
         display: grid;
         margin: 0 auto;
-        margin-top: 122px;
+        margin-top: 104px;
         position: relative;
         height: calc(100vh - 75px);
-        grid-template-rows: 75px 1fr;
+        display: grid;
+        grid-template-columns: 1100px 250px;
+        padding: 12px;
 
-        &_config {
-            text-align: center;
+        &_content {
             display: grid;
-            grid-template-columns: 1fr 3fr 1fr;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 12px;
-            margin-bottom: 12px;
-        }
+            grid-template-rows: 75px 1fr;
 
-        .appChartTitle {
-            color: $yellowColor;
-            font-size: 22px;
-            font-weight: 600;
-            text-align: center;
-            cursor: pointer;
-        }
+            .content-config {
+                text-align: center;
+                display: grid;
+                grid-template-columns: 1fr 3fr 1fr;
+                align-items: center;
+                justify-content: center;
+                border-bottom: 1px solid #f0f0f0;
+                padding-bottom: 12px;
+                margin-bottom: 12px;
+            }
+
+            .appChartTitle {
+                color: $yellowColor;
+                font-size: 22px;
+                font-weight: 600;
+                text-align: center;
+                cursor: pointer;
+            }
+        }       
+
+        
     }
 
     &-bottom {

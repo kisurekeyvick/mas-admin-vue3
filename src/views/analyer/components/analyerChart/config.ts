@@ -214,6 +214,8 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             grid: {
                 top: 30,
                 bottom: 30,
+                left: 0,
+                right: 0
             },
             xAxis: [
                 {

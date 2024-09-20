@@ -41,6 +41,13 @@ export default defineConfig(({ mode }) => {
           pathRewrite: {
             '^/wikiapi': '/wikiapi'
           },
+        },
+        '/app-api': {
+          target: env.VITE_PROXY_URL,
+          changeOrigin: true,
+          pathRewrite: {
+            '^/app-api': '/app-api'
+          },
         }
       }
     },

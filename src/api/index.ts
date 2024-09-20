@@ -195,6 +195,39 @@ const apis = {
       code: 0
     })
   },
+  /** 【analyer】操作日志 */
+  getMcsLogList: (query?: any) => {
+    return service({
+      url: `/app-api/mas/list`,
+      method: 'get',
+      params: query,
+    })
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   /** 【首页】查看热词 */
   getHomeTopList: (query?: any) => {
