@@ -1,6 +1,6 @@
 {
     "login": {
-        "title": "上海地铁基本词条"
+        "title": "COMET分析工具"
     },
     "analyer": {
         "COMET": "COMET",
@@ -9,12 +9,12 @@
     },
     "front": {
         "home": {
-            "title": "上海地铁基本词条"
+            "title": "COMET分析工具"
         }
     },
     "components": {
         "frontTopLayout": {
-            "title": "上海地铁基本词条"
+            "title": "COMET分析工具"
         }
     }
 }

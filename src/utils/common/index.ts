@@ -11,7 +11,7 @@ import { cloneDeep } from 'lodash';
 export const loginAfterSkpi = (router: Router) => {
     const isLocal = isLocalEnv();
 
-    router.push({ path: '/frontV2' });
+    router.push({ path: '/analyer' });
 }
 
 /**

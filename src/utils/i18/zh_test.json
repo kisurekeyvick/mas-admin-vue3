@@ -1,6 +1,6 @@
 {
     "login": {
-        "title": "内测词条"
+        "title": "内测CO工具"
     },
     "analyer": {
         "COMET": "CO",
@@ -9,12 +9,12 @@
     },
     "front": {
         "home": {
-            "title": "内测词条"
+            "title": "内测CO工具"
         }
     },
     "components": {
         "frontTopLayout": {
-            "title": "内测词条"
+            "title": "内测CO工具"
         }
     }
 }

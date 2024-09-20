@@ -155,6 +155,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
         baseOption: {
             /** 【时间线】 */
             timeline: {
+                show: false,
                 axisType: 'category',
                 // autoPlay: true,
                 // playInterval: 1000,
@@ -212,7 +213,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             calculable: true,
             grid: {
                 top: 30,
-                bottom: 80,
+                bottom: 30,
             },
             xAxis: [
                 {

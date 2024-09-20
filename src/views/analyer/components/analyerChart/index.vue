@@ -8,7 +8,7 @@
     <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">
       <div id="analyerChart" 
           :style="{
-              height: 'calc(100vh - 290px)',
+              height: 'calc(100vh - 220px)',
               width: '100%'
           }"
       />
