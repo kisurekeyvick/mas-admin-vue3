@@ -54,8 +54,6 @@
 
         &_tree {
             margin-left: 12px;
-            background-color: #fff;
-            padding: 12px;
             animation: bounceInUp 1s ease-in-out;
         }
     }
@@ -94,6 +92,12 @@
         .analyer-fixed_item.calculator {
             color: $cometColor;
         }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaCometColor;
+            }
+        }
     }
 
     &.CAMET {
@@ -101,12 +105,24 @@
         .analyer-fixed_item.calculator {
             color: $cametColor;
         }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaCametColor;
+            }
+        }
     }
 
     &.SHARE {
         .appChartTitle,
         .analyer-fixed_item.calculator {
             color: $shareColor;
+        }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaShareColor;
+            }
         }
     }
 }

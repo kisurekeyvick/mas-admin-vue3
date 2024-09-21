@@ -22,7 +22,9 @@
           </div>
 
           <div class="analyer-center_tree">
-            <AnalyerTree />
+            <AnalyerTree 
+              :theme="themeInfo.theme"
+            />
           </div>
         </div>
         <div class="analyer-bottom">
@@ -86,8 +88,6 @@ const calculatorProps = reactive<{
   show: false,
 });
 
-const show = ref<boolean>(true)
-
 /**
  * @function
  * @desc 搜索发生改变
@@ -139,9 +139,6 @@ watch(() =>appStore.themeInfo, (info) => {
 });
 
 onMounted(() => {
-    apis.getMcsLogList({}).then(res => {
-      console.log('返回信息', res)
-    })
 });
 </script>
 <script lang="ts">

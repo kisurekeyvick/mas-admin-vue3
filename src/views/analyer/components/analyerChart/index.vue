@@ -3,6 +3,7 @@
     <template v-if="spinning">
       <a-skeleton active />
       <a-skeleton active />
+      <a-skeleton active />
     </template>
 
     <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">

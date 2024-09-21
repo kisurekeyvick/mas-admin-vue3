@@ -1,0 +1,194 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/themeV2.scss';
+
+.analyer-tree {
+    height: 100%;
+
+    .tree-root {
+        padding-bottom: 500px;
+        // font-family: LFTEtica;
+
+        &_itemBox {
+            // border: 1px solid #ddd;
+            border-top: none;
+            // margin-bottom: 12px;
+            border-top: none;
+            border-radius: 2px;
+            overflow: hidden;
+            background-color: #fff;
+            // box-shadow:  0 1px 2px -2px rgba(0, 0, 0, 0.16), 0 2px 3px 0 rgba(0, 0, 0, 0.12), 0 2px 4px 3px rgba(0, 0, 0, 0.09);
+        }
+
+        &_item {
+            // font-family: LFTEtica;
+            font-size: 16px;
+            padding: 5px 6px;
+            cursor: pointer;
+            transition: all 0.5s;
+            display: grid;
+            grid-template-columns: 1fr 20px;
+            align-items: center;
+
+            .icon-font {
+                font-size: 18px;
+            }
+
+            // &:hover,  &.expand, &.childSelect {
+            //     color: #fff;
+            // }
+
+            // &.expand {
+            //     margin-bottom: 16px;
+            // }
+
+            &-title {
+                margin-left: 8px;
+                padding-right: 24px;
+                // font-weight: 600;
+                // font-family: LFTEtica;
+                // border-bottom: 1px solid #000;
+                // padding-bottom: 4px;
+            }
+
+            &-expandIcon {
+                transition: all 0.3s;
+                
+                &.expand {
+                    transform: rotate(90deg);
+                }
+            }
+        }
+
+        .children-itemBox {
+            display: grid;
+            grid-template-columns: 1fr;
+            position: relative;
+
+            // &_bar {
+            //     border-left: 1px solid #ddd;
+            //     border-bottom: 1px solid #ddd;
+            //     width: 15px;
+            //     height: 28px;
+            //     position: absolute;
+            //     top: -17px;
+            //     left: 14px;
+            // }
+        }
+
+        &_children {
+            display: grid;
+            grid-template-columns: 1fr;
+            max-height: 350px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: #fff;
+
+            &.hide {
+                height: 0;
+                transition: all 1s;
+            }
+
+            &.show {
+                animation: fadeInUp 0.25s;
+            }
+
+            &-item {
+                padding: 6px;
+                cursor: pointer;
+                display: inline-block;
+                border-radius: 2px;
+                // border-bottom: 1px solid #ddd;
+                font-size: 16px;
+                margin: 0 6px;
+
+                .icon-font {
+                    font-size: 13px;
+                    color: #666;
+                }
+
+                // &.select, &:hover {
+                //     color: $navColor;
+
+                //     .child-title {
+                //         // font-weight: 600;
+                //     }
+                // }
+
+                .child-title {
+                    margin-left: 12px;
+                }
+            }
+        }
+    }
+}
+
+/* 主题配置 */
+.analyer-tree {
+    &.COMET {
+        .tree-root {
+            &_item {
+                &:hover,  &.expand, &.childSelect {
+                    background-color: $rgbaCometColor;
+                }
+            }
+
+            &_children {
+                .tree-root_children-item {
+                    
+
+                    &.select, &:hover {
+                        color: $cometColor;
+    
+                        .child-title {
+                            // font-weight: 600;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    &.CAMET {
+        .tree-root {
+            &_item {
+                &:hover,  &.expand, &.childSelect {
+                    background-color: $rgbaCametColor;
+                }
+            }
+
+            &_children {
+                .tree-root_children-item {
+                    &.select, &:hover {
+                        color: $cametColor;
+    
+                        .child-title {
+                            // font-weight: 600;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    &.SHARE {
+        .tree-root {
+            &_item {
+                &:hover,  &.expand, &.childSelect {
+                    background-color: $rgbaShareColor;
+                }
+            }
+
+            &_children {
+                .tree-root_children-item {
+                    &.select, &:hover {
+                        color: $shareColor;
+    
+                        .child-title {
+                            // font-weight: 600;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

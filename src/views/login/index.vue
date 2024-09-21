@@ -214,7 +214,9 @@ const onSubmit = () => {
                     userId: user_id
                 });
                 // await getLoginUserInfo();
-                localStorage.set(StorageListEnum.TOKEN, jwt_token);
+                // TODO：等待恢复
+                // localStorage.set(StorageListEnum.TOKEN, jwt_token);
+                localStorage.set(StorageListEnum.TOKEN, 'test1');
                 /** 登陆成功之后，进行跳转页面 */
                 loginAfterSkpi(router);
             }

@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { cloneDeep } from 'lodash'
+import type { TreeNode } from '@/views/analyer/components/analyerTree/config';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { StorageListEnum } from '@/utils/enums/storage';
@@ -111,7 +112,21 @@ export const useAppStore = defineStore('app', () => {
         themeInfo.value = colorList;
     }
 
-
+    /** 当前选中的tree节点信息 */
+    const selectedTreeNodeInfo = ref<{
+        treeNode: TreeNode | null
+        keywords: string
+    }>({
+        treeNode: null,
+        keywords: ''
+    });
+    function updateSelectedTreeNodeInfo({
+        treeNode, keywords
+    }: { treeNode: TreeNode, keywords: string }) {
+        selectedTreeNodeInfo.value = {
+            treeNode, keywords
+        };
+    }
 
 
 
@@ -229,6 +244,8 @@ export const useAppStore = defineStore('app', () => {
         updateIsAppAdmin,
         themeInfo,
         updateThemeInfo,
+        selectedTreeNodeInfo,
+        updateSelectedTreeNodeInfo,
 
         // appWikiInfo,
         // appUpdateWikiInfo,

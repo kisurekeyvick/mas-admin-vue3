@@ -198,7 +198,7 @@ const apis = {
   /** 【analyer】操作日志 */
   getMcsLogList: (query?: any) => {
     return service({
-      url: `/app-api/mas/list`,
+      url: `/masapi/app-api/mas/list`,
       method: 'get',
       params: query,
     })
