@@ -11,23 +11,26 @@
         top: 0;
         left: 0;
         z-index: 100;
+        animation: bounceInDown 1s ease-in-out;
     }
 
     &-center {
-        background-color: #fff;
-        width: 1350px;
+        width: 1400px;
         display: grid;
         margin: 0 auto;
-        margin-top: 104px;
+        margin-top: 100px;
         position: relative;
-        height: calc(100vh - 75px);
+        height: calc(100vh - 120px);
         display: grid;
-        grid-template-columns: 1100px 250px;
-        padding: 12px;
+        grid-template-columns: 1124px 276px;
+        
 
         &_content {
             display: grid;
             grid-template-rows: 75px 1fr;
+            background-color: #fff;
+            padding: 12px;
+            animation: bounceInLeft 1s ease-in-out;
 
             .content-config {
                 text-align: center;
@@ -49,7 +52,12 @@
             }
         }       
 
-        
+        &_tree {
+            margin-left: 12px;
+            background-color: #fff;
+            padding: 12px;
+            animation: bounceInUp 1s ease-in-out;
+        }
     }
 
     &-bottom {

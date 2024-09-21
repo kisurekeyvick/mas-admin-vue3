@@ -2,7 +2,7 @@
   <a-config-provider 
     :theme="{
       token: {
-        colorPrimary: '#f5d998',
+        colorPrimary: '#feaf59',
       },
     }"
     :locale="zhCN"

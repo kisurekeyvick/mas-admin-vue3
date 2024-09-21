@@ -70,7 +70,8 @@
                                 </div>
                                 
                                 <div class="operation-item delete">
-                                    <delete-outlined  @click="handleDeleteTimeItem(index)" />
+                                    
+                                    <IconFont type="icon-delete" @click="handleDeleteTimeItem(index)"/>
                                 </div>
                             </div>
                         </div>

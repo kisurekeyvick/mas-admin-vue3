@@ -33,7 +33,6 @@ import 'ant-design-vue/es/tooltip/style';
 import 'ant-design-vue/es/page-header/style';
 import 'ant-design-vue/es/upload/style';
 import 'ant-design-vue/es/collapse/style';
-import 'ant-design-vue/es/back-top/style';
 import 'ant-design-vue/es/skeleton/style';
 import 'ant-design-vue/es/empty/style';
 import 'ant-design-vue/es/tree/style';
