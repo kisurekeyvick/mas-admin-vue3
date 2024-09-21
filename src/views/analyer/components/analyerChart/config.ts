@@ -1,5 +1,7 @@
 import dayjs from "dayjs";
 import { hexToRgb } from '@/utils/common';
+import type { IThemeInfo } from '@/stores/app';
+import { cloneDeep } from "lodash";
 
 export interface ITableDataItem {
     cityName: string
@@ -72,7 +74,15 @@ export const buildColumnData = (): ITableColumn[] => {
  * @function
  * @desc 返回绘制图表的数据结构
  */
-export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
+export const getAnalyerChartOption = ({
+    dataList,
+    themeInfo
+}: {
+    dataList: Array<ITableDataItem>
+    themeInfo: IThemeInfo
+}): any => {
+    const { rgbValue } = themeInfo;
+    console.log('rgbValue', rgbValue)
     console.log('dataList 数据源头', dataList)
     
     const cityYearSeries: Array<{
@@ -122,15 +132,32 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             name: string; value: number | string
         }>
     }> = [];
+    let maxLength = 0;
     Object.keys(optionSeriesObj).forEach(optionKey => {
+        const data = optionSeriesObj[optionKey];
+        if (data.length > maxLength) {
+            maxLength = data.length;
+        }
+
         finalSeriesList.push({
             // year: optionKey,
             data: optionSeriesObj[optionKey]
         });
     });
 
+    const step = maxLength > 0 ? (0.5 / maxLength) : 0;
+    const seriesList = cloneDeep(finalSeriesList).reverse().map((item, index) => {
+        const opacity = 1 - index * step;
+        return {
+            ...item,
+            itemStyle: {
+                color: `rgba(${rgbValue}${opacity})`
+            }
+        }
+    })
+
     console.log('optionSeriesObj', optionSeriesObj)
-    console.log('finalSeriesList', finalSeriesList)
+    console.log('finalSeriesList', seriesList)
 
     // dataList.forEach(cityInfo => {
     //     const { cityName } = cityInfo;
@@ -214,7 +241,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
             grid: {
                 top: 30,
                 bottom: 30,
-                left: 0,
+                left: 40,
                 right: 0
             },
             xAxis: [
@@ -244,7 +271,7 @@ export const getAnalyerChartOption = (dataList: Array<ITableDataItem>): any => {
         options: [
             {   
                 title: { text: '' },
-                series: finalSeriesList.reverse()
+                series: seriesList
             }
         ]
     }

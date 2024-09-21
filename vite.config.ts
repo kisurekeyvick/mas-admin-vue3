@@ -42,11 +42,11 @@ export default defineConfig(({ mode }) => {
             '^/wikiapi': '/wikiapi'
           },
         },
-        '/app-api': {
-          target: env.VITE_PROXY_URL,
+        '/masapi': {
+          target: env.VITE_MAS_PROXY_URL,
           changeOrigin: true,
           pathRewrite: {
-            '^/app-api': '/app-api'
+            '^/masapi': '/masapi'
           },
         }
       }

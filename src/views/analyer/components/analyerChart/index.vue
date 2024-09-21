@@ -57,7 +57,7 @@ const tableDataSource = ref<Array<ITableDataItem>>([]);
 const chrtRef = ref<ECharts | null>(null)
 
 const listenWhenWindowSizeChange = debounce(() => {
-  chrtRef && chrtRef.value.resize();
+  chrtRef && chrtRef!.value!.resize();
 }, 500);
 
 /**
@@ -66,7 +66,10 @@ const listenWhenWindowSizeChange = debounce(() => {
  */
 const renderChart = () => {
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
-  const option = getAnalyerChartOption(tableDataSource.value);
+  const option = getAnalyerChartOption({
+    dataList: tableDataSource.value,
+    themeInfo: appStore.themeInfo
+  });
 
   if (canvasDom) {
       chrtRef.value = markRaw(echarts.init(canvasDom));
@@ -91,6 +94,12 @@ watch(() => appStore.appChatViewType, (value) => {
     spinning.value = false;
   }, 300);
 }, { immediate: true });
+
+watch(() => appStore.themeInfo, (value) => {
+  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+    setTimeout(() => { renderChart(); }, 500);
+  }
+}, { immediate: true })
 
 /**
  * @function

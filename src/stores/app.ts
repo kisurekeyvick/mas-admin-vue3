@@ -54,6 +54,7 @@ export interface IAppNavitageQueryInfo {
 
 export interface IThemeInfo {
     theme: topMenuEnum
+    rgbValue: string
     color: string; 
     rgbaColor: string
     [key: string]: any
@@ -62,19 +63,22 @@ export interface IThemeInfo {
 /**
  * @desc 3种主题色系
  */
-const themeConfigList: any = {
+export const themeConfigList: any = {
     'COMET': {
         theme: topMenuEnum.COMET,
+        rgbValue: '245, 173, 85,',
         color: 'rgba(245, 173, 85, 1)',
         rgbaColor: 'rgba(245, 173, 85, 0.3)'
     },
     'CAMET': {
         theme: topMenuEnum.CAMET,
+        rgbValue: '89, 95, 237,',
         color: 'rgba(89, 95, 237, 1)',
         rgbaColor: 'rgba(89, 95, 237, 0.3)',
     },
     'SHARE': {
         theme: topMenuEnum.SHARE,
+        rgbValue: '136, 84, 171,',
         color: 'rgba(136, 84, 171, 1)',
         rgbaColor: 'rgba(136, 84, 171, 0.3)',
     }
