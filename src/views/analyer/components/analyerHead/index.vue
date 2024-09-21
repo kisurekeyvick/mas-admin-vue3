@@ -177,6 +177,7 @@ const handleSwitchTopMenu = (menu: IMenu) => {
 
     activeMenuKey.value = menu.key;
     Object.assign(searchInfo, { keywords: '' });
+    appStore.updateThemeInfo(menu.key);
 
     /**
      * @desc 向外部推送change事件
@@ -251,7 +252,7 @@ const handleInputChange = (event: any) => {
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
     searchInfo.keywords = searchItem.termName;
     searchResultList.value = [cloneDeep(searchItem)];
-
+    
     emit('change', {
         action: 'search',
         payload: {

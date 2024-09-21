@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-yearSelect">
+    <div class="analyer-yearSelect" :class="[props.theme]">
         <div class="yearSelect-input" @click="handleShowDateTime">
             <template v-if="dateTimeList.length === 0">
                 <span class="placeholder-text">请选择时间</span>
@@ -35,7 +35,7 @@
             title="选择时间" 
             @cancel="handleCloseDateTime"
             :maskClosable="false"
-            wrapClassName="yearSelect-modal"
+            :wrapClassName="'yearSelect-modal ' + props.theme"
         >
             <div class="yearSelect-modalBox">
                 <div class="add-btn">
@@ -94,8 +94,13 @@ import { DownOutlined, CloseCircleOutlined, PlusOutlined, DeleteOutlined } from 
 import IconFont from '@/components/routerIcon/index';
 import { IDateTimeItem } from './config';
 import { cloneDeep } from 'lodash-es';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
+
+/** 传递的参数 */
+const props = defineProps<{
+  theme: topMenuEnum
+}>();
 
 const dateTimeList = ref<Array<IDateTimeItem>>([]);
 const dateTimeModalProps = ref<{

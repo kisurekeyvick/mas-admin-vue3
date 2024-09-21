@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { cloneDeep } from 'lodash'
-import { topMenuEnum } from '@/components/frontV2Search/config.ts';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { StorageListEnum } from '@/utils/enums/storage';
 import { localStorage } from '@/utils/storage/index';
@@ -51,6 +51,34 @@ export interface IAppNavitageQueryInfo {
     [key: string]: any
 }
 
+export interface IThemeInfo {
+    theme: topMenuEnum
+    color: string; 
+    rgbaColor: string
+    [key: string]: any
+}
+
+/**
+ * @desc 3种主题色系
+ */
+const themeConfigList: any = {
+    'COMET': {
+        theme: topMenuEnum.COMET,
+        color: 'rgba(245, 173, 85, 1)',
+        rgbaColor: 'rgba(245, 173, 85, 0.3)'
+    },
+    'CAMET': {
+        theme: topMenuEnum.CAMET,
+        color: 'rgba(89, 95, 237, 1)',
+        rgbaColor: 'rgba(89, 95, 237, 0.3)',
+    },
+    'SHARE': {
+        theme: topMenuEnum.SHARE,
+        color: 'rgba(136, 84, 171, 1)',
+        rgbaColor: 'rgba(136, 84, 171, 0.3)',
+    }
+};
+
 export const useAppStore = defineStore('app', () => {
     // return { count, doubleCount, increment }
     const wikiToken = ref('')
@@ -76,68 +104,73 @@ export const useAppStore = defineStore('app', () => {
         isAppAdmin.value = bool;
     }
 
-
-
-
-
-
-
-
-
-
-
-    /** 当前的wikiId */
-    const appCurrentWikiId = ref<string>('')
-    function appUpdateCurrentWikiId(wikiId: string) {
-        appCurrentWikiId.value = wikiId;
+    /** 主题配置信息 */
+    const themeInfo = ref<IThemeInfo>(themeConfigList[topMenuEnum.SHARE])
+    function updateThemeInfo(theme: topMenuEnum) {
+        const colorList = themeConfigList[theme];
+        themeInfo.value = colorList;
     }
 
-    /** wiki信息 */
-    const appWikiInfo = ref<IWikiInfo>({
-        directoryInfo: null,
-        wikiId: ''
-    })
-    function appUpdateWikiInfo(info: IWikiInfo) {
-        appWikiInfo.value = cloneDeep(info);
-        appUpdateCurrentWikiId(info.wikiId);
-    }
 
-    const appTopMenu = ref<string>(topMenuEnum.WIKI)
-    function appUpdateTopMenu(topMenu: string) {
-        appTopMenu.value = topMenu;
-    }
 
-    /** wiki tree */
-    const appWikiTreeList = ref<Array<IWikiTreeItem>>(localStorage.get(StorageListEnum.WIKIRIGHTTREELIST)?.value|| [])
-    function appUpdateWikiTreeList(list: IWikiTreeItem[]) {
-        localStorage.set(StorageListEnum.WIKIRIGHTTREELIST, list);
-        appWikiTreeList.value = cloneDeep(list);
-    }
 
-    /** wiki是否处于加载中 */
-    const appWikiLoading = ref<boolean>(false);
-    function appUpdateWikiLoading(bool: boolean) {
-        appWikiLoading.value = bool;
-    }
 
-    /** 搜索模式：精准检索/模糊检索 */
-    const appSearchTypeMenu = ref<'accurate' | 'fuzzy'>('accurate')
-    function appUpdateSearchTypeMenu(searchType: 'accurate' | 'fuzzy') {
-        appSearchTypeMenu.value = searchType
-    }
 
-    /** app wiki锚点 */
-    const appWikiAnchorMenu = ref<string>('')
-    function appUpdateWikiAnchorMenu(anchorMenu: string) {
-        appWikiAnchorMenu.value = anchorMenu
-    }
 
-    const appWikiDictInfo = ref<IAppDictInfo>({
-        dict: null
-    })
-    function appUpdateWikiDictInfo(dictInfo: IAppDictInfo) {
-        appWikiDictInfo.value = dictInfo;
-    }
+
+
+    // /** 当前的wikiId */
+    // const appCurrentWikiId = ref<string>('')
+    // function appUpdateCurrentWikiId(wikiId: string) {
+    //     appCurrentWikiId.value = wikiId;
+    // }
+
+    // /** wiki信息 */
+    // const appWikiInfo = ref<IWikiInfo>({
+    //     directoryInfo: null,
+    //     wikiId: ''
+    // })
+    // function appUpdateWikiInfo(info: IWikiInfo) {
+    //     appWikiInfo.value = cloneDeep(info);
+    //     appUpdateCurrentWikiId(info.wikiId);
+    // }
+
+    // const appTopMenu = ref<string>(topMenuEnum.WIKI)
+    // function appUpdateTopMenu(topMenu: string) {
+    //     appTopMenu.value = topMenu;
+    // }
+
+    // /** wiki tree */
+    // const appWikiTreeList = ref<Array<IWikiTreeItem>>(localStorage.get(StorageListEnum.WIKIRIGHTTREELIST)?.value|| [])
+    // function appUpdateWikiTreeList(list: IWikiTreeItem[]) {
+    //     localStorage.set(StorageListEnum.WIKIRIGHTTREELIST, list);
+    //     appWikiTreeList.value = cloneDeep(list);
+    // }
+
+    // /** wiki是否处于加载中 */
+    // const appWikiLoading = ref<boolean>(false);
+    // function appUpdateWikiLoading(bool: boolean) {
+    //     appWikiLoading.value = bool;
+    // }
+
+    // /** 搜索模式：精准检索/模糊检索 */
+    // const appSearchTypeMenu = ref<'accurate' | 'fuzzy'>('accurate')
+    // function appUpdateSearchTypeMenu(searchType: 'accurate' | 'fuzzy') {
+    //     appSearchTypeMenu.value = searchType
+    // }
+
+    // /** app wiki锚点 */
+    // const appWikiAnchorMenu = ref<string>('')
+    // function appUpdateWikiAnchorMenu(anchorMenu: string) {
+    //     appWikiAnchorMenu.value = anchorMenu
+    // }
+
+    // const appWikiDictInfo = ref<IAppDictInfo>({
+    //     dict: null
+    // })
+    // function appUpdateWikiDictInfo(dictInfo: IAppDictInfo) {
+    //     appWikiDictInfo.value = dictInfo;
+    // }
 
     /** 记录点击的right tree节点 */
     const appRightTreeSelectNode = ref<IRightTreeNode>({
@@ -154,25 +187,25 @@ export const useAppStore = defineStore('app', () => {
     function appLogOut(){
         /** token */
         wikiToken.value = '';
-        /** wiki 词条/缩略语 */
-        appTopMenu.value = topMenuEnum.WIKI;
-        /** wiki信息 */
-        appWikiInfo.value = {
-            directoryInfo: null,
-            wikiId: ''
-        };
-        /** wiki tree */
-        appWikiTreeList.value = [];
-        /** wiki是否处于加载中 */
-        appWikiLoading.value = false;
-        /** 搜索模式：精准检索/模糊检索 */
-        appSearchTypeMenu.value = 'accurate';
-        /** app wiki锚点 */
-        appWikiAnchorMenu.value = '';
-        /** app 记录点击的right tree节点 */
-        appRightTreeSelectNode.value = {
-            source: null, keywords: ''
-        }
+        // /** wiki 词条/缩略语 */
+        // appTopMenu.value = topMenuEnum.WIKI;
+        // /** wiki信息 */
+        // appWikiInfo.value = {
+        //     directoryInfo: null,
+        //     wikiId: ''
+        // };
+        // /** wiki tree */
+        // appWikiTreeList.value = [];
+        // /** wiki是否处于加载中 */
+        // appWikiLoading.value = false;
+        // /** 搜索模式：精准检索/模糊检索 */
+        // appSearchTypeMenu.value = 'accurate';
+        // /** app wiki锚点 */
+        // appWikiAnchorMenu.value = '';
+        // /** app 记录点击的right tree节点 */
+        // appRightTreeSelectNode.value = {
+        //     source: null, keywords: ''
+        // }
     }
 
     /**
@@ -194,23 +227,25 @@ export const useAppStore = defineStore('app', () => {
         updateChatViewType,
         isAppAdmin,
         updateIsAppAdmin,
+        themeInfo,
+        updateThemeInfo,
 
-        appWikiInfo,
-        appUpdateWikiInfo,
-        appWikiTreeList,
-        appUpdateWikiTreeList,
-        appWikiLoading,
-        appUpdateWikiLoading,
-        appSearchTypeMenu,
-        appUpdateSearchTypeMenu,
-        appCurrentWikiId,
-        appUpdateCurrentWikiId,
-        appWikiAnchorMenu,
-        appUpdateWikiAnchorMenu,
-        appTopMenu,
-        appUpdateTopMenu,
-        appWikiDictInfo,
-        appUpdateWikiDictInfo,
+        // appWikiInfo,
+        // appUpdateWikiInfo,
+        // appWikiTreeList,
+        // appUpdateWikiTreeList,
+        // appWikiLoading,
+        // appUpdateWikiLoading,
+        // appSearchTypeMenu,
+        // appUpdateSearchTypeMenu,
+        // appCurrentWikiId,
+        // appUpdateCurrentWikiId,
+        // appWikiAnchorMenu,
+        // appUpdateWikiAnchorMenu,
+        // appTopMenu,
+        // appUpdateTopMenu,
+        // appWikiDictInfo,
+        // appUpdateWikiDictInfo,
         appLogOut,
         appRightTreeSelectNode,
         appUpdateRightTreeSelectNode,

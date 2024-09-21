@@ -1,6 +1,6 @@
 <template>
-    <div class="analyer-setting">
-      <a-button type="primary" @click="handleShowSettingModal">
+    <div class="analyer-setting" :class="[props.theme]">
+      <a-button class="setting-btn" type="primary" @click="handleShowSettingModal">
         <setting-outlined />
         设置
       </a-button>
@@ -115,9 +115,15 @@ import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
 import type { IChartSetting } from './config';
 import { cloneDeep } from 'lodash-es';
+
+/** 传递的参数 */
+const props = defineProps<{
+  theme: topMenuEnum
+}>();
 
 /** 配置图表线条选项 */
 const chartLineOption = getChartLineOption();

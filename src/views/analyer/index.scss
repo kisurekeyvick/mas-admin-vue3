@@ -86,3 +86,27 @@
         }
     }
 }
+
+/* 主题配置 */
+.analyer {
+    &.COMET {
+        .appChartTitle,
+        .analyer-fixed_item.calculator {
+            color: $cometColor;
+        }
+    }
+
+    &.CAMET {
+        .appChartTitle,
+        .analyer-fixed_item.calculator {
+            color: $cametColor;
+        }
+    }
+
+    &.SHARE {
+        .appChartTitle,
+        .analyer-fixed_item.calculator {
+            color: $shareColor;
+        }
+    }
+}

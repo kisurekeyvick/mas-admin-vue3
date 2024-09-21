@@ -75,3 +75,65 @@
         }
     }
 }
+
+/* 主题配置 */
+.analyer-yearSelect {
+    &.COMET {
+        .placeholder-text,
+        .select-operation {
+            color: $cometColor;
+        }
+    }
+
+    &.CAMET {
+        .placeholder-text,
+        .select-operation {
+            color: $cametColor;
+        }
+    }
+
+    &.SHARE {
+        .placeholder-text,
+        .select-operation {
+            color: $shareColor;
+        }
+    }
+}
+
+.yearSelect-modal {
+    &.COMET{
+        .add-btn button,
+        .ant-btn-primary {
+            background-color: $cometColor;
+        }
+
+        .ant-btn-default:hover {
+            color: $cometColor;
+            border-color: $cometColor;
+        }
+    }
+
+    &.CAMET {
+        .add-btn button,
+        .ant-btn-primary {
+            background-color: $cametColor;
+        }
+
+        .ant-btn-default:hover {
+            color: $cametColor;
+            border-color: $cametColor;
+        }
+    }
+
+    &.SHARE {
+        .add-btn button,
+        .ant-btn-primary {
+            background-color: $shareColor;
+        }
+
+        .ant-btn-default:hover {
+            color: $shareColor;
+            border-color: $shareColor;
+        }
+    }
+}

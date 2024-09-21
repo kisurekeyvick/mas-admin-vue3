@@ -5,6 +5,14 @@ $navColor: #6e8ab8;
 $yellowColor: #feaf59;
 $leftValue: 224px;
 
+$cometColor: rgba(245, 173, 85, 1);
+$rgbaCometColor: rgba(245, 173, 85, 0.3);
+$cametColor: rgba(89, 95, 237, 1);
+$rgbaCametColor: rgba(89, 95, 237, 0.3);
+$shareColor: rgba(136, 84, 171, 1);
+$rgbaShareColor: rgba(136, 84, 171, 0.3);
+$unactivatedColor: #a6a6ab;
+
 @mixin blockTitle {
   span {
     display: inline-block;

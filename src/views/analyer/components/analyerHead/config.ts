@@ -1,6 +1,6 @@
 export interface IMenu {
     title: string;  
-    key: string;
+    key: topMenuEnum;
     icon?: string
     [key: string]: any
 }
@@ -21,4 +21,4 @@ export const enum topMenuEnum {
     COMET = 'COMET',
     CAMET = 'CAMET',
     SHARE = 'SHARE'
-} 
+}

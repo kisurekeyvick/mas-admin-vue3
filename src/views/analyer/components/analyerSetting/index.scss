@@ -83,6 +83,39 @@
     }
 }
 
+/* 主题配置 */
+.analyer-setting {
+    &.COMET {
+        .setting-btn {
+            background-color: $cometColor;
+        }
+
+        .chatView-button {
+            color: $cometColor;
+        }
+    }
+
+    &.CAMET {
+        .setting-btn {
+            background-color: $cametColor;
+        }
+
+        .chatView-button {
+            color: $cametColor;
+        }
+    }
+
+    &.SHARE {
+        .setting-btn {
+            background-color: $shareColor;
+        }
+
+        .chatView-button {
+            color: $shareColor;
+        }
+    }
+}
+
 ::v-deep .ant-drawer-body {
     padding-right: 0;
 }

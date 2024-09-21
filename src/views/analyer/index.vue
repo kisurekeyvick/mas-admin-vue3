@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer">
+    <div class="analyer" :class="[themeInfo.theme]">
         <div class="analyer-search">
           <AnalyerHead 
             @change="handleSearchChange"
@@ -9,10 +9,12 @@
           <div class="analyer-center_content">
             <div class="content-config">
               <AnalyerYearSelect 
+                :theme="themeInfo.theme"
                 @change="handleYearChange"
               />
               <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
               <AnalyerSetting 
+                :theme="themeInfo.theme"
                 @change="handleSettingChange"
               />
             </div>
@@ -60,11 +62,13 @@ import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/AnalyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 
 /** app Store */
 const appStore = useAppStore();
+const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
 
 const router = useRouter();
 /** 获取查询参数 */
@@ -129,6 +133,10 @@ const handleShowCalculator = () => {
 const handleCloseCalculator = () => {
   Object.assign(calculatorProps, { show: false });
 }
+
+watch(() =>appStore.themeInfo, (info) => {
+  themeInfo.value = info;
+});
 
 onMounted(() => {
     apis.getMcsLogList({}).then(res => {
