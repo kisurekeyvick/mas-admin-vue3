@@ -8,8 +8,7 @@
             <div 
                 class="inline-search"
                 :class="[
-                    // canShowSearchResultList ? 'showList' : 'noList'
-                    'showList'
+                    canShowSearchResultList ? 'showList' : 'noList'
                 ]"
                 id="FRONTV2_SEARCH_CONTROL"
             >
@@ -38,8 +37,7 @@
                 <div 
                     class="fixSearchList"
                     :class="[
-                        'show'
-                        // canShowSearchResultList ? 'show' : 'hide'
+                        canShowSearchResultList ? 'show' : 'hide'
                     ]"
                 >
                     <template v-if="searchInfo.loading">
