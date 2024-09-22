@@ -24,7 +24,7 @@ export const getMockData = (): Array<ITableDataItem> => {
     const nowYear = Number(dayjs().format('YYYY'));
     const list = cityList.map(item => {
         const result: any = { cityName: item, yearList: [] };
-        Array(30).fill('').forEach((item, index) => {
+        Array(10).fill('').forEach((item, index) => {
             const key = nowYear - index;
             const value = Math.ceil(Math.random() * 100)
             result.yearList.push({

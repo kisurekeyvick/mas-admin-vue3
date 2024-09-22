@@ -62,7 +62,6 @@
                 align-items: center;
                 justify-content: flex-end;
                 font-size: 20px;
-                color: $yellowColor;
 
                 .operation-item {
                     margin-left: 12px;
@@ -111,6 +110,10 @@
             color: $cometColor;
             border-color: $cometColor;
         }
+
+        .item-operationList {
+            color: $cometColor;
+        }
     }
 
     &.CAMET {
@@ -123,6 +126,10 @@
             color: $cametColor;
             border-color: $cametColor;
         }
+
+        .item-operationList {
+            color: $cametColor;
+        }
     }
 
     &.SHARE {
@@ -134,6 +141,10 @@
         .ant-btn-default:hover {
             color: $shareColor;
             border-color: $shareColor;
+        }
+
+        .item-operationList {
+            color: $shareColor;
         }
     }
 }
