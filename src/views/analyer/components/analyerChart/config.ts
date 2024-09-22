@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { hexToRgb } from '@/utils/common';
+import { hexToRgb, generateGradientColors } from '@/utils/common';
 import type { IThemeInfo } from '@/stores/app';
 import { cloneDeep } from "lodash";
 
@@ -67,7 +67,7 @@ export const buildColumnData = (): ITableColumn[] => {
         }
     });
 
-    return columns.reverse();
+    return columns;
 }
 
 /**
@@ -146,12 +146,46 @@ export const getAnalyerChartOption = ({
     });
 
     const step = maxLength > 0 ? (0.5 / maxLength) : 0;
-    const seriesList = cloneDeep(finalSeriesList).reverse().map((item, index) => {
-        const opacity = 1 - index * step;
+    const colorList = generateGradientColors({
+        rgbColor: rgbValue,
+        n: maxLength,
+        brightnessRange: 0.05,
+        hueRange: 30
+    });
+    
+    const getColor = (rgbValue: string, index: number) => {
+        // const len = finalSeriesList.length;
+        // if (index === len - 1) {
+        //     return `${colorList[0]}`;
+        // } else if (index === len - 2) {
+        //     return `${colorList[1]}`
+        // } else if (index === len - 3) {
+        //     return `${colorList[2]}`
+        // }
+
+        // const opacity = index * step + 0.1;
+        return `${colorList[index]}`;
+
+
+        // if (index === len - 1) {
+        //     return `rgba(${rgbValue}${1})`;
+        // } else if (index === len - 2) {
+        //     return `rgba(${rgbValue}${0.8})`
+        // } else if (index === len - 3) {
+        //     return `rgba(${rgbValue}${0.6})`
+        // }
+
+        // const opacity = index * step + 0.1;
+        // return `rgba(${rgbValue}${opacity})`;
+    }
+
+
+    const seriesList = finalSeriesList.map((item, index) => {
+        
         return {
             ...item,
             itemStyle: {
-                color: `rgba(${rgbValue}${opacity})`
+                color: getColor(rgbValue, index),
             }
         }
     })

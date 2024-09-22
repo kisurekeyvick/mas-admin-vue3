@@ -66,21 +66,21 @@ export interface IThemeInfo {
 export const themeConfigList: any = {
     'COMET': {
         theme: topMenuEnum.COMET,
-        rgbValue: '245, 173, 85,',
+        rgbValue: '245, 173, 85',
         color: 'rgba(245, 173, 85, 1)',
         rgbaColor: 'rgba(245, 173, 85, 0.3)'
     },
     'CAMET': {
         theme: topMenuEnum.CAMET,
-        rgbValue: '89, 95, 237,',
+        rgbValue: '89, 95, 237',
         color: 'rgba(89, 95, 237, 1)',
         rgbaColor: 'rgba(89, 95, 237, 0.3)',
     },
     'SHARE': {
         theme: topMenuEnum.SHARE,
-        rgbValue: '136, 84, 171,',
-        color: 'rgba(136, 84, 171, 1)',
-        rgbaColor: 'rgba(136, 84, 171, 0.3)',
+        rgbValue: '179, 93, 237',
+        color: 'rgba(179, 93, 237, 1)',
+        rgbaColor: 'rgba(179, 93, 237, 0.3)',
     }
 };
 
