@@ -89,6 +89,9 @@
 
             &.show {
                 animation: fadeInUp 0.25s;
+                margin-bottom: 6px;
+                margin-top: -5px;
+                padding: 6px 0;
             }
 
             &-item {
@@ -147,6 +150,12 @@
                         }
                     }
                 }
+
+                &.show {
+                    .tree-root_children-item:hover {
+                        background-color: $rgbaCometColor;
+                    }
+                }
             }
         }
     }
@@ -173,6 +182,12 @@
                         }
                     }
                 }
+
+                &.show {
+                    .tree-root_children-item:hover {
+                        background-color: $rgbaCametColor;
+                    }
+                }
             }
         }
     }
@@ -197,6 +212,12 @@
                         .child-title {
                             // font-weight: 600;
                         }
+                    }
+                }
+
+                &.show {
+                    .tree-root_children-item:hover {
+                        background-color: $rgbaShareColor;
                     }
                 }
             }

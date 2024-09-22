@@ -203,6 +203,14 @@ const apis = {
       params: query,
     })
   },
+  /** 【analyer】查看某个分类下的列表 */
+  getMcsCategoryItemList: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/listByCategoryId`,
+      method: 'get',
+      params: query,
+    })
+  },
 
 
 

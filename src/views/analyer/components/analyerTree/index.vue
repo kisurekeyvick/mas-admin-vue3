@@ -136,16 +136,15 @@ const treeChildIsSelect = (parent: TreeNode) => {
 }
 
 onMounted(() => {
-  console.log('nice fish')
   spinning.value = true;
-  apis.getMcsCategoryList({}).then((res: any) => {
+  apis.getMcsCategoryList({}).then( async (res: any) => {
       if (res.code === 0) {
         const formatData = res.data.map((item: any) => {
           return {
             ...item,
-            id: Number(item.id)
           };
         });
+
         const list = buildTreeNodeList(formatData);
         treeList.value = list;
       }

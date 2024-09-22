@@ -51,7 +51,7 @@ const router = createRouter({
       
       path: '/analyer',
       name: 'analyer',
-      meta: { title: '大智慧分析', pageType: PageTypeEnum.WIKISEARCHPAGE },
+      meta: { title: 'COMET分析工具', pageType: PageTypeEnum.WIKISEARCHPAGE },
       component: Analyer,
     },
     // {
