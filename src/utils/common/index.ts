@@ -188,13 +188,16 @@ export const hslToRgb = (h: number, s: number, l: number) => {
 }
 
 export const generateGradientColors = ({
-  rgbColor, n, brightnessRange, hueRange
+  rgbColor, n, brightnessRange, hueRange,
+  minOpacity = 0.5
 }: {
   rgbColor: string
   n: number
   brightnessRange: number
   hueRange: number
+  minOpacity?: number
 }) => {
+  const step = n > 0 ? (minOpacity / n) : 0;
   const [r, g, b] = rgbColor.split(',');
   let [h, s, l] = rgbToHsl(Number(r), Number(g), Number(b));
   const gradientColors = [];
@@ -213,7 +216,7 @@ export const generateGradientColors = ({
       const newLightness = Math.max(0, Math.min(1, l - lightnessStep * i)); // 亮度递减
       const newHue = (h + hueStep * i) % 1; // 色相递增
       const [newR, newG, newB] = hslToRgb(newHue, s, newLightness);
-      gradientColors.push(`rgb(${newR}, ${newG}, ${newB})`);
+      gradientColors.push(`rgba(${newR}, ${newG}, ${newB}, ${1 - step * i})`);
   }
   return gradientColors;
 }

@@ -67,7 +67,24 @@ export const buildColumnData = (): ITableColumn[] => {
         }
     });
 
-    return columns;
+    return columns.reverse();
+}
+
+const renderItem = (params: any, api: any, columns: number) => {
+    var paletteColor = api.visual('color');
+    var paletteDecal = api.visual('decal');
+    return {
+      type: 'group',
+      x: (api.value(0) % columns) * 120 + 50,
+      y: Math.floor(api.value(0) / columns) * 120 + 50,
+      children: [
+        {
+          type: 'rect',
+          shape: { x: 0, y: 0, width: 100, height: 100 },
+          style: { fill: paletteColor, decal: paletteDecal }
+        }
+      ]
+    };
 }
 
 /**
@@ -76,12 +93,14 @@ export const buildColumnData = (): ITableColumn[] => {
  */
 export const getAnalyerChartOption = ({
     dataList,
-    themeInfo
+    themeInfo,
+    localCityName
 }: {
     dataList: Array<ITableDataItem>
     themeInfo: IThemeInfo
+    localCityName: string
 }): any => {
-    const { rgbValue } = themeInfo;
+    const { rgbValue, color, rgbaColor } = themeInfo;
     console.log('rgbValue', rgbValue)
     console.log('dataList 数据源头', dataList)
     
@@ -90,13 +109,15 @@ export const getAnalyerChartOption = ({
     }> = [];
     Object.keys(dataList[0]).forEach(key => {
         if (key !== 'cityName' && key !== 'yearList') {
-            cityYearSeries.push({
+            cityYearSeries.unshift({
                 name: `${key}年`,
                 type: 'bar'
             });
         }
     });
 
+    let yAxisMax = 0;
+    let maxLength = 0;
     const optionSeriesObj: {
         [year: string]: Array<{
             name: string; value: number | string
@@ -104,8 +125,16 @@ export const getAnalyerChartOption = ({
     } = {};
     dataList.forEach(cityInfo => {
         const { cityName, yearList } = cityInfo;
+        if (yearList.length > maxLength) {
+            maxLength = yearList.length;
+        }
+
         yearList.forEach(yearInfo => {
             const { label: year, value } = yearInfo;
+            if (yAxisMax < value) {
+                yAxisMax = value;
+            }
+
             if (optionSeriesObj[year]) {
                 /** 如果存在年份了 */
                 optionSeriesObj[year].push({
@@ -124,6 +153,7 @@ export const getAnalyerChartOption = ({
      * @desc 最终图表需要的xAxis.data数据
      */
     const finalXAxisData = dataList.map(item => item.cityName);
+
     /**
      * @desc 最终图表需要的yAxis数据结构
      */
@@ -132,85 +162,76 @@ export const getAnalyerChartOption = ({
             name: string; value: number | string
         }>
     }> = [];
-    let maxLength = 0;
+    
     Object.keys(optionSeriesObj).forEach(optionKey => {
-        const data = optionSeriesObj[optionKey];
-        if (data.length > maxLength) {
-            maxLength = data.length;
-        }
-
         finalSeriesList.push({
-            // year: optionKey,
             data: optionSeriesObj[optionKey]
         });
     });
-
-    const step = maxLength > 0 ? (0.5 / maxLength) : 0;
+    
     const colorList = generateGradientColors({
         rgbColor: rgbValue,
         n: maxLength,
         brightnessRange: 0.05,
         hueRange: 30
     });
-    
-    const getColor = (rgbValue: string, index: number) => {
-        // const len = finalSeriesList.length;
-        // if (index === len - 1) {
-        //     return `${colorList[0]}`;
-        // } else if (index === len - 2) {
-        //     return `${colorList[1]}`
-        // } else if (index === len - 3) {
-        //     return `${colorList[2]}`
-        // }
-
-        // const opacity = index * step + 0.1;
-        return `${colorList[index]}`;
-
-
-        // if (index === len - 1) {
-        //     return `rgba(${rgbValue}${1})`;
-        // } else if (index === len - 2) {
-        //     return `rgba(${rgbValue}${0.8})`
-        // } else if (index === len - 3) {
-        //     return `rgba(${rgbValue}${0.6})`
-        // }
-
-        // const opacity = index * step + 0.1;
-        // return `rgba(${rgbValue}${opacity})`;
-    }
-
-
+    console.log('colorList', colorList)
     const seriesList = finalSeriesList.map((item, index) => {
-        
+        const { data } = item;
         return {
-            ...item,
+            data: data.map(i => {
+                const { name } = i;
+                return {
+                    ...i,
+                    ...name === localCityName && {
+                        itemStyle: {
+                            decal: {
+                                show: true,
+                                color: `rgba(${rgbValue}, 0.4)`, //`${colorList[0]}`,
+                                dashArrayX: [1, 0],
+                                dashArrayY: [2, 5],
+                                symbolSize: 0.8,
+                                rotation: -0.523
+                            }
+                        },
+                    },
+                    ...name !== localCityName && {
+                        itemStyle: {
+                            decal: {
+                                show: false,
+                                symbol: 'none'
+                            }
+                        }
+                    }
+                }
+            }),
             itemStyle: {
-                color: getColor(rgbValue, index),
-            }
+                decal: {
+                    symbol: 'none'
+                },
+                ...index !== finalSeriesList.length -1 && {
+                    color: `${colorList[index]}`,
+                },
+                ...index === finalSeriesList.length -1 && {
+                    tag: 'special',
+                    normal: {
+                        color: colorList[colorList.length - 1],
+                        label: {
+                            show: true,		//开启显示
+                            position: 'top',	//在上方显示
+                            textStyle: {	    //数值样式
+                                color: color,
+                                fontWeight: 600
+                            }
+                        }
+                    },
+                },
+            },
         }
     })
 
     console.log('optionSeriesObj', optionSeriesObj)
     console.log('finalSeriesList', seriesList)
-
-    // dataList.forEach(cityInfo => {
-    //     const { cityName } = cityInfo;
-    //     Object.keys(cityInfo).forEach(cityYearKey => {
-    //         if (cityYearKey !== 'cityName' && cityYearKey !== 'yearList') {
-    //             if (optionSeriesObj[cityYearKey]) {
-    //                 /** 如果存在年份 */
-    //                 optionSeriesObj[cityYearKey].push({
-    //                     name: cityName, value: cityInfo[cityYearKey]
-    //                 });
-    //             } else {
-    //                 /** 如果不存在年份，则直接添加 */
-    //                 optionSeriesObj[cityYearKey] = [
-    //                     { name: cityName, value: cityInfo[cityYearKey] }
-    //                 ];
-    //             }
-    //         }
-    //     });
-    // });
 
     return {
         baseOption: {
@@ -289,7 +310,8 @@ export const getAnalyerChartOption = ({
             yAxis: [
                 {
                   type: 'value',
-                  name: 'GDP（亿元）'
+                  name: 'GDP（亿元）',
+                  max: yAxisMax + 5
                 }
             ],
             /** 【bar的内容】 */
@@ -305,7 +327,21 @@ export const getAnalyerChartOption = ({
         options: [
             {   
                 title: { text: '' },
-                series: seriesList
+                series: seriesList,
+                aria: {
+                    enabled: true,
+                    decal: {
+                      show: true,
+                      decals: [
+                        {
+                            dashArrayX: [1, 0],
+                            dashArrayY: [2, 4],
+                            symbolSize: 1,
+                            rotation: -Math.PI / 6
+                        },
+                      ]
+                    }
+                },
             }
         ]
     }

@@ -68,8 +68,11 @@ const renderChart = () => {
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   const option = getAnalyerChartOption({
     dataList: tableDataSource.value,
-    themeInfo: appStore.themeInfo
+    themeInfo: appStore.themeInfo,
+    localCityName: '上海'
   });
+
+  console.log('option', option)
 
   if (canvasDom) {
       chrtRef.value = markRaw(echarts.init(canvasDom));
