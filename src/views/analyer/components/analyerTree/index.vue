@@ -138,7 +138,7 @@ const treeChildIsSelect = (parent: TreeNode) => {
 onMounted(() => {
   console.log('nice fish')
   spinning.value = true;
-  apis.getMcsLogList({}).then((res: any) => {
+  apis.getMcsCategoryList({}).then((res: any) => {
       if (res.code === 0) {
         const formatData = res.data.map((item: any) => {
           return {

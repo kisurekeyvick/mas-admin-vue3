@@ -92,7 +92,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 图表的title名称 */
-    const appChartTitle = ref<string>('运营里程(公里)指标对比图【mock Data】11');
+    const appChartTitle = ref<string>('运营里程(公里)指标对比图');
     function updateChartTitle(title: string) {
         appChartTitle.value = title;
     }

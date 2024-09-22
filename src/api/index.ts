@@ -195,10 +195,10 @@ const apis = {
       code: 0
     })
   },
-  /** 【analyer】操作日志 */
-  getMcsLogList: (query?: any) => {
+  /** 【analyer】查看全部分类列表 */
+  getMcsCategoryList: (query?: any) => {
     return service({
-      url: `/masapi/app-api/mas/list`,
+      url: `/masapi/app-api/category/list`,
       method: 'get',
       params: query,
     })

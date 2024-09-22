@@ -7,14 +7,14 @@
 
             <template v-if="dateTimeList.length > 0">
                 <div class="select-timeList">
-                    <template v-for="(dateTime, index) in dateTimeList.slice(0, 2)" :key="index">
-                        <a-tag color="#333">
+                    <template v-for="(dateTime, index) in dateTimeList.slice(0, 3)" :key="index">
+                        <a-tag >
                             {{ dateTime.viewValue }}
                         </a-tag>
                     </template>
 
-                    <template v-if="dateTimeList.length > 2">
-                        <a-tag color="#333">......</a-tag>
+                    <template v-if="dateTimeList.length > 3">
+                        <a-tag >+{{ dateTimeList.length - 3 }}...</a-tag>
                     </template>
                 </div>
             </template>
@@ -47,10 +47,10 @@
                         <div class="dateTime-list_item" >
                             <div class="item-control">
                                 <template v-if="dateTime.type === 'date'">
-                                    <a-date-picker v-model:value="dateTime.value" />
+                                    <a-date-picker v-model:value="dateTime.value" picker="year" />
                                 </template>
                                 <template v-else>
-                                    <a-range-picker v-model:value="dateTime.value" />
+                                    <a-range-picker v-model:value="dateTime.value" picker="year" />
                                 </template>
                             </div>
                             <div class="item-operationList">
@@ -191,9 +191,9 @@ const handleSubmitDateTime = () => {
         const { value, type } = item;
         if (type === 'range') {
             //@ts-ignore
-            const startTime = value[0].format('YYYY-MM-DD');
+            const startTime = value[0].format('YYYY');
             //@ts-ignore
-            const endTime = value[1].format('YYYY-MM-DD');
+            const endTime = value[1].format('YYYY');
 
             return {
                 type, 
@@ -202,7 +202,7 @@ const handleSubmitDateTime = () => {
             };
         } else {
             //@ts-ignore
-            const timeFormat = value.format('YYYY-MM-DD');
+            const timeFormat = value.format('YYYY');
 
             return {
                 type,
@@ -219,11 +219,11 @@ const handleSubmitDateTime = () => {
         if (type === 'range') {
             pre.push([
                 //@ts-ignore
-                value[0].format('YYYY-MM-DD'), value[1].format('YYYY-MM-DD')
+                value[0].format('YYYY'), value[1].format('YYYY')
             ])
         } else if (type === 'date') {
             //@ts-ignore
-            pre.push(value.format('YYYY-MM-DD'))
+            pre.push(value.format('YYYY'))
         }
 
         return pre;

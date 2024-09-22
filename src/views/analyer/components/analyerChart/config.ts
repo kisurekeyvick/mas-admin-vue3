@@ -185,11 +185,12 @@ export const getAnalyerChartOption = ({
                     ...i,
                     ...name === localCityName && {
                         itemStyle: {
+                            borderRadius: [5, 5, 0, 0],
                             decal: {
                                 show: true,
-                                color: `rgba(${rgbValue}, 0.4)`, //`${colorList[0]}`,
+                                color: '#fff', //`rgba(${rgbValue}, 0.4)`, //`${colorList[0]}`,
                                 dashArrayX: [1, 0],
-                                dashArrayY: [2, 5],
+                                dashArrayY: [3, 5],
                                 symbolSize: 0.8,
                                 rotation: -0.523
                             }
@@ -197,6 +198,7 @@ export const getAnalyerChartOption = ({
                     },
                     ...name !== localCityName && {
                         itemStyle: {
+                            borderRadius: [5, 5, 0, 0],
                             decal: {
                                 show: false,
                                 symbol: 'none'
@@ -266,7 +268,7 @@ export const getAnalyerChartOption = ({
                     return `<div class="echart-cityDataTolltip">
                         <p class="cityDataTolltip-title">${cityName}</p>
                         <div class="cityDataTolltip-list">
-                            ${params.map((paramItem, index) => {
+                            ${params.reverse().map((paramItem, index) => {
                                 const { seriesName: year, value, color } = paramItem;
                                 const [r, g, b] = hexToRgb(color);
                                 const bgColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
@@ -335,7 +337,7 @@ export const getAnalyerChartOption = ({
                       decals: [
                         {
                             dashArrayX: [1, 0],
-                            dashArrayY: [2, 4],
+                            dashArrayY: [4, 4],
                             symbolSize: 1,
                             rotation: -Math.PI / 6
                         },

@@ -9,14 +9,13 @@
         // font-family: LFTEtica;
 
         &_itemBox {
-            // border: 1px solid #ddd;
-            border-top: none;
-            // margin-bottom: 12px;
-            border-top: none;
+            // border-bottom: 1px solid #ddd;
+            // border-top: none;
+            margin-bottom: 6px;
+            // border-top: none;
             border-radius: 2px;
             overflow: hidden;
             background-color: #fff;
-            // box-shadow:  0 1px 2px -2px rgba(0, 0, 0, 0.16), 0 2px 3px 0 rgba(0, 0, 0, 0.12), 0 2px 4px 3px rgba(0, 0, 0, 0.09);
         }
 
         &_item {
@@ -126,6 +125,10 @@
 .analyer-tree {
     &.COMET {
         .tree-root {
+            &_itemBox {
+                box-shadow:  0 1px 2px -2px $lightRgbaCometColor, 0 2px 3px 0 $lightRgbaCometColor, 0 2px 4px 3px $lightRgbaCometColor;
+            }
+
             &_item {
                 &:hover,  &.expand, &.childSelect {
                     background-color: $rgbaCometColor;
@@ -150,6 +153,10 @@
 
     &.CAMET {
         .tree-root {
+            &_itemBox {
+                box-shadow:  0 1px 2px -2px $lightRgbaCametColor, 0 2px 3px 0 $lightRgbaCametColor, 0 2px 4px 3px $lightRgbaCametColor;
+            }
+
             &_item {
                 &:hover,  &.expand, &.childSelect {
                     background-color: $rgbaCametColor;
@@ -172,6 +179,10 @@
 
     &.SHARE {
         .tree-root {
+            &_itemBox {
+                box-shadow:  0 1px 2px -2px $lightRgbaShareColor, 0 2px 3px 0 $lightRgbaShareColor, 0 2px 4px 3px $lightRgbaShareColor;
+            }
+
             &_item {
                 &:hover,  &.expand, &.childSelect {
                     background-color: $rgbaShareColor;

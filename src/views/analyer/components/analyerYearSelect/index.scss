@@ -82,6 +82,13 @@
         .select-operation {
             color: $cometColor;
         }
+
+        .select-timeList {
+            .ant-tag {
+                border-color: $rgbaCometColor;
+                color: $cometColor;
+            }
+        }
     }
 
     &.CAMET {
@@ -89,12 +96,26 @@
         .select-operation {
             color: $cametColor;
         }
+
+        .select-timeList {
+            .ant-tag {
+                border-color: $rgbaCametColor;
+                color: $cametColor;
+            }
+        }
     }
 
     &.SHARE {
         .placeholder-text,
         .select-operation {
             color: $shareColor;
+        }
+
+        .select-timeList {
+            .ant-tag {
+                border-color: $rgbaShareColor;
+                color: $shareColor;
+            }
         }
     }
 }
