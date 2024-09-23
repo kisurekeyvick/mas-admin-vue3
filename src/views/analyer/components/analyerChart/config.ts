@@ -353,7 +353,7 @@ export const getAnalyerChartOption = ({
             yAxis: [
                 {
                   type: 'value',
-                  name: 'GDP（亿元）',
+                  name: '指标（公里）',
                   max: yAxisMax + 5
                 }
             ],
