@@ -35,8 +35,13 @@ import type { ECharts } from 'echarts';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { buildColumnData, getMockData, getAnalyerChartOption } from './config';
+import { buildMockData, getMockData, getAnalyerChartOption } from './config';
 import type { ITableColumn, ITableDataItem } from './config';
+
+/** 传递的参数 */
+const props = defineProps<{
+  rangeTime: number[]
+}>();
 
 /** app Store */
 const appStore = useAppStore();
@@ -104,14 +109,21 @@ watch(() => appStore.themeInfo, (value) => {
   }
 }, { immediate: true })
 
+watch(() => props.rangeTime, (rangeTime) => {
+  if (Array.isArray(rangeTime)) {
+    loadData();
+    renderChart();
+  }
+})
+
 /**
  * @function
  * @desc 加载数据
  */
 const loadData = () => {
-  const nextColumn = buildColumnData();
+  const { nextColumn, dataSource } = buildMockData(props.rangeTime);
   tableColumns.value = nextColumn;
-  tableDataSource.value = getMockData();
+  tableDataSource.value = dataSource;
 }
 
 onMounted(() => {

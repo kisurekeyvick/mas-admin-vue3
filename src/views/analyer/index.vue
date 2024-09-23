@@ -18,7 +18,9 @@
                 @change="handleSettingChange"
               />
             </div>
-            <AnalyerChart />
+            <AnalyerChart 
+              :rangeTime="formatRangeTimeList"
+            />
           </div>
 
           <div class="analyer-center_tree">
@@ -79,6 +81,7 @@ console.log('query', query)
 
 /** 时间范围 */
 const dateTimeList = ref<Array<IDateTimeItem>>([]);
+const formatRangeTimeList = ref<number[]>([]);
 
 /** 反馈弹窗信息 */
 const calculatorProps = reactive<{
@@ -104,6 +107,21 @@ const handleSearchChange = (payload: any) => {
 const handleYearChange = (data: any) => {
   const { action, payload } = data;
   dateTimeList.value = payload.dateTimeList;
+  console.log('payload.dateTimeList', payload.dateTimeList)
+
+  //@ts-ignore
+  formatRangeTimeList.value = Array.from(new Set(payload.dateTimeList.reduce((pre, cur) => {
+    if (typeof cur === 'string') {
+      pre.push(Number(cur));
+    } else if (Array.isArray(cur)) {
+      const [start, end] = cur;
+      for (let i = Number(start); i <= Number(end); i++) {
+        pre.push(i);
+      }
+    }
+
+    return pre;
+  }, []))).sort((x: number, y: number) => x -y);
 }
 
 /**

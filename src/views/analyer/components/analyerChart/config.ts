@@ -16,7 +16,7 @@ export interface ITableColumn {
     [key: string]: any
 }
 
-export const getMockData = (): Array<ITableDataItem> => {
+export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => {
     const cityList = [
         '北京','天津','上海','广州','重庆','成都','武汉','郑州','西安', '广州','深圳','杭州',
         '南京','青岛','武汉','宁波','大连','沈阳','厦门','成都','济南','哈尔滨','西安','长春'
@@ -24,27 +24,44 @@ export const getMockData = (): Array<ITableDataItem> => {
     const nowYear = Number(dayjs().format('YYYY'));
     const list = cityList.map(item => {
         const result: any = { cityName: item, yearList: [] };
-        Array(10).fill('').forEach((item, index) => {
-            const key = nowYear - index;
-            const value = Math.ceil(Math.random() * 100)
-            result.yearList.push({
-                label: key,
-                value
+        if (rangeTime.length > 0) {
+            rangeTime.forEach((item, index) => {
+                const key = item;
+                const value = Math.ceil(Math.random() * 100)
+                result.yearList.push({
+                    label: key,
+                    value
+                })
+                result[key] = value;
             })
-            result[key] = value;
-        });
 
-        return result;
+            return result;
+        } else {
+            Array(10).fill('').forEach((item, index) => {
+                const key = nowYear - index;
+                const value = Math.ceil(Math.random() * 100)
+                result.yearList.push({
+                    label: key,
+                    value
+                })
+                result[key] = value;
+            });
+    
+            return result;
+        }
     });
 
     return list;
 }
 
 
-export const buildColumnData = (): ITableColumn[] => {
+export const buildMockData = (rangeTime: number[] = []): {
+    nextColumn: ITableColumn[]
+    dataSource: ITableDataItem[]
+} => {
     const columns: Array<ITableColumn> = [];
-
-    const listItem = getMockData()[0];
+    const dataSource = getMockData(rangeTime);
+    const listItem = dataSource[0];
     Object.keys(listItem).forEach(key => {
         if (key === 'cityName') {
             columns.push({
@@ -67,7 +84,10 @@ export const buildColumnData = (): ITableColumn[] => {
         }
     });
 
-    return columns.reverse();
+    return {
+        nextColumn: columns.reverse(),
+        dataSource
+    };
 }
 
 const renderItem = (params: any, api: any, columns: number) => {
