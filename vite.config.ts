@@ -12,6 +12,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname);
   console.log('env', env, 'mode', mode)
   return {
+    // 设置 base 为 /mas/，用于项目在 /mas/ 路径下部署
+    base: '/mas/', 
     plugins: [
       vue(), 
       vueJsx(),
