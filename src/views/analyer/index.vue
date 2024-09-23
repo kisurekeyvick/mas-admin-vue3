@@ -70,7 +70,7 @@ import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
-import AnalyerTree from '@/views/analyer/components/AnalyerTree/index.vue';
+import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
