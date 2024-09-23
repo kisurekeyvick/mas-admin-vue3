@@ -95,3 +95,89 @@ $unactivatedColor: #a6a6ab;
       }
   }
 }
+
+// @mixin analyerTheme {
+//   &.COMET {
+//     .ant-btn-primary {
+//       background-color: $cometColor;
+//       border-color: $cometColor;
+//       color: #fff !important;
+//     }
+
+//     .ant-btn-default:hover {
+//       color: $cometColor !important;
+//       border-color: $cometColor;
+//     }
+
+//     .ant-btn:hover {
+//       color: $cometColor;
+//       border-color: $cometColor;
+//     }
+
+//     .ant-picker:hover, 
+//     .ant-picker-focused {
+//       border-color: $cometColor;
+//       box-shadow: 0 0 0 2px $rgbaCometColor;
+//     }
+
+//     .ant-picker-header-view button:hover {
+//       color: $cometColor;
+//     }
+//   }
+
+//   &.CAMET {
+//     .ant-btn-primary {
+//       background-color: $cametColor;
+//       border-color: $cametColor;
+//       color: #fff !important;
+//     }
+
+//     .ant-btn-default:hover {
+//       color: $cametColor;
+//       border-color: $cametColor;
+//     }
+
+//     .ant-btn:hover {
+//       color: $cametColor;
+//       border-color: $cametColor;
+//     }
+
+//     .ant-picker:hover, 
+//     .ant-picker-focused {
+//       border-color: $cametColor;
+//       box-shadow: 0 0 0 2px $rgbaCametColor;
+//     }
+
+//     .ant-picker-header-view button:hover {
+//       color: $cametColor;
+//     }
+//   }
+
+//   &.SHARE {
+//     .ant-btn-primary {
+//       background-color: $shareColor;
+//       border-color: $shareColor;
+//       color: #fff !important;
+//     }
+
+//     .ant-btn-default:hover {
+//       color: $shareColor;
+//       border-color: $shareColor;
+//     }
+
+//     .ant-btn:hover {
+//       color: $shareColor;
+//       border-color: $shareColor;
+//     }
+
+//     .ant-picker:hover, 
+//     .ant-picker-focused {
+//       border-color: $shareColor;
+//       box-shadow: 0 0 0 2px $rgbaShareColor;
+//     }
+
+//     .ant-picker-header-view button:hover {
+//       color: $shareColor;
+//     }
+//   }
+// }

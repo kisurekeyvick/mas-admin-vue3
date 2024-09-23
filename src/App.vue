@@ -1,26 +1,25 @@
 <template>
-  <a-config-provider 
-    :theme="{
-      token: {
-        colorPrimary: '#feaf59',
-      },
-    }"
+  <el-config-provider
     :locale="zhCN"
   >
     <RouterView />
-  </a-config-provider>
+  </el-config-provider>
 </template>
 
 <script setup lang="ts">
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
-import { onBeforeMount } from 'vue';
+import { onBeforeMount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import apis from '@/api/index';
-import zhCN from 'ant-design-vue/es/locale/zh_CN';
+import zhCN from 'element-plus/es/locale/lang/zh-cn.mjs';
+import { useAppStore } from '@/stores/app.ts';
 
 const router = useRouter();
+/** app Store */
+const appStore = useAppStore();
 
+/** 获取查询参数 */
 const getQuerys = (e: string) => {
     if (!e) return "";
     var t = {},
@@ -37,7 +36,6 @@ const getQuerys = (e: string) => {
     }
     return t
 }
-
 
 /**
  * @function
@@ -61,6 +59,36 @@ const quickLogin = () => {
     }});
   }
 }
+
+/**
+ * @desc 设置主题色系
+ */
+const setVarStyle = (key:string,value:any,dom = document.documentElement) => {
+  dom.style.setProperty(key, value)
+}
+
+/**
+ * @desc 更新主题
+ */
+const updateTheme = ({
+  primaryColor, light9, light3
+}) => {
+  setVarStyle('--el-color-primary', primaryColor)
+  setVarStyle('--el-color-primary-light-9', light9)
+  setVarStyle('--el-color-primary-light-3', light3)
+}
+
+/**
+ * @desc 监测主题切换
+ */
+watch(() => appStore.themeInfo, (info) => {
+  const { color, rgbValue } = info;
+  updateTheme({
+    primaryColor: color, 
+    light9: `rgba(${rgbValue}, ${0.5})`,
+    light3: `rgba(${rgbValue}, ${0.3})`
+  });
+}, { immediate: true });
 
 onBeforeMount(() => {
   quickLogin();

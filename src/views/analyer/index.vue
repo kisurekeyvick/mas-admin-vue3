@@ -8,10 +8,17 @@
         <div class="analyer-center">
           <div class="analyer-center_content">
             <div class="content-config">
-              <AnalyerYearSelect 
+              <el-date-picker
+                v-model="yearList.source"
+                type="years"
+                placeholder="请选择年份"
+                @change="handleYearListChange"
+              />
+
+              <!-- <AnalyerYearSelect 
                 :theme="themeInfo.theme"
                 @change="handleYearChange"
-              />
+              /> -->
               <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
               <AnalyerSetting 
                 :theme="themeInfo.theme"
@@ -19,7 +26,7 @@
               />
             </div>
             <AnalyerChart 
-              :rangeTime="formatRangeTimeList"
+              :rangeTime="yearList.actualValue"
             />
           </div>
 
@@ -69,6 +76,7 @@ import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+import dayjs from 'dayjs';
 
 /** app Store */
 const appStore = useAppStore();
@@ -82,6 +90,13 @@ console.log('query', query)
 /** 时间范围 */
 const dateTimeList = ref<Array<IDateTimeItem>>([]);
 const formatRangeTimeList = ref<number[]>([]);
+const yearList = ref<{
+  source: any,
+  actualValue: string[]
+}>({
+  source: '',
+  actualValue: []
+})
 
 /** 反馈弹窗信息 */
 const calculatorProps = reactive<{
@@ -97,6 +112,21 @@ const calculatorProps = reactive<{
  * @param payload 
  */
 const handleSearchChange = (payload: any) => {
+
+}
+
+/**
+ * @function
+ * @desc 年份选择发生变化
+ */
+const handleYearListChange = (event: any[]) => {
+  yearList.value = {
+    source: event,
+    actualValue: event.map(item => {
+      return dayjs(item).format('YYYY')
+    })
+  };
+
 
 }
 

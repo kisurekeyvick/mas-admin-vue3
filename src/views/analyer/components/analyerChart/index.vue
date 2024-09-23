@@ -15,12 +15,28 @@
       />
     </template>
     <template v-else-if="appStore.appChatViewType === chatViewTypeEnum.TABLE && !spinning">
-      <a-table 
-        :dataSource="tableDataSource" 
-        :columns="tableColumns"
-        :scroll="{ x: 1100, y: 'calc(100vh - 270px)' }"
+      <el-table
+        :data="elTableDataRef"
+        style="width: 100%" 
+        :height="'calc(100vh - 270px)'"
         :pagination="false"
-      />
+      > 
+        <template v-for="col in elTableColumnsRef" :key="col.prop">
+          <template v-if="col.fixed">
+            <el-table-column
+              :prop="col.prop"
+              :label="col.label"
+              :fixed="col.fixed"
+            />
+          </template>
+          <template v-else>
+            <el-table-column
+              :prop="col.prop"
+              :label="col.label"
+            />
+          </template>
+        </template>
+      </el-table>
     </template>
   </div>
 </template>
@@ -36,7 +52,7 @@ import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/conf
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { buildMockData, getMockData, getAnalyerChartOption } from './config';
-import type { ITableColumn, ITableDataItem } from './config';
+import type { ITableColumn, ITableDataItem, IChartDataItem } from './config';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -55,11 +71,12 @@ const indicator = h(LoadingOutlined, {
 const spinning = ref<boolean>(false);
 
 /** table数据 */
-const tableColumns = ref<ITableColumn[]>([]);
-const tableDataSource = ref<Array<ITableDataItem>>([]);
+const elTableColumnsRef = ref<ITableColumn[]>([]);
+const elTableDataRef = ref<any>([]);
 
 /** chat数据 */
 const chrtRef = ref<ECharts | null>(null)
+const chartDataRef = ref<Array<IChartDataItem>>([]);
 
 const listenWhenWindowSizeChange = debounce(() => {
   chrtRef && chrtRef!.value!.resize();
@@ -72,7 +89,7 @@ const listenWhenWindowSizeChange = debounce(() => {
 const renderChart = () => {
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   const option = getAnalyerChartOption({
-    dataList: tableDataSource.value,
+    dataList: chartDataRef.value,
     themeInfo: appStore.themeInfo,
     localCityName: '上海'
   });
@@ -121,9 +138,14 @@ watch(() => props.rangeTime, (rangeTime) => {
  * @desc 加载数据
  */
 const loadData = () => {
-  const { nextColumn, dataSource } = buildMockData(props.rangeTime);
-  tableColumns.value = nextColumn;
-  tableDataSource.value = dataSource;
+  const { elTableColumns, chartData, elTableData } = buildMockData(props.rangeTime);
+  
+  /** table数据结构 */
+  elTableColumnsRef.value = elTableColumns;
+  elTableDataRef.value = elTableData;
+
+  /** 图表数据结构 */
+  chartDataRef.value = chartData;
 }
 
 onMounted(() => {

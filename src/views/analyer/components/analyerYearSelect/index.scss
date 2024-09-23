@@ -1,5 +1,5 @@
 @import '@/assets/style/animate.scss';
-@import '@/assets/style/themeV2.scss';
+@import '@/assets/style/analyerTheme.scss';
 
 .analyer-yearSelect {
     border: 1px solid #000;
@@ -43,7 +43,7 @@
 
 .yearSelect-modalBox {
     .add-btn {
-        margin: 20px 0 12px;
+        margin: 0 0 12px;
     }
 
     .dateTime-list {
@@ -122,48 +122,18 @@
 
 .yearSelect-modal {
     &.COMET{
-        .add-btn button,
-        .ant-btn-primary {
-            background-color: $cometColor;
-        }
-
-        .ant-btn-default:hover {
-            color: $cometColor;
-            border-color: $cometColor;
-        }
-
         .item-operationList {
             color: $cometColor;
         }
     }
 
     &.CAMET {
-        .add-btn button,
-        .ant-btn-primary {
-            background-color: $cametColor;
-        }
-
-        .ant-btn-default:hover {
-            color: $cametColor;
-            border-color: $cametColor;
-        }
-
         .item-operationList {
             color: $cametColor;
         }
     }
 
     &.SHARE {
-        .add-btn button,
-        .ant-btn-primary {
-            background-color: $shareColor;
-        }
-
-        .ant-btn-default:hover {
-            color: $shareColor;
-            border-color: $shareColor;
-        }
-
         .item-operationList {
             color: $shareColor;
         }

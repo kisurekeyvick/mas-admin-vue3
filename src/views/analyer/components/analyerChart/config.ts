@@ -1,9 +1,16 @@
 import dayjs from "dayjs";
 import { hexToRgb, generateGradientColors } from '@/utils/common';
 import type { IThemeInfo } from '@/stores/app';
-import { cloneDeep } from "lodash";
+import { omit } from "lodash-es";
 
 export interface ITableDataItem {
+    cityName: string
+    yearList: Array<{ label: string; value: number }>
+    [key: string]: any
+}
+
+
+export interface IChartDataItem {
     cityName: string
     yearList: Array<{ label: string; value: number }>
     [key: string]: any
@@ -13,6 +20,8 @@ export interface ITableColumn {
     title: string
     dataIndex: string
     key: string
+    label?: string
+    props?: string
     [key: string]: any
 }
 
@@ -56,16 +65,20 @@ export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => 
 
 
 export const buildMockData = (rangeTime: number[] = []): {
-    nextColumn: ITableColumn[]
-    dataSource: ITableDataItem[]
+    elTableColumns: ITableColumn[]
+    elTableData: any[]
+    chartData: IChartDataItem[]
 } => {
     const columns: Array<ITableColumn> = [];
     const dataSource = getMockData(rangeTime);
     const listItem = dataSource[0];
+
     Object.keys(listItem).forEach(key => {
         if (key === 'cityName') {
             columns.push({
                 title: '城市',
+                label: '城市',
+                prop: key,
                 dataIndex: key,
                 key,
                 width: 90,
@@ -77,6 +90,8 @@ export const buildMockData = (rangeTime: number[] = []): {
         ) {
             columns.push({
                 title: `${key}年`,
+                prop: key,
+                label: `${key}年`,
                 dataIndex: key,
                 key,
                 width: 100,
@@ -84,9 +99,15 @@ export const buildMockData = (rangeTime: number[] = []): {
         }
     });
 
+    /** table colums配置 */
+    const elTableColumns = columns.reverse();
+
     return {
-        nextColumn: columns.reverse(),
-        dataSource
+        elTableColumns,
+        elTableData: dataSource.map(item => {
+            return omit(item, ['yearList'])
+        }),
+        chartData: dataSource
     };
 }
 

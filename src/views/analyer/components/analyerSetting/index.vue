@@ -1,16 +1,14 @@
 <template>
     <div class="analyer-setting" :class="[props.theme]">
-      <a-button class="setting-btn" type="primary" @click="handleShowSettingModal">
-        <setting-outlined />
-        设置
-      </a-button>
+      <el-button class="setting-btn" type="primary" @click="handleShowSettingModal">
+        <!-- <setting-outlined /> -->
+        <el-icon><Tools /></el-icon>
+        <span>设置</span>
+      </el-button>
 
-      <a-divider type="vertical" />
+      <el-divider direction="vertical" />
 
-      <a-tooltip placement="top">
-        <template #title>
-          <span>点击切换视图</span>
-        </template>
+      <el-tooltip effect="dark" placement="top" content="点击切换视图">
         <div class="chatView-button" @click="handleChangeChatView">
           <template v-if="chatViewType === chatViewTypeEnum.CHART">
             <IconFont type="icon-chart" />
@@ -19,89 +17,117 @@
             <IconFont type="icon-table" />
           </template>
         </div>
-      </a-tooltip>      
+      </el-tooltip>      
 
       <template v-if="settingModalProps.show">
-        <a-drawer
-          :visible="true"
+        <el-drawer
+          :model-value="true"
           width='400px' 
-          title="图表设置" 
-          placement="right"
-          :maskClosable="false"
-          :mask="false"
+          direction="rtl"
+          :modal="false"
           class="chartSetting-drawer"
-          @close="handleCloseSettingModal"
+          :before-close="handleCloseSettingModal"
         > 
+        <template #header>
+          <p class="chartSetting-drawer_headTitle">图表设置</p>
+        </template>
+
           <div class="chartSettingForm-box">
-            <a-form
+            <el-form
               ref="settingFormRef"
             >
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
-                <a-divider orientation="left">城市排序</a-divider>
+                <el-divider content-position="left">城市排序</el-divider>
 
-                <a-form-item label="排序">
-                  <a-radio-group v-model:value="settingFormData.citySort">
-                    <a-radio value="default">默认</a-radio>
-                    <a-radio value="highToLow">高→低</a-radio>
-                  </a-radio-group>
-                </a-form-item>
+                <el-form-item label="排序">
+                  <el-radio-group v-model="settingFormData.citySort">
+                    <el-radio value="default">默认</el-radio>
+                    <el-radio value="highToLow">高→低</el-radio>
+                  </el-radio-group>
+                </el-form-item>
               </template>
               
-              <a-divider orientation="left">图表辅助线</a-divider>
-              <a-form-item label="辅助线">
-                <a-select 
-                  v-model:value="settingFormData.chartLineValue" 
-                  mode="multiple"
-                  :options="chartLineOption"
+              <el-divider content-position="left">图表辅助线</el-divider>
+              <el-form-item label="辅助线">
+                <el-select
+                  v-model="settingFormData.chartLineValue" 
+                  multiple
                   @change="handleChartLineSelect"
-                />
-              </a-form-item>
+                >
+                  <el-option
+                    v-for="item in chartLineOption"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
 
               <div class="chartLine-list">
                 <template v-for="(config, index) in settingFormData.chartLineConfigList" :key="config.value">
                   <div class="chartLine-list_item">
-                    <a-card hoverable>
-                      <template #title>
-                        {{ config.label }}
-                      </template>
-                      <template #extra>
-                        <span class="list-item_delete">
-                          <IconFont type="icon-delete" @click="handleDeleteLineItem(config, index)"/>
-                        </span>
+                    <el-card shadow="hover">
+                      <template #header>
+                        <div class="chartLine-cardHead">
+                          <span>{{ config.label }}</span>
+                          <span class="list-item_delete">
+                            <IconFont type="icon-delete" @click="handleDeleteLineItem(config, index)"/>
+                          </span>
+                        </div>
                       </template>
 
                       <div class="form-item">
                         <span class="form-item_label">线条色系：</span>
                         <div class="form-item_value">
-                          <Vue3ColorPicker 
+                          <!-- <Vue3ColorPicker 
                             v-model:pureColor="config.color"
-                          />
+                          /> -->
+                          <el-color-picker v-model="config.color" />
                         </div>
                       </div>
 
                       <div class="form-item">
                         <span class="form-item_label">线条样式：</span>
                         <div class="form-item_value">
-                          <a-radio-group v-model:value="config.lineStyle" name="radioGroup">
-                            <a-radio value="solid">实线</a-radio>
-                            <a-radio value="dash">虚线</a-radio>
-                          </a-radio-group>
+                          <el-radio-group v-model="config.lineStyle" name="radioGroup">
+                            <el-radio value="solid">实线</el-radio>
+                            <el-radio value="dash">虚线</el-radio>
+                          </el-radio-group>
                         </div>
                       </div>
-                    </a-card>
+                    </el-card>
                   </div>
                 </template>
               </div>
-            </a-form>
+            </el-form>
           </div>
+
+          <el-dialog
+            v-model="deleteDialog.show"
+            width="500"
+            :before-close="handleClose"
+          >
+            <template #title>
+              <p class="dialog-title">是否确认删除?</p> 
+            </template>
+
+            <template #footer>
+              <div class="dialog-footer">
+                <el-button @click="handleCancelDelete()">取消</el-button>
+                <el-button type="primary" @click="handleConfirmDelete()">
+                  确定
+                </el-button>
+              </div>
+            </template>
+          </el-dialog>
           
           <div class="chartSettingForm-footer">
-            <a-button @click="handleCloseSettingModal">取消</a-button>
-            <a-button @click="handleResetSettingModal">重置</a-button>
-            <a-button type="primary" @click="handleOKSettingModal">确定</a-button>
+            <el-button @click="handleCloseSettingModal">取消</el-button>
+            <el-button @click="handleResetSettingModal">重置</el-button>
+            <el-button type="primary" @click="handleOKSettingModal">确定</el-button>
           </div>
-        </a-drawer>
+        </el-drawer>
       </template>
     </div>
 </template>
@@ -140,6 +166,15 @@ const settingModalProps = ref<{
     show: boolean,
 }>({
     show: false,
+});
+
+/** 删除提示 */
+const deleteDialog = ref<{
+  show: boolean
+  config: IChartSetting['chartLineConfigList'][0],
+  configIndex: number
+}>({
+  show: false, config: null, configIndex: 0
 });
 
 /** emit事件 */
@@ -228,16 +263,36 @@ const handleDeleteLineItem = (
   config: IChartSetting['chartLineConfigList'][0],
   configIndex: number
 ) => {
-  Modal.confirm({
-    title: '是否确认删除？',
-    icon: createVNode(ExclamationCircleOutlined),
-    onOk() {
-      const { value } = config;
-      const valueIndex = settingFormData.value.chartLineValue.findIndex(item => item === value);
-      settingFormData.value.chartLineConfigList.splice(configIndex, 1);
-      settingFormData.value.chartLineValue.splice(valueIndex, 1);
-    },
-  });
+  deleteDialog.value = {
+    show: true,
+    config,
+    configIndex
+  };
+}
+
+/**
+ * @function
+ * @desc 取消删除
+ */
+const handleCancelDelete = () => {
+  deleteDialog.value = {
+    show: false, config: null, configIndex: 0
+  };
+}
+
+/**
+ * @function
+ * @desc 确认删除
+ */
+const handleConfirmDelete = () => {
+  const { config, configIndex } = deleteDialog.value;
+  const { value } = config;
+  const valueIndex = settingFormData.value.chartLineValue.findIndex(item => item === value);
+  settingFormData.value.chartLineConfigList.splice(configIndex, 1);
+  settingFormData.value.chartLineValue.splice(valueIndex, 1);
+  deleteDialog.value = {
+    show: false, config: null, configIndex: 0
+  };
 }
 </script>
 <script lang="ts">
