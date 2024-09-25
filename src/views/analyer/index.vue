@@ -75,8 +75,10 @@ import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
+import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import dayjs from 'dayjs';
+import { debug } from 'console';
 
 /** app Store */
 const appStore = useAppStore();
@@ -92,7 +94,7 @@ const dateTimeList = ref<Array<IDateTimeItem>>([]);
 const formatRangeTimeList = ref<number[]>([]);
 const yearList = ref<{
   source: any,
-  actualValue: string[]
+  actualValue: number[]
 }>({
   source: '',
   actualValue: []
@@ -120,39 +122,49 @@ const handleSearchChange = (payload: any) => {
  * @desc 年份选择发生变化
  */
 const handleYearListChange = (event: any[]) => {
-  yearList.value = {
-    source: event,
-    actualValue: event.map(item => {
-      return dayjs(item).format('YYYY')
-    })
-  };
-
-
+  if (!event) {
+    const currentYear = Number(dayjs().format('YYYY'));
+    const actualValue: number[] = Array(defaultYearsCount).fill('').map((_, index) => {
+      return currentYear - index;
+    });
+    
+    yearList.value = {
+      source: event,
+      actualValue
+    };
+  } else {
+    yearList.value = {
+      source: event,
+      actualValue: event.map(item => {
+        return dayjs(item).format('YYYY')
+      }).map(item => Number(item))
+    };
+  }
 }
 
 /**
  * @function
  * @desc 年份发生变化
  */
-const handleYearChange = (data: any) => {
-  const { action, payload } = data;
-  dateTimeList.value = payload.dateTimeList;
-  console.log('payload.dateTimeList', payload.dateTimeList)
+// const handleYearChange = (data: any) => {
+//   const { action, payload } = data;
+//   dateTimeList.value = payload.dateTimeList;
+//   console.log('payload.dateTimeList', payload.dateTimeList)
 
-  //@ts-ignore
-  formatRangeTimeList.value = Array.from(new Set(payload.dateTimeList.reduce((pre, cur) => {
-    if (typeof cur === 'string') {
-      pre.push(Number(cur));
-    } else if (Array.isArray(cur)) {
-      const [start, end] = cur;
-      for (let i = Number(start); i <= Number(end); i++) {
-        pre.push(i);
-      }
-    }
+//   //@ts-ignore
+//   formatRangeTimeList.value = Array.from(new Set(payload.dateTimeList.reduce((pre, cur) => {
+//     if (typeof cur === 'string') {
+//       pre.push(Number(cur));
+//     } else if (Array.isArray(cur)) {
+//       const [start, end] = cur;
+//       for (let i = Number(start); i <= Number(end); i++) {
+//         pre.push(i);
+//       }
+//     }
 
-    return pre;
-  }, []))).sort((x: number, y: number) => x -y);
-}
+//     return pre;
+//   }, []))).sort((x: number, y: number) => x -y);
+// }
 
 /**
  * @function

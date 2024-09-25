@@ -44,6 +44,19 @@
             grid-template-columns: 1fr 20px;
             align-items: center;
 
+            &.categoary {
+                border-bottom: 1px solid #f5f5f5;
+                margin: 0;
+
+                .title {
+                    display: block;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    padding-right: 6px;
+                }
+            }
+
             .icon-font {
                 font-size: 18px;
             }
@@ -137,6 +150,14 @@
             &.categoary {
                 border-bottom: 1px solid #f5f5f5;
                 margin: 0;
+
+                .title {
+                    display: block;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    padding-right: 6px;
+                }
             }
 
             .icon-font {
@@ -189,8 +210,13 @@
         }
     }
 
-    .secondIndicatorLayer {
+    .secondIndicatorLayer,
+    .firstIndicatorLayer {
         background-color: transparent;
+
+        &:last-child {
+            margin-bottom: 6px;
+        }
         
         .child-item {
             width: calc(100% - 12px);

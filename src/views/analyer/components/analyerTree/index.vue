@@ -14,13 +14,20 @@
             <!-- 一级分类 -->
             <div class="firstCategoryLayer">
               <div 
-                class="child-item"
+                class="child-item categoary"
                 :class="{
                   'select': isTreeNodeSelectByAppStore(treeRoot, 'firstCategoryNode')
                 }"
                 @click="toggleExpandFirstCategoryItem(treeRoot)"
               >
-                <span class="title">{{ treeRoot.name }}</span>
+                <template v-if="treeRoot.name.length > 8">
+                  <el-tooltip effect="dark" placement="top" :content="treeRoot.name">
+                    <span class="title">{{ treeRoot.name }}</span>
+                  </el-tooltip>
+                </template>
+                <template v-else>
+                  <span class="title">{{ treeRoot.name }}</span>
+                </template>
 
                 <template v-if="isRootLoading(treeRoot)">
                   <span class="isloading">
@@ -38,36 +45,36 @@
                   </span>
                 </template>
               </div>
-            </div>
 
-            <!-- 一级分类 -> 指标 -->
-            <template v-if="treeRoot.categoryList.length > 0">
-              <div 
-                class="firstIndicatorLayerBox"
-                v-if="treeRoot.show"
-              >
-                <template 
-                    v-for="indocator in treeRoot.categoryList"
-                    :key="indocator.id"
+              <!-- 一级分类 -> 指标 -->
+              <template v-if="treeRoot.categoryList.length > 0">
+                <div 
+                  class="firstIndicatorLayerBox"
+                  v-if="treeRoot.show"
                 >
-                  <div class="firstIndicatorLayer">
-                      <div 
-                          class="child-item indicator"
-                          :class="{
-                              'select': indocator.select
-                          }"
-                          @click="handleSelectIndocator({
-                            firstCategoryNode: treeRoot,
-                            secondCategoryNode: null,
-                            indocator
-                          })"
-                      >
-                          <div class="title">{{ indocator.metricName }}</div>
-                      </div>
-                  </div>
-                </template>
-              </div>
-            </template>
+                  <template 
+                      v-for="indocator in treeRoot.categoryList"
+                      :key="indocator.id"
+                  >
+                    <div class="firstIndicatorLayer">
+                        <div 
+                            class="child-item indicator"
+                            :class="{
+                                'select': indocator.select
+                            }"
+                            @click="handleSelectIndocator({
+                              firstCategoryNode: treeRoot,
+                              secondCategoryNode: null,
+                              indocator
+                            })"
+                        >
+                            <div class="title">{{ indocator.metricName }}</div>
+                        </div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
             
             <!-- 二级分类 -->
             <div 
@@ -92,7 +99,14 @@
                           class="child-item categoary"
                           @click="toggleExpandSecondCategoryItem(treeChild, treeRoot)"
                       >
-                          <span class="title">{{ treeChild.name }}</span>
+                          <template v-if="treeChild.name.length > 8">
+                            <el-tooltip effect="dark" placement="top" :content="treeChild.name">
+                              <span class="title">{{ treeChild.name }}</span>
+                            </el-tooltip>
+                          </template>
+                          <template v-else>
+                            <span class="title">{{ treeChild.name }}</span>
+                          </template>
 
                           <div class="tagList">
                             <template v-if="props.theme === topMenuEnum.SHARE">

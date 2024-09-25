@@ -25,6 +25,9 @@ export interface ITableColumn {
     [key: string]: any
 }
 
+/** 默认展示多少年的数据 */
+export const defaultYearsCount = 10;
+
 export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => {
     const cityList = [
         '北京','天津','上海','广州','重庆','成都','武汉','郑州','西安', '广州','深圳','杭州',
@@ -46,7 +49,7 @@ export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => 
 
             return result;
         } else {
-            Array(10).fill('').forEach((item, index) => {
+            Array(defaultYearsCount).fill('').forEach((item, index) => {
                 const key = nowYear - index;
                 const value = Math.ceil(Math.random() * 100)
                 result.yearList.push({
