@@ -195,6 +195,14 @@ const apis = {
       code: 0
     })
   },
+  /** 【analyer】快速查询 */
+  fastSearch: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/fastSearch`,
+      method: 'get',
+      params: query,
+    })
+  },
   /** 【analyer】查看全部分类列表 */
   getMcsCategoryList: (query?: any) => {
     return service({
@@ -253,14 +261,7 @@ const apis = {
       params: query,
     })
   },
-  /** 【首页】快速查询 */
-  fastSearch: (query?: any) => {
-    return service({
-      url: `/wikiapi/app/term/fastSearch`,
-      method: 'get',
-      params: query,
-    })
-  },
+
   /** 【词条】查询词条分类下的子词条 */
   getTermSubTerm: (query?: any) => {
   //   data: { 

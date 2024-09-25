@@ -40,7 +40,7 @@
 
         </div>
 
-        <div class="analyer-fixed">
+        <!-- <div class="analyer-fixed">
           <div class="analyer-fixed_item calculator"
             @click="handleShowCalculator"
           >
@@ -51,7 +51,7 @@
               <IconFont type="icon-calculator" />
             </a-tooltip>
           </div>
-        </div>
+        </div> -->
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 

@@ -231,10 +231,9 @@ const handleInputChange = (event: any) => {
     Object.assign(searchInfo, { loading: true });
 
     apis.fastSearch({
-        size: 5,
-        keyword: value,
-        query: searchMenuKey.value,
-        type: activeMenuKey.value
+        limit: 5,
+        metricName: value,
+        source: activeMenuKey.value
     }).then((res: any) => {
         if (res.code === 0) {
             searchResultList.value = res.data;

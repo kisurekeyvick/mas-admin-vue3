@@ -62,7 +62,7 @@
                             indocator
                           })"
                       >
-                          <span class="title">{{ indocator.metricName }}</span>
+                          <div class="title">{{ indocator.metricName }}</div>
                       </div>
                   </div>
                 </template>
@@ -140,7 +140,7 @@
                                   indocator
                                 })"
                             >
-                                <span class="title">{{ indocator.metricName }}</span>
+                                <div class="title">{{ indocator.metricName }}</div>
                             </div>
                           </div>
                         </template>
