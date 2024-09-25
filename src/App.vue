@@ -72,6 +72,8 @@ const setVarStyle = (key:string,value:any,dom = document.documentElement) => {
  */
 const updateTheme = ({
   primaryColor, light9, light3
+}: {
+  primaryColor: string, light9: string, light3: string
 }) => {
   setVarStyle('--el-color-primary', primaryColor)
   setVarStyle('--el-color-primary-light-9', light9)

@@ -8,182 +8,26 @@ const apis = {
   getLoginCode: (query?: any) => {
     // @ts-ignore
     return service({
-      url: `/wikiapi/wx/getCapchaCode`,
+      url: `/masapi/app-api/auth/getCapchaCode`,
       method: 'get',
       params: {}
     })
     // return Promise.resolve({"msg":"操作成功","img":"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","code":200,"uuid":"8765534c1317472f8e81faf07399e467"})
   },
-  /** 【登录】登陆请求 */
-  login: (data: any) => {
-    // TODO
-    // return service({
-    //   url: `/auth/login`,
-    //   method: 'post',
-    //   data,
-    // })
-    
-    return Promise.resolve({
-      "code":200,
-      "msg":null,
-      "data":{
-        "access_token":"",
-        "roles":[
-          "admin"
-        ],
-        "expires_in":43200
-      }
+  /** 【登录】【login 正常账号密码登录】 */
+  loginByMas: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/auth/login`,
+      method: 'post',
+      data: data,
     });
   },
   /** 【登录】【获取用户信息】 */
   getLoginUserInfo: (data?: any) => {
-    // TODO
-    // return service({
-    //   url: '/system/user/getInfo',
-    //   method: 'get'
-    // })
-
-    return Promise.resolve({
-      "msg":"操作成功",
-      "code":200,
-      "permissions":[
-      "*:*:*"
-      ],
-      "roles":[
-      "admin"
-      ],
-      "user":{
-      "id":null,
-      "lineCode":"all",
-      "deleteFlag":0,
-      "searchValue":null,
-      "createBy":"admin",
-      "createTime":"2018-03-16 11:33:00",
-      "updateBy":null,
-      "updateTime":null,
-      "remark":"管理员",
-      "params":{
-      },
-      "userId":1,
-      "deptId":100,
-      "userName":"admin",
-      "nickName":"集团用户",
-      "userSort":1,
-      "driverId":null,
-      "email":"shmetro1@qq.com",
-      "phoneNumber":"13122055330",
-      "sex":"0",
-      "avatar":"http://47.100.98.124:9300/statics/2022/02/21/6b41ff34-f0dc-40f4-add9-0152cf74101f.jpeg",
-      "password":null,
-      "salt":null,
-      "status":"0",
-      "delFlag":"0",
-      "loginIp":"127.0.0.1",
-      "loginDeviceId":"WEB",
-      "loginDate":"2023-05-07T10:54:44.000+08:00",
-      "dept":{
-      "id":null,
-      "lineCode":null,
-      "deleteFlag":0,
-      "searchValue":null,
-      "createBy":null,
-      "createTime":null,
-      "updateBy":null,
-      "updateTime":null,
-      "remark":null,
-      "params":{
-      },
-      "deptId":100,
-      "parentId":0,
-      "ancestors":null,
-      "deptName":"上海申通地铁集团有限公司",
-      "orderNum":"1",
-      "leader":"",
-      "phone":null,
-      "email":null,
-      "status":"0",
-      "delFlag":null,
-      "parentName":null,
-      "children":[
-      ]
-      },
-      "roles":[
-      {
-      "id":null,
-      "lineCode":null,
-      "deleteFlag":0,
-      "searchValue":null,
-      "createBy":null,
-      "createTime":null,
-      "updateBy":null,
-      "updateTime":null,
-      "remark":null,
-      "params":{
-      },
-      "roleId":1,
-      "roleName":"超级管理员",
-      "roleKey":"admin",
-      "roleSort":"1",
-      "dataScope":"1",
-      "menuCheckStrictly":false,
-      "deptCheckStrictly":false,
-      "status":"0",
-      "delFlag":null,
-      "flag":false,
-      "menuIds":null,
-      "deptIds":null,
-      "admin":true
-      }
-      ],
-      "posts":[
-      {
-      "id":null,
-      "lineCode":null,
-      "deleteFlag":0,
-      "searchValue":null,
-      "createBy":null,
-      "createTime":null,
-      "updateBy":null,
-      "updateTime":null,
-      "remark":null,
-      "params":{
-      },
-      "postId":2,
-      "postCode":"pm",
-      "postName":"项目经理",
-      "postSort":"2",
-      "status":"0",
-      "flag":false
-      }
-      ],
-      "roleIdString":null,
-      "roleIds":[
-      1
-      ],
-      "postIdString":null,
-      "postIds":[
-      2
-      ],
-      "lineCodeImport":null,
-      "lineCodes":null,
-      "lastLoginLineCode":"all",
-      "lineCodeArray":[
-      "all"
-      ],
-      "homeAddress":"龙阳路2520号",
-      "birthday":"2018-08-16",
-      "managementLevel":null,
-      "entryDate":null,
-      "skillLevel":null,
-      "starRating":null,
-      "accumulatedSafetyMiles":0.0,
-      "openid":null,
-      "admin":true
-      },
-      "workTime":0,
-      "stepCount":0,
-      "mileage":0
-    })
+    return service({
+      url: '/masapi/app-api/auth/get-permission-info',
+      method: 'get'
+    });
   },
   /** 【登录】退出登陆 */
   logOut: (data?: any) => {

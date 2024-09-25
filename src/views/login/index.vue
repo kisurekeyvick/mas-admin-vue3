@@ -79,12 +79,12 @@
                             </div>
                         </a-form-item>
 
-                        <a-button
+                        <el-button
                             :class="'login-btn'"
                             type="primary"
                             @click="onSubmit">
                             登录
-                        </a-button>
+                        </el-button>
                     </a-form>
                 </div>
             </div>
@@ -181,9 +181,10 @@ const { validate, validateInfos } = useForm(formState, rulesRef);
  */
 const getLoginUserInfo = () => {
     return new Promise((resolve) => {
-        apis.getLoginUserInfo().then(res => {
-            if (res.code === 200) {
+        apis.getLoginUserInfo().then((res: any) => {
+            if (res.code === 0) {
                 const { user } = res;
+                debugger
                 localStorage.set(StorageListEnum.USERINFO, {
                     ...user,
                     username: user.nickName,
@@ -206,17 +207,17 @@ const onSubmit = () => {
         //         /** 登陆成功之后，进行跳转页面 */
         //         loginAfterSkpi(router);
 
-        apis.loginByProbase(formState).then(async (res: any) => {
+        apis.loginByMas(formState).then(async (res: any) => {
             if (res.code === 0) {
-                const { jwt_token, nick_name, user_id } = res.data;
-                localStorage.set(StorageListEnum.USERINFO, {
-                    username: nick_name,
-                    userId: user_id
-                });
-                // await getLoginUserInfo();
-                // TODO：等待恢复
-                // localStorage.set(StorageListEnum.TOKEN, jwt_token);
-                localStorage.set(StorageListEnum.TOKEN, 'test1');
+                const { accessToken, nick_name, user_id } = res.data;
+                localStorage.set(StorageListEnum.TOKEN, accessToken);
+                // debugger
+                // localStorage.set(StorageListEnum.USERINFO, {
+                //     username: nick_name,
+                //     userId: user_id
+                // });
+                await getLoginUserInfo();
+                
                 /** 登陆成功之后，进行跳转页面 */
                 loginAfterSkpi(router);
             }
@@ -234,7 +235,7 @@ const getLoginCode = () => {
     apis.getLoginCode().then((res: any) => {
         if (res.code === 0) {
             const { img, uuid } = res.data;
-            codeImgRef.value = "data:image/gif;base64," + img;
+            codeImgRef.value = img; //"data:image/gif;base64," + img;
             formState.uuid = uuid;
         }
     }).catch(err => {
