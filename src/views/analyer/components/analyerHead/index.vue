@@ -59,7 +59,7 @@
                                 </span>
 
                                 <span class="searchItem-keyword">
-                                    {{ searchItem.termName }}
+                                    {{ searchItem.metricName }}
                                 </span>
                                 
                                 <span class="searchItem-brief">

@@ -12,8 +12,11 @@ export interface ISearchChangeParmas {
 
 export interface ISearchItem {
     id: string
-    brief: any
-    termName: string
+    categoryId: string
+    metricCode: string
+    metricName: string
+    sortOrder: number
+    source: topMenuEnum
     [key: string]: any
 }
 
