@@ -1,8 +1,8 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { cloneDeep } from 'lodash'
-import type { TreeNode } from '@/views/analyer/components/analyerTree/config';
-import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import type { TreeNode, ICategoryItem } from '@/views/analyer/components/analyerTree/config';
+import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { StorageListEnum } from '@/utils/enums/storage';
 import { localStorage } from '@/utils/storage/index';
@@ -60,29 +60,11 @@ export interface IThemeInfo {
     [key: string]: any
 }
 
-/**
- * @desc 3种主题色系
- */
-export const themeConfigList: any = {
-    'COMET': {
-        theme: topMenuEnum.COMET,
-        rgbValue: '245, 173, 85',
-        color: 'rgba(245, 173, 85, 1)',
-        rgbaColor: 'rgba(245, 173, 85, 0.3)'
-    },
-    'CAMET': {
-        theme: topMenuEnum.CAMET,
-        rgbValue: '89, 95, 237',
-        color: 'rgba(89, 95, 237, 1)',
-        rgbaColor: 'rgba(89, 95, 237, 0.3)',
-    },
-    'SHARE': {
-        theme: topMenuEnum.SHARE,
-        rgbValue: '179, 93, 237',
-        color: 'rgba(179, 93, 237, 1)',
-        rgbaColor: 'rgba(179, 93, 237, 0.3)',
-    }
-};
+export interface ISelectedTreeNodeInfo {
+    firstCategoryNode: TreeNode | null
+    secondCategoryNode: TreeNode | null
+    indocator: ICategoryItem | null
+}
 
 export const useAppStore = defineStore('app', () => {
     // return { count, doubleCount, increment }
@@ -117,18 +99,16 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 当前选中的tree节点信息 */
-    const selectedTreeNodeInfo = ref<{
-        treeNode: TreeNode | null
-        keywords: string
-    }>({
-        treeNode: null,
-        keywords: ''
+    const selectedTreeNodeInfo = ref<ISelectedTreeNodeInfo>({
+        firstCategoryNode: null,
+        secondCategoryNode: null,
+        indocator: null
     });
     function updateSelectedTreeNodeInfo({
-        treeNode, keywords
-    }: { treeNode: TreeNode, keywords: string }) {
+        firstCategoryNode, secondCategoryNode, indocator
+    }: ISelectedTreeNodeInfo) {
         selectedTreeNodeInfo.value = {
-            treeNode, keywords
+            firstCategoryNode, secondCategoryNode, indocator
         };
     }
 

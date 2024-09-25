@@ -10,10 +10,16 @@
 
     &.show {
         animation: fadeInUp 0.25s;
-        margin-bottom: 6px;
-        margin-top: -5px;
+        // margin-bottom: 6px;
+        // margin-top: -5px;
         padding: 6px 0;
     }
+}
+
+@mixin treeCardStyle {
+    width: calc(100% - 12px);
+    margin: 6px;
+    box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.15);
 }
 
 .analyer-tree {
@@ -62,8 +68,7 @@
         grid-template-columns: 1fr;
         max-height: 350px;
         overflow-y: auto;
-        overflow-x: hidden;
-        background-color: #fff;        
+        overflow-x: hidden;      
 
         @include hideShowAnimate;
     }
@@ -72,21 +77,58 @@
         display: grid;
         grid-template-columns: 1fr;
         position: relative;
-        margin-top: 6px;
+        border-radius: 2px;
+        background-color: #fff;
+        @include treeCardStyle;
         
         &:first-child {
             margin-top: 0;
         }
 
+        .tagList {
+            display: flex;
+            justify-content: flex-start;
+            font-size: 12px;
+            padding: 6px 12px;
+            transform: scale(0.8);
+            margin-left: -20px;
+            text-align: left;
+
+            &-item {
+                margin: 0 2px;
+                border-radius: 4px;
+                color: #fff;
+                font-size: 12px;
+                height: 20px;
+                padding: 0 4px;
+
+                &.COMET {
+                    background-color: $cometColor;
+                }
+
+                &.CAMET {
+                    background-color: $cametColor;
+                }
+
+                &.SHARE {
+                    background-color: $shareColor;
+                }
+            }
+        }
+
         .child-item {
-            padding: 6px;
+            padding: 3px 0;
             cursor: pointer;
-            display: inline-block;
-            border-radius: 2px;
             font-size: 16px;
             margin: 0 6px;
             display: grid;
-            grid-template-columns: 1fr 20px;
+            grid-template-columns: 1fr 70px 20px;
+            align-items: center;
+
+            &.categoary {
+                border-bottom: 1px solid #f5f5f5;
+                margin: 0;
+            }
 
             .icon-font {
                 font-size: 13px;
@@ -109,6 +151,7 @@
 
     .secondIndicatorLayerBox {
         @include hideShowAnimate;
+        margin-top: 0;
     }
 
     .firstIndicatorLayer,
@@ -119,7 +162,7 @@
         padding-left: 12px;
 
         .child-item {
-            padding: 6px;
+            padding: 4px;
             cursor: pointer;
             display: inline-block;
             border-radius: 2px;
@@ -134,6 +177,15 @@
             .title {
                 margin-left: 12px;
             }
+        }
+    }
+
+    .secondIndicatorLayer {
+        background-color: transparent;
+        
+        .child-item {
+            width: calc(100% - 12px);
+            margin: 6px 0px 0 0;
         }
     }
 }
@@ -153,14 +205,19 @@
             }
         }
 
-        .secondCategoryLayerBox {
-            .secondCategoryLayer {
-                .child-item {
-                    &.select, &:hover {
-                        color: $cometColor;
-                        background-color: $rgbaCometColor;
-                    }
+        .secondCategoryLayer {
+            &.select, &:hover {
+                .child-item.categoary {
+                    background-color: $treeRgbaCometColor;
                 }
+            }
+
+            .secondIndicatorLayerBox {
+                .child-item.indicator {
+                    &.select, &:hover {
+                        background-color: $treeRgbaCometColor;
+                    } 
+                } 
             }
         }
     }
@@ -178,14 +235,19 @@
             }
         }
 
-        .secondCategoryLayerBox {
-            .secondCategoryLayer {
-                .child-item {
-                    &.select, &:hover {
-                        color: $cametColor;
-                        background-color: $rgbaCametColor;
-                    }
+        .secondCategoryLayer {
+            &.select, &:hover {
+                .child-item.categoary {
+                    background-color: $treeRgbaCametColor;
                 }
+            }
+
+            .secondIndicatorLayerBox {
+                .child-item.indicator {
+                    &.select, &:hover {
+                        background-color: $treeRgbaCametColor;
+                    } 
+                } 
             }
         }
     }
@@ -203,14 +265,19 @@
             }
         }
 
-        .secondCategoryLayerBox {
-            .secondCategoryLayer {
-                .child-item {
-                    &.select, &:hover {
-                        color: $shareColor;
-                        background-color: $rgbaShareColor;
-                    }
+        .secondCategoryLayer {
+            &.select, &:hover {
+                .child-item.categoary {
+                    background-color: $treeRgbaShareColor;
                 }
+            }
+
+            .secondIndicatorLayerBox {
+                .child-item.indicator {
+                    &.select, &:hover {
+                        background-color: $treeRgbaShareColor;
+                    } 
+                } 
             }
         }
     }

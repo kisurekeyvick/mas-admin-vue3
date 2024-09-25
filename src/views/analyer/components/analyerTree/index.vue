@@ -16,9 +16,9 @@
               <div 
                 class="child-item"
                 :class="{
-                    'select': treeChildIsSelect(treeRoot)
+                  'select': isTreeNodeSelectByAppStore(treeRoot, 'firstCategoryNode')
                 }"
-                @click="toggleExpand(treeRoot)"
+                @click="toggleExpandFirstCategoryItem(treeRoot)"
               >
                 <span class="title">{{ treeRoot.name }}</span>
                 <span 
@@ -36,22 +36,25 @@
             <template v-if="treeRoot.categoryList.length > 0">
               <div 
                 class="firstIndicatorLayerBox"
-                
                 v-if="treeRoot.show"
               >
                 <template 
-                    v-for="category in treeRoot.categoryList"
-                    :key="category.id"
+                    v-for="indocator in treeRoot.categoryList"
+                    :key="indocator.id"
                 >
                   <div class="firstIndicatorLayer">
                       <div 
-                          class="child-item"
+                          class="child-item indicator"
                           :class="{
-                              'select': category.select
+                              'select': indocator.select
                           }"
-                          @click="handleSelectCategory(category, treeRoot.categoryList)"
+                          @click="handleSelectIndocator({
+                            firstCategoryNode: treeRoot,
+                            secondCategoryNode: null,
+                            indocator
+                          })"
                       >
-                          <span class="title">{{ category.metricName }}</span>
+                          <span class="title">{{ indocator.metricName }}</span>
                       </div>
                   </div>
                 </template>
@@ -71,15 +74,32 @@
                   v-for="treeChild in treeRoot.children"
                   :key="treeChild.key"
               >
-                  <div class="secondCategoryLayer">
+                  <div 
+                    class="secondCategoryLayer"
+                    :class="{
+                      'select': isTreeNodeSelectByAppStore(treeChild, 'secondCategoryNode')
+                    }"
+                  >
                       <div 
-                          class="child-item"
-                          :class="{
-                              'select': treeChild.select
-                          }"
-                          @click="toggleSelectSecondCategoryItem(treeChild)"
+                          class="child-item categoary"
+                          @click="toggleExpandSecondCategoryItem(treeChild, treeRoot)"
                       >
                           <span class="title">{{ treeChild.name }}</span>
+
+                          <div class="tagList">
+                            <template v-if="props.theme === topMenuEnum.SHARE">
+                              <template v-for="keyName in Object.keys(themeConfigList)" :key="keyName">
+                                <span :class="[ 'tagList-item', keyName ]" >
+                                  {{ keyName.slice(0, 2) }}
+                                </span>
+                              </template>
+                            </template>
+                            <template v-else>
+                              <span :class="[ 'tagList-item', treeChild.source.toLocaleUpperCase() ]">
+                                {{ treeChild.source.slice(0, 2) }}
+                              </span>
+                            </template>
+                          </div>
                           <span 
                               class="expandIcon"
                               :class="{
@@ -89,32 +109,33 @@
                               <IconFont class="icon-font" type="icon-right" />
                           </span>
                       </div>
-                  </div>
 
-                  <!-- 二级分类 -> 指标 -->
-                  <div 
-                    class="secondIndicatorLayerBox"
-                    :class="{
-                      'show': treeChild.select,
-                      'hide': !treeChild.select
-                    }"
-                  >
-                    <template 
-                      v-for="category in treeChild.categoryList"
-                      :key="category.id"
-                    >
-                      <div class="secondIndicatorLayer">
-                        <div 
-                            class="child-item"
-                            :class="{
-                                'select': category.select
-                            }"
-                            @click="handleSelectSecondIndocator(category, treeRoot.categoryList)"
+                      <!-- 二级分类 -> 指标 -->
+                      <div 
+                        class="secondIndicatorLayerBox"
+                        v-if="treeChild.select"
+                      >
+                        <template 
+                          v-for="indocator in treeChild.categoryList"
+                          :key="indocator.id"
                         >
-                            <span class="title">{{ category.metricName }}</span>
-                        </div>
+                          <div class="secondIndicatorLayer">
+                            <div 
+                                class="child-item indicator"
+                                :class="{
+                                    'select': isTreeNodeSelectByAppStore(indocator, 'indocator')
+                                }"
+                                @click="handleSelectIndocator({
+                                  firstCategoryNode: treeRoot,
+                                  secondCategoryNode: treeChild,
+                                  indocator
+                                })"
+                            >
+                                <span class="title">{{ indocator.metricName }}</span>
+                            </div>
+                          </div>
+                        </template>
                       </div>
-                    </template>
                   </div>
               </template>
             </div>
@@ -129,7 +150,7 @@ import {
 } from 'vue';
 import IconFont from '@/components/routerIcon/index';
 import apis from '@/api';
-import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { useAppStore } from '@/stores/app.ts';
 import { buildTreeNodeList } from './config';
 import type { TreeNode, ICategoryItem } from './config';
@@ -151,9 +172,42 @@ const treeList = ref<TreeNode[]>([]);
 
 /**
  * @function
- * @desc 是否展示子项
+ * @desc 是否有子集选中了
  */
-const toggleExpand = (root: TreeNode) => {
+const isTreeNodeSelectByAppStore = (curNode: TreeNode, 
+  matchFields: 'firstCategoryNode' | 'secondCategoryNode' | 'indocator') => {
+  const selectedTreeNode = appStore?.selectedTreeNodeInfo?.[matchFields];
+  if (!selectedTreeNode) {
+    return false;
+  }
+  
+  return curNode.id === selectedTreeNode.id;
+}
+
+/**
+ * @function
+ * @desc 是否选中子项
+ */
+//  const handleSelect = (parent: TreeNode, child: TreeNode) => {
+//     parent.children.forEach(item => {
+//         if (item.id === child.id) {
+//             item.select = true;
+            
+//             appStore.updateSelectedTreeNodeInfo({
+//               treeNode: cloneDeep(child),
+//               keywords: child.name
+//             });
+//         } else {
+//             item.select = false;
+//         }
+//     });
+// }
+
+/**
+ * @function
+ * @desc toggle展开/收起 一级分类
+ */
+ const toggleExpandFirstCategoryItem = (root: TreeNode) => {
     const nextShow = !root.show;
     treeList.value.forEach(item => {
         if (item.id === root.id) {
@@ -166,41 +220,32 @@ const toggleExpand = (root: TreeNode) => {
 
 /**
  * @function
- * @desc 是否有子集选中了
+ * @desc toggle展开/收起 二级分类
  */
-const treeChildIsSelect = (parent: TreeNode) => {
-  const selectedTreeNode = appStore?.selectedTreeNodeInfo?.treeNode;
-  if (!selectedTreeNode) {
-    return false;
-  }
-
-  const idList: string[] = parent.children.map(child => child.id);
-  return idList.includes(selectedTreeNode?.id);
+const toggleExpandSecondCategoryItem = (treeChild: TreeNode, rootChild: TreeNode) => {
+  treeChild.select = !treeChild.select;
 }
 
 /**
  * @function
- * @desc 是否选中子项
+ * @desc 选中某个指标
  */
- const handleSelect = (parent: TreeNode, child: TreeNode) => {
-    parent.children.forEach(item => {
-        if (item.id === child.id) {
-            item.select = true;
-            
-            appStore.updateSelectedTreeNodeInfo({
-              treeNode: cloneDeep(child),
-              keywords: child.name
-            });
-        } else {
-            item.select = false;
-        }
-    });
-}
+const handleSelectIndocator = ({
+  firstCategoryNode, 
+  secondCategoryNode,
+  indocator
+}: {
+  firstCategoryNode: TreeNode,
+  secondCategoryNode: TreeNode | null
+  indocator: ICategoryItem
+}) => {
+  appStore.updateSelectedTreeNodeInfo({
+    firstCategoryNode: cloneDeep(firstCategoryNode),
+    secondCategoryNode: cloneDeep(secondCategoryNode),
+    indocator: cloneDeep(indocator)
+  });
 
-const handleSelectCategory = () => {}
-
-const toggleSelectSecondCategoryItem = (treeChild: TreeNode) => {
-  treeChild.select = !treeChild.select;
+  indocator.select = true;
 }
 
 /**

@@ -5,6 +5,7 @@ export interface ICategoryItem {
     categoryId: string
     metricCode: string
     metricName: string
+    select?: boolean
 }
 
 export interface TreeNode {
