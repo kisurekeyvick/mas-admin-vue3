@@ -1,25 +1,35 @@
 @import '@/assets/style/animate.scss';
 @import '@/assets/style/analyerTheme.scss';
 
+@mixin hideShowAnimate {
+    &.hide {
+        height: 0;
+        transition: all 1s;
+        width: 0;
+    }
+
+    &.show {
+        animation: fadeInUp 0.25s;
+        margin-bottom: 6px;
+        margin-top: -5px;
+        padding: 6px 0;
+    }
+}
+
 .analyer-tree {
     height: 100%;
 
-    .tree-root {
+    .rootTreeBox {
         padding-bottom: 500px;
-        // font-family: LFTEtica;
+    }
 
-        &_itemBox {
-            // border-bottom: 1px solid #ddd;
-            // border-top: none;
-            margin-bottom: 6px;
-            // border-top: none;
-            border-radius: 2px;
-            overflow: hidden;
-            background-color: #fff;
-        }
+    .firstCategoryLayer {
+        margin-bottom: 6px;
+        border-radius: 2px;
+        overflow: hidden;
+        background-color: #fff;
 
-        &_item {
-            // font-family: LFTEtica;
+        .child-item {
             font-size: 16px;
             padding: 5px 6px;
             cursor: pointer;
@@ -32,24 +42,12 @@
                 font-size: 18px;
             }
 
-            // &:hover,  &.expand, &.childSelect {
-            //     color: #fff;
-            // }
-
-            // &.expand {
-            //     margin-bottom: 16px;
-            // }
-
-            &-title {
+            .title {
                 margin-left: 8px;
                 padding-right: 24px;
-                // font-weight: 600;
-                // font-family: LFTEtica;
-                // border-bottom: 1px solid #000;
-                // padding-bottom: 4px;
             }
 
-            &-expandIcon {
+            .expandIcon {
                 transition: all 0.3s;
                 
                 &.expand {
@@ -57,68 +55,84 @@
                 }
             }
         }
+    }
 
-        .children-itemBox {
-            display: grid;
-            grid-template-columns: 1fr;
-            position: relative;
+    .secondCategoryLayerBox {
+        display: grid;
+        grid-template-columns: 1fr;
+        max-height: 350px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background-color: #fff;        
 
-            // &_bar {
-            //     border-left: 1px solid #ddd;
-            //     border-bottom: 1px solid #ddd;
-            //     width: 15px;
-            //     height: 28px;
-            //     position: absolute;
-            //     top: -17px;
-            //     left: 14px;
-            // }
+        @include hideShowAnimate;
+    }
+
+    .secondCategoryLayer {
+        display: grid;
+        grid-template-columns: 1fr;
+        position: relative;
+        margin-top: 6px;
+        
+        &:first-child {
+            margin-top: 0;
         }
 
-        &_children {
+        .child-item {
+            padding: 6px;
+            cursor: pointer;
+            display: inline-block;
+            border-radius: 2px;
+            font-size: 16px;
+            margin: 0 6px;
             display: grid;
-            grid-template-columns: 1fr;
-            max-height: 350px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            background-color: #fff;
+            grid-template-columns: 1fr 20px;
 
-            &.hide {
-                height: 0;
-                transition: all 1s;
+            .icon-font {
+                font-size: 13px;
+                color: #666;
             }
 
-            &.show {
-                animation: fadeInUp 0.25s;
-                margin-bottom: 6px;
-                margin-top: -5px;
-                padding: 6px 0;
+            .title {
+                margin-left: 12px;
             }
 
-            &-item {
-                padding: 6px;
-                cursor: pointer;
-                display: inline-block;
-                border-radius: 2px;
-                // border-bottom: 1px solid #ddd;
-                font-size: 16px;
-                margin: 0 6px;
-
-                .icon-font {
-                    font-size: 13px;
-                    color: #666;
+            .expandIcon {
+                transition: all 0.3s;
+                
+                &.expand {
+                    transform: rotate(90deg);
                 }
+            }
+        }
+    }
 
-                // &.select, &:hover {
-                //     color: $navColor;
+    .secondIndicatorLayerBox {
+        @include hideShowAnimate;
+    }
 
-                //     .child-title {
-                //         // font-weight: 600;
-                //     }
-                // }
+    .firstIndicatorLayer,
+    .secondIndicatorLayer {
+        border-radius: 2px;
+        overflow: hidden;
+        background-color: #fff;
+        padding-left: 12px;
 
-                .child-title {
-                    margin-left: 12px;
-                }
+        .child-item {
+            padding: 6px;
+            cursor: pointer;
+            display: inline-block;
+            border-radius: 2px;
+            font-size: 16px;
+            margin: 0 6px;
+
+            .icon-font {
+                font-size: 13px;
+                color: #666;
+            }
+
+            .title {
+                margin-left: 12px;
             }
         }
     }
@@ -127,32 +141,23 @@
 /* 主题配置 */
 .analyer-tree {
     &.COMET {
-        .tree-root {
-            &_itemBox {
+        .rootTreeBox {
+            .firstCategoryLayer {
                 box-shadow:  0 1px 2px -2px $lightRgbaCometColor, 0 2px 3px 0 $lightRgbaCometColor, 0 2px 4px 3px $lightRgbaCometColor;
-            }
-
-            &_item {
-                &:hover,  &.expand, &.childSelect {
-                    background-color: $rgbaCometColor;
-                }
-            }
-
-            &_children {
-                .tree-root_children-item {
-                    
-
-                    &.select, &:hover {
-                        color: $cometColor;
-    
-                        .child-title {
-                            // font-weight: 600;
-                        }
+            
+                .child-item {
+                    &:hover,  &.expand, &.select {
+                        background-color: $rgbaCometColor;
                     }
                 }
+            }
+        }
 
-                &.show {
-                    .tree-root_children-item:hover {
+        .secondCategoryLayerBox {
+            .secondCategoryLayer {
+                .child-item {
+                    &.select, &:hover {
+                        color: $cometColor;
                         background-color: $rgbaCometColor;
                     }
                 }
@@ -161,30 +166,23 @@
     }
 
     &.CAMET {
-        .tree-root {
-            &_itemBox {
+        .rootTreeBox {
+            .firstCategoryLayer {
                 box-shadow:  0 1px 2px -2px $lightRgbaCametColor, 0 2px 3px 0 $lightRgbaCametColor, 0 2px 4px 3px $lightRgbaCametColor;
-            }
-
-            &_item {
-                &:hover,  &.expand, &.childSelect {
-                    background-color: $rgbaCametColor;
-                }
-            }
-
-            &_children {
-                .tree-root_children-item {
-                    &.select, &:hover {
-                        color: $cametColor;
-    
-                        .child-title {
-                            // font-weight: 600;
-                        }
+            
+                .child-item {
+                    &:hover,  &.expand, &.select {
+                        background-color: $rgbaCametColor;
                     }
                 }
+            }
+        }
 
-                &.show {
-                    .tree-root_children-item:hover {
+        .secondCategoryLayerBox {
+            .secondCategoryLayer {
+                .child-item {
+                    &.select, &:hover {
+                        color: $cametColor;
                         background-color: $rgbaCametColor;
                     }
                 }
@@ -193,30 +191,23 @@
     }
 
     &.SHARE {
-        .tree-root {
-            &_itemBox {
+        .rootTreeBox {
+            .firstCategoryLayer {
                 box-shadow:  0 1px 2px -2px $lightRgbaShareColor, 0 2px 3px 0 $lightRgbaShareColor, 0 2px 4px 3px $lightRgbaShareColor;
-            }
-
-            &_item {
-                &:hover,  &.expand, &.childSelect {
-                    background-color: $rgbaShareColor;
-                }
-            }
-
-            &_children {
-                .tree-root_children-item {
-                    &.select, &:hover {
-                        color: $shareColor;
-    
-                        .child-title {
-                            // font-weight: 600;
-                        }
+            
+                .child-item {
+                    &:hover,  &.expand, &.select {
+                        background-color: $rgbaShareColor;
                     }
                 }
+            }
+        }
 
-                &.show {
-                    .tree-root_children-item:hover {
+        .secondCategoryLayerBox {
+            .secondCategoryLayer {
+                .child-item {
+                    &.select, &:hover {
+                        color: $shareColor;
                         background-color: $rgbaShareColor;
                     }
                 }

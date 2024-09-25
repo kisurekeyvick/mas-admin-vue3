@@ -1,18 +1,25 @@
+export interface ICategoryItem {
+    id: string
+    sortOrder: number
+    source: 'CAMET' | 'COMET' | 'SHARE'
+    categoryId: string
+    metricCode: string
+    metricName: string
+}
+
 export interface TreeNode {
     createTime: string,
     updateTime: string,
-    creator: string,
-    updater: string,
-    id: number,
+    id: string,
     name: string,
-    description: string,
-    parentId:number,
-    createdAt: string,
-    updatedAt: string
+    parentId:string,
+    sortOrder: number,
+    source: 'CAMET' | 'COMET' | 'SHARE'
     _isUsed?: boolean
     show?: boolean
     select?: boolean
     children: TreeNode[]
+    categoryList: ICategoryItem[]
 }
 
 /**
@@ -27,9 +34,10 @@ export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
         return {
             ...item,
             _isUsed: true,
+            categoryList: [],
             children: []
         }
-    });
+    }).sort((x, y) => x.sortOrder - y.sortOrder);
     let exitUnUsed: boolean = true;
     const loopListItem = (listItem: TreeNode) => {
         if (!exitUnUsed) {
@@ -40,7 +48,8 @@ export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
             return {
                 ...i,
                 _isUsed: true,
-                children: []
+                children: [],
+                categoryList: [],
             };
         });
         listItem.children.push(...children);

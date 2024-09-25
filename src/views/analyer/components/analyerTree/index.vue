@@ -6,22 +6,23 @@
         <a-skeleton active />
       </template>
       <template v-else>
-        <div class="tree-root">
+        <div class="rootTreeBox">
           <template 
             v-for="treeRoot in treeList"
             :key="treeRoot.id"
           >
-            <div class="tree-root_itemBox">
+            <!-- 一级分类 -->
+            <div class="firstCategoryLayer">
               <div 
-                class="tree-root_item"
+                class="child-item"
                 :class="{
-                    'childSelect': treeChildIsSelect(treeRoot)
+                    'select': treeChildIsSelect(treeRoot)
                 }"
                 @click="toggleExpand(treeRoot)"
               >
-                <span class="tree-root_item-title">{{ treeRoot.name }}</span>
+                <span class="title">{{ treeRoot.name }}</span>
                 <span 
-                    class="tree-root_item-expandIcon"
+                    class="expandIcon"
                     :class="{
                         'expand': treeRoot.show,
                     }"
@@ -30,9 +31,36 @@
                 </span>
               </div>
             </div>
+
+            <!-- 一级分类 -> 指标 -->
+            <template v-if="treeRoot.categoryList.length > 0">
+              <div 
+                class="firstIndicatorLayerBox"
+                
+                v-if="treeRoot.show"
+              >
+                <template 
+                    v-for="category in treeRoot.categoryList"
+                    :key="category.id"
+                >
+                  <div class="firstIndicatorLayer">
+                      <div 
+                          class="child-item"
+                          :class="{
+                              'select': category.select
+                          }"
+                          @click="handleSelectCategory(category, treeRoot.categoryList)"
+                      >
+                          <span class="title">{{ category.metricName }}</span>
+                      </div>
+                  </div>
+                </template>
+              </div>
+            </template>
             
+            <!-- 二级分类 -->
             <div 
-              class="tree-root_children"
+              class="secondCategoryLayerBox"
               :class="{
                   'show': treeRoot.show,
                   'hide': !treeRoot.show
@@ -43,16 +71,50 @@
                   v-for="treeChild in treeRoot.children"
                   :key="treeChild.key"
               >
-                  <div class="children-itemBox">
+                  <div class="secondCategoryLayer">
                       <div 
-                          class="tree-root_children-item"
+                          class="child-item"
                           :class="{
                               'select': treeChild.select
                           }"
-                          @click="handleSelect(treeRoot, treeChild)"
+                          @click="toggleSelectSecondCategoryItem(treeChild)"
                       >
-                          <span class="child-title">{{ treeChild.name }}</span>
+                          <span class="title">{{ treeChild.name }}</span>
+                          <span 
+                              class="expandIcon"
+                              :class="{
+                                  'expand': treeChild.select,
+                              }"
+                          >
+                              <IconFont class="icon-font" type="icon-right" />
+                          </span>
                       </div>
+                  </div>
+
+                  <!-- 二级分类 -> 指标 -->
+                  <div 
+                    class="secondIndicatorLayerBox"
+                    :class="{
+                      'show': treeChild.select,
+                      'hide': !treeChild.select
+                    }"
+                  >
+                    <template 
+                      v-for="category in treeChild.categoryList"
+                      :key="category.id"
+                    >
+                      <div class="secondIndicatorLayer">
+                        <div 
+                            class="child-item"
+                            :class="{
+                                'select': category.select
+                            }"
+                            @click="handleSelectSecondIndocator(category, treeRoot.categoryList)"
+                        >
+                            <span class="title">{{ category.metricName }}</span>
+                        </div>
+                      </div>
+                    </template>
                   </div>
               </template>
             </div>
@@ -70,7 +132,7 @@ import apis from '@/api';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { useAppStore } from '@/stores/app.ts';
 import { buildTreeNodeList } from './config';
-import type { TreeNode } from './config';
+import type { TreeNode, ICategoryItem } from './config';
 import { cloneDeep } from 'lodash';
 
 /** 传递的参数 */
@@ -112,7 +174,7 @@ const treeChildIsSelect = (parent: TreeNode) => {
     return false;
   }
 
-  const idList: number[] = parent.children.map(child => child.id);
+  const idList: string[] = parent.children.map(child => child.id);
   return idList.includes(selectedTreeNode?.id);
 }
 
@@ -135,7 +197,65 @@ const treeChildIsSelect = (parent: TreeNode) => {
     });
 }
 
-onMounted(() => {
+const handleSelectCategory = () => {}
+
+const toggleSelectSecondCategoryItem = (treeChild: TreeNode) => {
+  treeChild.select = !treeChild.select;
+}
+
+/**
+ * @function
+ * @desc 查询某个分类下的指标列表
+ */
+const loadMcsCategoryItemList = async (categoryId: string): Promise<{
+  data: ICategoryItem[]
+  categoryId: string
+} | null> => {
+  return new Promise((resolve, reject) => {
+    apis.getMcsCategoryItemList({
+      categoryId
+    }).then(res => {
+      if (res.code === 0) {
+        resolve({
+          categoryId,
+          data: res.data
+        });
+      }
+    }).catch(() => {
+      resolve(null);
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 加载默认的分类下的指标
+ */
+const loadDefaultMcsCategoryItemList = async (firstCategory: TreeNode): Promise<Array<{
+  data: ICategoryItem[]
+  categoryId: string
+} | null>> => {
+  if (!firstCategory) {
+    return Promise.resolve(null);
+  }
+
+  const { children, id } = firstCategory;
+  const idList = children.map(item => item.id);
+  idList.unshift(id);
+
+  return new Promise((resolve, reject) => {
+    const promiseAll = idList.map(categoryId => loadMcsCategoryItemList(categoryId));
+    Promise.all(promiseAll).then(res => {
+      resolve(res);
+    });
+  });
+}
+
+/**
+ * @function
+ * @desc 加载全部分类
+ */
+const loadMcsCategoryList = () => {
   spinning.value = true;
   apis.getMcsCategoryList({}).then( async (res: any) => {
       if (res.code === 0) {
@@ -146,11 +266,30 @@ onMounted(() => {
         });
 
         const list = buildTreeNodeList(formatData);
+        const categoryItemList = await loadDefaultMcsCategoryItemList(list[0]);
+        if (Array.isArray(categoryItemList) && categoryItemList.length > 0) {
+          const { children, id, categoryList } = list[0];
+          const curCategoryList = categoryItemList.find(i => i.categoryId === id);
+          categoryList.push(...curCategoryList.data);
+
+          children.forEach(child => {
+            const target = categoryItemList.find(i => i.categoryId === child.id);
+            if (target && Array.isArray(target.data) && target.data.length > 0) {
+              child.categoryList.push(...target.data);
+            }
+          });
+        }
+        
+        console.log('list数据结果', list)
         treeList.value = list;
       }
   }).finally(() => {
     spinning.value = false;
   });
+}
+
+onMounted(() => {
+  loadMcsCategoryList();
 })
 </script>
 <script lang="ts">
