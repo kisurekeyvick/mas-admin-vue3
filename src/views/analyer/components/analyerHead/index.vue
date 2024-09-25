@@ -161,14 +161,14 @@ const topMenuList = ref<Array<IMenu>>([
     { title: useLanguage(['analyer', 'CAMET']), key: topMenuEnum.CAMET, icon: 'icon-lib' },
     { title: useLanguage(['analyer', 'SHARE']), key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
 ]);
-const activeMenuKey = ref<string>(topMenuEnum.SHARE);
+const activeMenuKey = ref<string>(appStore.themeInfo.theme);
 
 /**
- * @function
+ * @function 
  * @desc 切换顶部菜单
  */
 const handleSwitchTopMenu = (menu: IMenu) => {
-    if (menu.key === activeMenuKey.value) {
+    if (menu.key === activeMenuKey.value || menu.key === topMenuEnum.SHARE) {
         /**
          * @desc 优化，重复点击，就没必要再执行如下操作
          */

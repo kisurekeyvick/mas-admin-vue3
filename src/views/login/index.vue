@@ -183,12 +183,12 @@ const getLoginUserInfo = () => {
     return new Promise((resolve) => {
         apis.getLoginUserInfo().then((res: any) => {
             if (res.code === 0) {
-                const { user } = res;
-                debugger
+                const { user, roles } = res.data;
+                const isAdmin = (roles as string[]).some(i => i.includes('admin'));
                 localStorage.set(StorageListEnum.USERINFO, {
                     ...user,
-                    username: user.nickName,
-                    isAdmin: user.admin
+                    username: user.nickname,
+                    isAdmin
                 });
 
                 resolve('');

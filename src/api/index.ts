@@ -31,13 +31,10 @@ const apis = {
   },
   /** 【登录】退出登陆 */
   logOut: (data?: any) => {
-    // return service({
-    //   url: '/auth/logout',
-    //   method: 'delete'
-    // })
-    return Promise.resolve({
-      code: 0
-    })
+    return service({
+      url: '/masapi/app-api/auth/logout',
+      method: 'post'
+    });
   },
   /** 【analyer】快速查询 */
   fastSearch: (query?: any) => {
