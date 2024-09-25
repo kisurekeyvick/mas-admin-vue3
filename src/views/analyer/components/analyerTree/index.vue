@@ -21,14 +21,22 @@
                 @click="toggleExpandFirstCategoryItem(treeRoot)"
               >
                 <span class="title">{{ treeRoot.name }}</span>
-                <span 
-                    class="expandIcon"
-                    :class="{
+
+                <template v-if="isRootLoading(treeRoot)">
+                  <span class="isloading">
+                    <IconFont class="icon-font" type="icon-loading" />
+                  </span>
+                </template>
+                <template v-else>
+                  <span 
+                      class="expandIcon"
+                      :class="{
                         'expand': treeRoot.show,
-                    }"
-                >
-                    <IconFont class="icon-font" type="icon-right" />
-                </span>
+                      }"
+                  >
+                      <IconFont class="icon-font" type="icon-right" />
+                  </span>
+                </template>
               </div>
             </div>
 
@@ -101,6 +109,7 @@
                             </template>
                           </div>
                           <span 
+                              v-if="treeChild.categoryList.length > 0"
                               class="expandIcon"
                               :class="{
                                   'expand': treeChild.select,
@@ -169,6 +178,12 @@ const spinning = ref<boolean>(true);
 
 /** tree节点 */
 const treeList = ref<TreeNode[]>([]);
+const loadTreeDataRecord = ref<{
+  [key: string]: {
+    load: boolean
+    isLoading: boolean
+  }
+}>({})
 
 /**
  * @function
@@ -186,28 +201,22 @@ const isTreeNodeSelectByAppStore = (curNode: TreeNode,
 
 /**
  * @function
- * @desc 是否选中子项
+ * @desc root节点是否处于加载中
  */
-//  const handleSelect = (parent: TreeNode, child: TreeNode) => {
-//     parent.children.forEach(item => {
-//         if (item.id === child.id) {
-//             item.select = true;
-            
-//             appStore.updateSelectedTreeNodeInfo({
-//               treeNode: cloneDeep(child),
-//               keywords: child.name
-//             });
-//         } else {
-//             item.select = false;
-//         }
-//     });
-// }
+const isRootLoading = (rootNode: TreeNode) => {
+  const loadLog = loadTreeDataRecord.value[rootNode.id];
+  if (!loadLog) {
+    return false;
+  }
+
+  return loadLog.isLoading;
+}
 
 /**
  * @function
  * @desc toggle展开/收起 一级分类
  */
- const toggleExpandFirstCategoryItem = (root: TreeNode) => {
+ const toggleExpandFirstCategoryItem = async (root: TreeNode) => {
     const nextShow = !root.show;
     treeList.value.forEach(item => {
         if (item.id === root.id) {
@@ -216,6 +225,23 @@ const isTreeNodeSelectByAppStore = (curNode: TreeNode,
             item.show = false;
         }
     });
+
+    if (!loadTreeDataRecord.value[root.id]) {
+      /** 没有加载过数据 */
+      loadTreeDataRecord.value[root.id] = {
+        isLoading: true,
+        load: false
+      };
+
+      const nextRoot = await loadRootMcsCategoryItemList(root);
+      root = nextRoot;
+      
+      /** 记录加载的id */
+      loadTreeDataRecord.value[root.id] = {
+        isLoading: false,
+        load: true
+      };
+    }
 }
 
 /**
@@ -223,7 +249,9 @@ const isTreeNodeSelectByAppStore = (curNode: TreeNode,
  * @desc toggle展开/收起 二级分类
  */
 const toggleExpandSecondCategoryItem = (treeChild: TreeNode, rootChild: TreeNode) => {
-  treeChild.select = !treeChild.select;
+  if (treeChild.categoryList.length > 0) {
+    treeChild.select = !treeChild.select;
+  }
 }
 
 /**
@@ -276,22 +304,33 @@ const loadMcsCategoryItemList = async (categoryId: string): Promise<{
  * @function
  * @desc 加载默认的分类下的指标
  */
-const loadDefaultMcsCategoryItemList = async (firstCategory: TreeNode): Promise<Array<{
-  data: ICategoryItem[]
-  categoryId: string
-} | null>> => {
-  if (!firstCategory) {
+const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode | null> => {
+  if (!rootNode) {
     return Promise.resolve(null);
   }
 
-  const { children, id } = firstCategory;
+  const { children, id } = rootNode;
   const idList = children.map(item => item.id);
   idList.unshift(id);
 
   return new Promise((resolve, reject) => {
     const promiseAll = idList.map(categoryId => loadMcsCategoryItemList(categoryId));
     Promise.all(promiseAll).then(res => {
-      resolve(res);
+      const categoryItemList = res;
+      if (Array.isArray(categoryItemList) && categoryItemList.length > 0) {
+          const { children, id, categoryList } = rootNode;
+          const curCategoryList = categoryItemList.find(i => i.categoryId === id);
+          categoryList.push(...curCategoryList.data);
+
+          children.forEach(child => {
+            const target = categoryItemList.find(i => i.categoryId === child.id);
+            if (target && Array.isArray(target.data) && target.data.length > 0) {
+              child.categoryList.push(...target.data);
+            }
+          });
+      }
+
+      resolve(rootNode);
     });
   });
 }
@@ -311,19 +350,14 @@ const loadMcsCategoryList = () => {
         });
 
         const list = buildTreeNodeList(formatData);
-        const categoryItemList = await loadDefaultMcsCategoryItemList(list[0]);
-        if (Array.isArray(categoryItemList) && categoryItemList.length > 0) {
-          const { children, id, categoryList } = list[0];
-          const curCategoryList = categoryItemList.find(i => i.categoryId === id);
-          categoryList.push(...curCategoryList.data);
+        const nextFirstListValue = await loadRootMcsCategoryItemList(list[0]);
+        list[0] = nextFirstListValue;
 
-          children.forEach(child => {
-            const target = categoryItemList.find(i => i.categoryId === child.id);
-            if (target && Array.isArray(target.data) && target.data.length > 0) {
-              child.categoryList.push(...target.data);
-            }
-          });
-        }
+        /** 记录加载的id */
+        loadTreeDataRecord.value[list[0].id] = {
+          load: true,
+          isLoading: false
+        };
         
         console.log('list数据结果', list)
         treeList.value = list;
