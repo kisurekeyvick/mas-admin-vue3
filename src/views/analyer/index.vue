@@ -14,6 +14,16 @@
                 placeholder="请选择年份"
                 @change="handleYearListChange"
               />
+
+              <!-- <el-date-picker
+                v-model="yearList.source"
+                type="yearrange"
+                start-placeholder="起始年份"
+                end-placeholder="结束年份"
+                :shortcuts="shortcuts"
+                @change="handleYearListChange"
+              /> -->
+
               <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
               <AnalyerSetting 
                 :theme="themeInfo.theme"
@@ -77,10 +87,27 @@ import { defaultYearsCount } from '@/views/analyer/components/analyerChart/confi
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import dayjs from 'dayjs';
 import { debug } from 'console';
+import { buildYearsValue } from './config';
 
 /** app Store */
 const appStore = useAppStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
+
+/** 时间选择器【快捷选项】 */
+const shortcuts = [
+  {
+    text: '今年',
+    value: buildYearsValue(0),
+  },
+  {
+    text: '过去5年',
+    value: buildYearsValue(5),
+  },
+  {
+    text: '过去10年',
+    value: buildYearsValue(10),
+  },
+]
 
 const router = useRouter();
 /** 获取查询参数 */
