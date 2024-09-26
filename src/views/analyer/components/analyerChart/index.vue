@@ -48,15 +48,23 @@ import {
 import { debounce } from 'lodash';
 import * as echarts from 'echarts';
 import type { ECharts } from 'echarts';
+import apis from '@/api';
+import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { buildMockData, getMockData, getAnalyerChartOption } from './config';
-import type { ITableColumn, ITableDataItem, IChartDataItem } from './config';
+import { buildMockData, getMockData, getAnalyerChartOption, formatMetricsData,
+  buildYearList
+} from './config';
+import type { ITableColumn, ITableDataItem, IChartDataItem, IMetricsData } from './config';
+import dayjs from 'dayjs';
+
+const defaultYearsCount: number = 10;
 
 /** 传递的参数 */
 const props = defineProps<{
   rangeTime: number[]
+  category: ISearchItem | null
 }>();
 
 /** app Store */
@@ -126,26 +134,55 @@ watch(() => appStore.themeInfo, (value) => {
   }
 }, { immediate: true })
 
-watch(() => props.rangeTime, (rangeTime) => {
-  if (Array.isArray(rangeTime)) {
-    loadData();
-    renderChart();
-  }
-})
+const debounceReloadData = debounce(() => {
+  loadData();
+  /** 如果是图表类型，则重新渲染图表 */
+  appStore.appChatViewType === chatViewTypeEnum.CHART && renderChart();
+}, 300)
+
+watch(() => [props.rangeTime, props.category], () => {
+  debounceReloadData();
+});
 
 /**
  * @function
  * @desc 加载数据
  */
-const loadData = () => {
-  const { elTableColumns, chartData, elTableData } = buildMockData(props.rangeTime);
-  
-  /** table数据结构 */
-  elTableColumnsRef.value = elTableColumns;
-  elTableDataRef.value = elTableData;
+const loadData = async () => {
+  // const { elTableColumns, chartData, elTableData } = buildMockData(props.rangeTime);
+  // debugger
+  // /** table数据结构 */
+  // elTableColumnsRef.value = elTableColumns;
+  // elTableDataRef.value = elTableData;
+  // /** 图表数据结构 */
+  // chartDataRef.value = chartData;
 
-  /** 图表数据结构 */
-  chartDataRef.value = chartData;
+  return new Promise((resolve, reject) => {
+    spinning.value = true;
+
+    apis.getMscTableListData({
+        metricId: props?.category?.id,
+        yearList: buildYearList({
+          rangeTime: props?.rangeTime,
+          defaultYearsCount
+        })
+    }).then(res => {
+        if (res.code === 0) {
+          console.log('接口获取的值数据', res.data)
+          const resData = res.data as IMetricsData[];
+          const { elTableColumns, chartData, elTableData } = formatMetricsData(resData);
+          
+          /** table数据结构 */
+          elTableColumnsRef.value = elTableColumns;
+          elTableDataRef.value = elTableData;
+
+          /** 图表数据结构 */
+          chartDataRef.value = chartData;
+        }
+    }).finally(() => {
+      spinning.value = false;
+    });
+  });
 }
 
 onMounted(() => {

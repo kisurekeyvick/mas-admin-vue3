@@ -1,7 +1,24 @@
 import dayjs from "dayjs";
 import { hexToRgb, generateGradientColors } from '@/utils/common';
 import type { IThemeInfo } from '@/stores/app';
-import { omit } from "lodash-es";
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import { cloneDeep, omit } from "lodash-es";
+
+export interface IMetricsData {
+    entityType: string
+    entityName: string
+    sortOrder: number
+    metricId: string
+    metricName: string
+    source: topMenuEnum
+    yearDataList: Array<{
+        decimal_precision: number
+        decimal_value: number
+        id: string
+        year: number
+    }>
+    [key: string]: any
+}
 
 export interface ITableDataItem {
     cityName: string
@@ -49,7 +66,7 @@ export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => 
 
             return result;
         } else {
-            Array(defaultYearsCount).fill('').forEach((item, index) => {
+            Array(10).fill('').forEach((item, index) => {
                 const key = nowYear - index;
                 const value = Math.ceil(Math.random() * 100)
                 result.yearList.push({
@@ -74,6 +91,7 @@ export const buildMockData = (rangeTime: number[] = []): {
 } => {
     const columns: Array<ITableColumn> = [];
     const dataSource = getMockData(rangeTime);
+    console.log('dataSource数据', dataSource)
     const listItem = dataSource[0];
 
     Object.keys(listItem).forEach(key => {
@@ -114,20 +132,97 @@ export const buildMockData = (rangeTime: number[] = []): {
     };
 }
 
-const renderItem = (params: any, api: any, columns: number) => {
-    var paletteColor = api.visual('color');
-    var paletteDecal = api.visual('decal');
-    return {
-      type: 'group',
-      x: (api.value(0) % columns) * 120 + 50,
-      y: Math.floor(api.value(0) / columns) * 120 + 50,
-      children: [
-        {
-          type: 'rect',
-          shape: { x: 0, y: 0, width: 100, height: 100 },
-          style: { fill: paletteColor, decal: paletteDecal }
+/**
+ * @function
+ * @desc 构建查询条件，年份
+ * @param param0 
+ */
+export const buildYearList = ({
+    rangeTime, defaultYearsCount
+}: {
+    rangeTime: number[]
+    defaultYearsCount: number
+}) => {
+    if (Array.isArray(rangeTime) && rangeTime.length > 0) {
+        return rangeTime;
+    }
+
+    const currentYear = Number(dayjs().format('YYYY'));
+    const actualValue: number[] = Array(defaultYearsCount).fill('').map((_, index) => {
+      return currentYear - index;
+    });
+    return actualValue;
+}
+
+/**
+ * @function
+ * @desc format Metrics数据，契合table Data和chart Data
+ * @param resData 
+ */
+export const formatMetricsData = (resData: IMetricsData[]): {
+    elTableColumns: ITableColumn[]
+    elTableData: any[]
+    chartData: IChartDataItem[]
+} => {
+    const columns: Array<ITableColumn> = [];
+    const dataSource: ITableDataItem[] = resData.map(item => {
+        const { yearDataList, entityName } = item;
+        const yearList = yearDataList.map(i => ({
+            label: String(i.year),
+            value: i['decimal_value']
+        }));
+        const dataItem = {
+            cityName: entityName,
+            yearList,
+            // info: cloneDeep(item)
+        };
+
+        yearDataList.forEach(yearDataItem => {
+            const { year, decimal_value } = yearDataItem;
+            Object.assign(dataItem, {
+                [year]: decimal_value
+            });
+        })
+
+        return dataItem;
+    });
+
+    const listItem = dataSource[0] || {};
+    Object.keys(listItem).forEach(key => {
+        if (key === 'cityName') {
+            columns.push({
+                title: '城市',
+                label: '城市',
+                prop: key,
+                dataIndex: key,
+                key,
+                width: 90,
+                fixed: 'left'
+            });
+        } else if (
+            key !== 'cityName' &&
+            key !== 'yearList'
+        ) {
+            columns.push({
+                title: `${key}年`,
+                prop: key,
+                label: `${key}年`,
+                dataIndex: key,
+                key,
+                width: 100,
+            });
         }
-      ]
+    });
+
+    /** table colums配置 */
+    const elTableColumns = columns.reverse();
+
+    return {
+        elTableColumns,
+        elTableData: dataSource.map(item => {
+            return omit(item, ['yearList'])
+        }),
+        chartData: dataSource
     };
 }
 

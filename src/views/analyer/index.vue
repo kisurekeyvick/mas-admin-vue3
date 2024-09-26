@@ -14,11 +14,6 @@
                 placeholder="请选择年份"
                 @change="handleYearListChange"
               />
-
-              <!-- <AnalyerYearSelect 
-                :theme="themeInfo.theme"
-                @change="handleYearChange"
-              /> -->
               <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
               <AnalyerSetting 
                 :theme="themeInfo.theme"
@@ -26,6 +21,7 @@
               />
             </div>
             <AnalyerChart 
+              :category="searchCategory"
               :rangeTime="yearList.actualValue"
             />
           </div>
@@ -67,6 +63,7 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
+import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
@@ -98,9 +95,12 @@ const yearList = ref<{
 }>({
   source: '',
   actualValue: []
-})
+});
 
-/** 反馈弹窗信息 */
+/** 快速查询，选择的category  */
+const searchCategory = ref<ISearchItem | null>(null);
+
+/** 计算器弹窗信息 */
 const calculatorProps = reactive<{
   show: boolean
   [key: string]: any
@@ -111,10 +111,12 @@ const calculatorProps = reactive<{
 /**
  * @function
  * @desc 搜索发生改变
- * @param payload 
+ * @param resData 
  */
-const handleSearchChange = (payload: any) => {
-
+const handleSearchChange = (resData: any) => {
+  if (resData.action === 'search') {
+    searchCategory.value = resData.payload;
+  }
 }
 
 /**
@@ -122,15 +124,10 @@ const handleSearchChange = (payload: any) => {
  * @desc 年份选择发生变化
  */
 const handleYearListChange = (event: any[]) => {
-  if (!event) {
-    const currentYear = Number(dayjs().format('YYYY'));
-    const actualValue: number[] = Array(defaultYearsCount).fill('').map((_, index) => {
-      return currentYear - index;
-    });
-    
+  if (!event) {    
     yearList.value = {
       source: event,
-      actualValue
+      actualValue: []
     };
   } else {
     yearList.value = {

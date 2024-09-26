@@ -60,7 +60,14 @@ const apis = {
       params: query,
     })
   },
-
+  /** 【analyer】加载列表数据/chart图表数据 */
+  getMscTableListData: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/listMetricsData`,
+      method: 'post',
+      data: data,
+    })
+  },
 
 
 

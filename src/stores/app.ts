@@ -1,6 +1,5 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { cloneDeep } from 'lodash'
 import type { TreeNode, ICategoryItem } from '@/views/analyer/components/analyerTree/config';
 import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';

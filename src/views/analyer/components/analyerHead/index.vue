@@ -258,7 +258,7 @@ const handleInputChange = (event: any) => {
  * @param searchItem 
  */
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
-    searchInfo.keywords = searchItem.termName;
+    searchInfo.keywords = searchItem.metricName;
     searchResultList.value = [cloneDeep(searchItem)];
     
     emit('change', {
