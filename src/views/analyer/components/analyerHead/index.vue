@@ -107,6 +107,7 @@
     </div>
 </template>
 <script lang="ts" setup>
+import { ElMessage } from 'element-plus';
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
@@ -168,7 +169,15 @@ const activeMenuKey = ref<string>(appStore.themeInfo.theme);
  * @desc 切换顶部菜单
  */
 const handleSwitchTopMenu = (menu: IMenu) => {
-    if (menu.key === activeMenuKey.value || menu.key === topMenuEnum.SHARE) {
+    if (menu.key === topMenuEnum.SHARE) {
+        ElMessage({
+            message: '暂未开放此功能',
+            type: 'warning',
+        })
+        return;
+    }
+
+    if (menu.key === activeMenuKey.value) {
         /**
          * @desc 优化，重复点击，就没必要再执行如下操作
          */
