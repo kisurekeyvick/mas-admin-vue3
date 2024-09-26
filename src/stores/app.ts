@@ -62,7 +62,8 @@ export interface IThemeInfo {
 export interface ISelectedTreeNodeInfo {
     firstCategoryNode: TreeNode | null
     secondCategoryNode: TreeNode | null
-    indocator: ICategoryItem | null
+    indicator: ICategoryItem | null
+    action?: 'TREESELECT' | 'HEADSEARCH' | ''
 }
 
 export const useAppStore = defineStore('app', () => {
@@ -101,17 +102,17 @@ export const useAppStore = defineStore('app', () => {
     const selectedTreeNodeInfo = ref<ISelectedTreeNodeInfo>({
         firstCategoryNode: null,
         secondCategoryNode: null,
-        indocator: null
+        indicator: null,
+        action: ''
     });
     function updateSelectedTreeNodeInfo({
-        firstCategoryNode, secondCategoryNode, indocator
+        firstCategoryNode, secondCategoryNode, indicator,
+        action = ''
     }: ISelectedTreeNodeInfo) {
         selectedTreeNodeInfo.value = {
-            firstCategoryNode, secondCategoryNode, indocator
+            firstCategoryNode, secondCategoryNode, indicator, action
         };
     }
-
-
 
 
 

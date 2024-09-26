@@ -53,22 +53,22 @@
                   v-if="treeRoot.show"
                 >
                   <template 
-                      v-for="indocator in treeRoot.categoryList"
-                      :key="indocator.id"
+                      v-for="indicator in treeRoot.categoryList"
+                      :key="indicator.id"
                   >
                     <div class="firstIndicatorLayer">
                         <div 
                             class="child-item indicator"
                             :class="{
-                                'select': indocator.select
+                                'select': indicator.select
                             }"
-                            @click="handleSelectIndocator({
+                            @click="handleSelectIndicator({
                               firstCategoryNode: treeRoot,
                               secondCategoryNode: null,
-                              indocator
+                              indicator
                             })"
                         >
-                            <div class="title">{{ indocator.metricName }}</div>
+                            <div class="title">{{ indicator.metricName }}</div>
                         </div>
                     </div>
                   </template>
@@ -139,22 +139,22 @@
                         v-if="treeChild.select"
                       >
                         <template 
-                          v-for="indocator in treeChild.categoryList"
-                          :key="indocator.id"
+                          v-for="indicator in treeChild.categoryList"
+                          :key="indicator.id"
                         >
                           <div class="secondIndicatorLayer">
                             <div 
                                 class="child-item indicator"
                                 :class="{
-                                    'select': isTreeNodeSelectByAppStore(indocator, 'indocator')
+                                    'select': isTreeNodeSelectByAppStore(indicator, 'indicator')
                                 }"
-                                @click="handleSelectIndocator({
+                                @click="handleSelectIndicator({
                                   firstCategoryNode: treeRoot,
                                   secondCategoryNode: treeChild,
-                                  indocator
+                                  indicator
                                 })"
                             >
-                                <div class="title">{{ indocator.metricName }}</div>
+                                <div class="title">{{ indicator.metricName }}</div>
                             </div>
                           </div>
                         </template>
@@ -184,6 +184,9 @@ const props = defineProps<{
   theme: topMenuEnum
 }>();
 
+/** emit事件 */
+const emit = defineEmits(['change']);
+
 /** app Store */
 const appStore = useAppStore();
 
@@ -204,7 +207,9 @@ const loadTreeDataRecord = ref<{
  * @desc 是否有子集选中了
  */
 const isTreeNodeSelectByAppStore = (curNode: TreeNode, 
-  matchFields: 'firstCategoryNode' | 'secondCategoryNode' | 'indocator') => {
+  matchFields: 'firstCategoryNode' | 'secondCategoryNode' | 'indicator') => {
+  console.log('触发更新选则')
+
   const selectedTreeNode = appStore?.selectedTreeNodeInfo?.[matchFields];
   if (!selectedTreeNode) {
     return false;
@@ -272,22 +277,29 @@ const toggleExpandSecondCategoryItem = (treeChild: TreeNode, rootChild: TreeNode
  * @function
  * @desc 选中某个指标
  */
-const handleSelectIndocator = ({
+const handleSelectIndicator = ({
   firstCategoryNode, 
   secondCategoryNode,
-  indocator
+  indicator
 }: {
   firstCategoryNode: TreeNode,
   secondCategoryNode: TreeNode | null
-  indocator: ICategoryItem
+  indicator: ICategoryItem
 }) => {
   appStore.updateSelectedTreeNodeInfo({
     firstCategoryNode: cloneDeep(firstCategoryNode),
     secondCategoryNode: cloneDeep(secondCategoryNode),
-    indocator: cloneDeep(indocator)
+    indicator: cloneDeep(indicator)
   });
 
-  indocator.select = true;
+  indicator.select = true;
+
+  emit('change', {
+    action: 'search',
+    payload: {
+      ...indicator
+    }
+  });
 }
 
 /**
@@ -380,6 +392,51 @@ const loadMcsCategoryList = () => {
     spinning.value = false;
   });
 }
+
+/**
+ * @function
+ * @desc 当选择了查询结果之后，需要重新更新selectedTreeNodeInfo的数据内容
+ */
+const updateSelectedTreeNodeInfoWhenTopSearchChange = (selectedTreeNodeInfo) => {
+  const { indicator } = selectedTreeNodeInfo;
+  const { categoryId } = indicator;
+  let firstCategoryNode = null;
+  let secondCategoryNode = null;
+
+  const loopNode = (treeNode: TreeNode, layer: string, parentNode: TreeNode) => {
+    const { id, children } = treeNode;
+    if (categoryId === id) {
+      if (layer === 'first') {
+        /** 第一层直接找到 */
+        firstCategoryNode = cloneDeep(treeNode);
+      } else if (layer === 'second') {
+        parentNode && (firstCategoryNode = cloneDeep(parentNode));
+        secondCategoryNode = cloneDeep(treeNode);
+      }
+    } else {
+      /** 寻找第二层 */
+      if (Array.isArray(children) && children.length > 0) {
+        children.forEach(child => loopNode(child, 'second', treeNode));
+      }
+    }
+  }
+
+  treeList.value.forEach(treeNode => loopNode(treeNode, 'first', null));
+
+  appStore.updateSelectedTreeNodeInfo({
+      firstCategoryNode,
+      secondCategoryNode,
+      indicator,
+      action: ''
+  });
+}
+
+watch(() => appStore.selectedTreeNodeInfo, (selectedTreeNodeInfo) => {
+  const { action } = selectedTreeNodeInfo;
+  if (action === 'HEADSEARCH') {
+    updateSelectedTreeNodeInfoWhenTopSearchChange(selectedTreeNodeInfo);
+  }
+})
 
 onMounted(() => {
   loadMcsCategoryList();

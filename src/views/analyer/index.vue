@@ -29,6 +29,7 @@
           <div class="analyer-center_tree">
             <AnalyerTree 
               :theme="themeInfo.theme"
+              @change="handleTreeSelect"
             />
           </div>
         </div>
@@ -114,6 +115,16 @@ const calculatorProps = reactive<{
  * @param resData 
  */
 const handleSearchChange = (resData: any) => {
+  if (resData.action === 'search') {
+    searchCategory.value = resData.payload;
+  }
+}
+
+/**
+ * @function
+ * @desc 点击tree节点
+ */
+const handleTreeSelect = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
   }

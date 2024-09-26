@@ -261,6 +261,14 @@ const handleInputChange = (event: any) => {
     searchInfo.keywords = searchItem.metricName;
     searchResultList.value = [cloneDeep(searchItem)];
     
+    /** 选择查询项，更新对应的tree节点选中 */
+    appStore.updateSelectedTreeNodeInfo({
+        firstCategoryNode: null,
+        secondCategoryNode:null,
+        indicator: cloneDeep(searchItem),
+        action: 'HEADSEARCH'
+    })
+
     emit('change', {
         action: 'search',
         payload: {
