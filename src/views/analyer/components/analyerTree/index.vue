@@ -178,6 +178,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { buildTreeNodeList } from './config';
 import type { TreeNode, ICategoryItem } from './config';
 import { cloneDeep } from 'lodash';
+import { resolve } from 'dns';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -235,7 +236,7 @@ const isRootLoading = (rootNode: TreeNode) => {
  * @function
  * @desc toggle展开/收起 一级分类
  */
- const toggleExpandFirstCategoryItem = async (root: TreeNode) => {
+ const toggleExpandFirstCategoryItem = async (root: TreeNode): Promise<TreeNode> => {
     const nextShow = !root.show;
     treeList.value.forEach(item => {
         if (item.id === root.id) {
@@ -246,20 +247,26 @@ const isRootLoading = (rootNode: TreeNode) => {
     });
 
     if (!loadTreeDataRecord.value[root.id]) {
-      /** 没有加载过数据 */
-      loadTreeDataRecord.value[root.id] = {
-        isLoading: true,
-        load: false
-      };
+      return new Promise(async (resolve, reject) => {
+          /** 没有加载过数据 */
+        loadTreeDataRecord.value[root.id] = {
+          isLoading: true,
+          load: false
+        };
 
-      const nextRoot = await loadRootMcsCategoryItemList(root);
-      root = nextRoot;
-      
-      /** 记录加载的id */
-      loadTreeDataRecord.value[root.id] = {
-        isLoading: false,
-        load: true
-      };
+        const nextRoot = await loadRootMcsCategoryItemList(root);
+        root = nextRoot;
+        
+        /** 记录加载的id */
+        loadTreeDataRecord.value[root.id] = {
+          isLoading: false,
+          load: true
+        };
+
+        resolve(root)
+      })
+    } else {
+      return Promise.resolve(root)
     }
 }
 
@@ -363,6 +370,60 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
 
 /**
  * @function
+ * @desc 默认选中第一层的指标，并加载其数据
+ */
+const selectTargetIndicator = async (treeNode: TreeNode) => {
+  const { id, children, categoryList } = treeNode;
+  let indicator: ICategoryItem | null = null;
+
+  await toggleExpandFirstCategoryItem(treeNode).then(() => {
+    if (categoryList.length > 0) {
+      /** 如果第一层有数据，则直接选中第一个指标 */
+      indicator = cloneDeep(categoryList[0]);
+
+      /** 更新选中 */
+      appStore.updateSelectedTreeNodeInfo({
+          firstCategoryNode: treeNode,
+          secondCategoryNode: null,
+          indicator,
+          action: ''
+      });
+    } else if (Array.isArray(children) && children.length > 0) {
+      /** 打开第二层 */
+      let secondCategoryNode: TreeNode | null = null;
+      children.forEach(child => {
+        if (
+          Array.isArray(child.categoryList) && 
+          child.categoryList.length > 0 &&
+          !indicator
+        ) {
+          child.select = !child.select;
+          secondCategoryNode = cloneDeep(child);
+          indicator = child.categoryList[0];
+        }
+      });
+
+      /** 更新选中 */
+      appStore.updateSelectedTreeNodeInfo({
+          firstCategoryNode: treeNode,
+          secondCategoryNode,
+          indicator,
+          action: ''
+      });
+    }
+
+    /** 发送更新图表事件 */
+    indicator && emit('change', {
+      action: 'search',
+      payload: {
+        ...indicator
+      }
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 加载全部分类
  */
 const loadMcsCategoryList = () => {
@@ -387,6 +448,9 @@ const loadMcsCategoryList = () => {
         
         console.log('list数据结果', list)
         treeList.value = list;
+
+        /** 默认选中 */
+        selectTargetIndicator(list[0]);
       }
   }).finally(() => {
     spinning.value = false;
@@ -396,22 +460,27 @@ const loadMcsCategoryList = () => {
 /**
  * @function
  * @desc 当选择了查询结果之后，需要重新更新selectedTreeNodeInfo的数据内容
+ * 注意！！！这里固定写死1层和2层展开选中功能，后续数据如果存在3层的就需要调整
  */
-const updateSelectedTreeNodeInfoWhenTopSearchChange = (selectedTreeNodeInfo) => {
+const updateSelectedTreeNodeInfoWhenTopSearchChange = async (selectedTreeNodeInfo) => {
   const { indicator } = selectedTreeNodeInfo;
   const { categoryId } = indicator;
-  let firstCategoryNode = null;
-  let secondCategoryNode = null;
+  let firstCategoryNode: TreeNode | null = null;
+  let secondCategoryNode: TreeNode | null = null;
 
+  /**
+   * @desc 【第一步】找到指标对应的父级分类
+   */
   const loopNode = (treeNode: TreeNode, layer: string, parentNode: TreeNode) => {
     const { id, children } = treeNode;
     if (categoryId === id) {
+      const copyTreeNode = cloneDeep(treeNode);
       if (layer === 'first') {
         /** 第一层直接找到 */
-        firstCategoryNode = cloneDeep(treeNode);
+        firstCategoryNode = copyTreeNode;
       } else if (layer === 'second') {
         parentNode && (firstCategoryNode = cloneDeep(parentNode));
-        secondCategoryNode = cloneDeep(treeNode);
+        secondCategoryNode = copyTreeNode;
       }
     } else {
       /** 寻找第二层 */
@@ -423,6 +492,25 @@ const updateSelectedTreeNodeInfoWhenTopSearchChange = (selectedTreeNodeInfo) => 
 
   treeList.value.forEach(treeNode => loopNode(treeNode, 'first', null));
 
+  /** 
+   * @desc 【第二步】打开第一层、第二层
+   */
+  await toggleExpandFirstCategoryItem(firstCategoryNode).then((firstCategoryNode) => {
+    /** 展开第一层 */
+    const firstLayerIndex = treeList.value.findIndex(item => item.id === firstCategoryNode.id);
+    treeList.value[firstLayerIndex] = firstCategoryNode;
+
+    /** 展开第二层 */
+    if (secondCategoryNode) {
+      const { id } = secondCategoryNode;
+      const target = treeList.value[firstLayerIndex].children.find(child => child.id === id);
+      target && (target.select = !target.select);
+    }
+  });
+
+  /**
+   * @desc 【第三步】更选择选中的节点
+   */
   appStore.updateSelectedTreeNodeInfo({
       firstCategoryNode,
       secondCategoryNode,
