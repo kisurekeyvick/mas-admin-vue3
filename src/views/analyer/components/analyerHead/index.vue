@@ -63,7 +63,7 @@
                                 </span>
                                 
                                 <span class="searchItem-brief">
-                                    {{ searchItem.brief || '' }}
+                                    {{ searchItem.categoryName || '' }}
                                 </span>
                             </div>
                         </template>
