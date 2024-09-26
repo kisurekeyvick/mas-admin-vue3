@@ -13,6 +13,12 @@
               width: '100%'
           }"
       />
+
+      <template v-if="chartDataRef.length === 0">
+        <div class="chart-noData">
+          <el-empty :image-size="200" />
+        </div>
+      </template>
     </template>
     <template v-else-if="appStore.appChatViewType === chatViewTypeEnum.TABLE && !spinning">
       <el-table
@@ -95,6 +101,10 @@ const listenWhenWindowSizeChange = debounce(() => {
  * @desc 绘制图表
  */
 const renderChart = () => {
+  if (chartDataRef.value.length === 0) {
+    return;
+  }
+
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   const option = getAnalyerChartOption({
     dataList: chartDataRef.value,
@@ -111,12 +121,13 @@ const renderChart = () => {
 }
 
 /**
- * @desc 监听图表视图展示类型发生变化
+ * @function
+ * @desc 更新图表或者table列表
  */
-watch(() => appStore.appChatViewType, (value) => {
+const updateChartOrTable = () => {
   spinning.value = true;
 
-  if (value === chatViewTypeEnum.CHART) {
+  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     window.addEventListener('resize', listenWhenWindowSizeChange);
     setTimeout(() => { renderChart(); }, 500);
   } else {
@@ -126,13 +137,20 @@ watch(() => appStore.appChatViewType, (value) => {
   setTimeout(() => {
     spinning.value = false;
   }, 300);
-}, { immediate: true });
+}
+
+/**
+ * @desc 监听图表视图展示类型发生变化
+ */
+watch(() => appStore.appChatViewType, (value) => {
+  updateChartOrTable();
+});
 
 watch(() => appStore.themeInfo, (value) => {
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => { renderChart(); }, 500);
   }
-}, { immediate: true })
+})
 
 const debounceReloadData = debounce(() => {
   loadData();
@@ -178,6 +196,9 @@ const loadData = async () => {
 
           /** 图表数据结构 */
           chartDataRef.value = chartData;
+
+          /** 更新图表 */
+          updateChartOrTable();
         }
     }).finally(() => {
       spinning.value = false;

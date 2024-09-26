@@ -74,13 +74,13 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 图表的title名称 */
-    const appChartTitle = ref<string>('运营里程(公里)指标对比图');
+    const appChartTitle = ref<string>('');
     function updateChartTitle(title: string) {
         appChartTitle.value = title;
     }
 
     /** 图表的展示类型 */
-    const appChatViewType = ref<string>(chatViewTypeEnum.TABLE);
+    const appChatViewType = ref<string>(chatViewTypeEnum.CHART);
     function updateChatViewType(viewType: string) {
         appChatViewType.value = viewType;
     }
@@ -112,6 +112,10 @@ export const useAppStore = defineStore('app', () => {
         selectedTreeNodeInfo.value = {
             firstCategoryNode, secondCategoryNode, indicator, action
         };
+
+        if (indicator) {
+            updateChartTitle(indicator.metricName)
+        }
     }
 
 
