@@ -29,6 +29,21 @@
                   <span class="title">{{ treeRoot.name }}</span>
                 </template>
 
+                <div class="tagList">
+                  <template v-if="props.theme === topMenuEnum.SHARE">
+                    <template v-for="keyName in Object.keys(themeConfigList)" :key="keyName">
+                      <span :class="[ 'tagList-item', keyName ]" >
+                        {{ keyName.slice(0, 2) }}
+                      </span>
+                    </template>
+                  </template>
+                  <template v-else>
+                    <span :class="[ 'tagList-item', treeRoot.source.toLocaleUpperCase() ]">
+                      {{ treeRoot.source.slice(0, 2) }}
+                    </span>
+                  </template>
+                </div>
+
                 <template v-if="isRootLoading(treeRoot)">
                   <span class="isloading">
                     <IconFont class="icon-font" type="icon-loading" />
