@@ -1,20 +1,9 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-// import BasicLayout from '@/layouts/BasicLayout.vue';
 import LoginLayout from '@/layouts/LoginLayout.vue';
 import QuickLogin from '@/views/login/quick-login/index.vue';
-// import FrontSearchResult from '@/views/front/result/index.vue';
-// import FrontWikiHome from '@/views/front/wiki/index.vue';
-// import FrontWikiDetail from '@/views/front/wiki-detial/index.vue';
-// import FrontDictHome from '@/views/front/dict/index.vue';
-// import FrontWikiCollection from '@/views/front/my/wiki-collection/index.vue';
-// import RouteView from '@/layouts/RouteView.vue';
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
-// import RouterIcon from '@/components/routerIcon/index';
 import type { RouteLocationNormalized, NavigationGuardNext } from 'vue-router'
-
-/** 第二版前端界面 */
-// import FrontV2Home from '@/views/frontV2/home/index.vue';
 import Analyer from '@/views/analyer/index.vue';
 
 /**
@@ -43,10 +32,6 @@ const router = createRouter({
       meta: { title: '快速登陆', pageType: PageTypeEnum.COMMON },
       component: QuickLogin,
     },
-    // {
-    //   path: '/frontV2',
-    //   redirect: '/front',
-    // },
     {
       
       path: '/analyer',
@@ -54,42 +39,6 @@ const router = createRouter({
       meta: { title: 'COMET分析工具', pageType: PageTypeEnum.WIKISEARCHPAGE },
       component: Analyer,
     },
-    // {
-    //   path: '/frontV2',
-    //   name: 'frontV2',
-    //   meta: { title: '基本词条', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontV2Home,
-    // },
-    // {
-    //   path: '/front/search',
-    //   name: 'search',
-    //   meta: { title: '搜索', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontSearchResult,
-    // },
-    // {
-    //   path: '/front/wiki',
-    //   name: 'front-wiki-home',
-    //   meta: { title: '词条', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontWikiHome,
-    // },
-    // {
-    //   path: '/front/wikiDetail',
-    //   name: 'front-wiki-detail',
-    //   meta: { title: '词条详情', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontWikiDetail,
-    // },
-    // {
-    //   path: '/dict',
-    //   name: 'front-dict-detail',
-    //   meta: { title: '缩略语', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontDictHome,
-    // },
-    // {
-    //   path: '/front/my/wiki-collection',
-    //   name: 'front-wiki-collection',
-    //   meta: { title: '我的收藏', pageType: PageTypeEnum.WIKISEARCHPAGE },
-    //   component: FrontWikiCollection,
-    // },
   ]
 })
 
