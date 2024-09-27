@@ -146,7 +146,18 @@ const viewTypeChangeForChartOrTable = () => {
 const settingChangeForChartOrTable = () => {
   const { citySort, chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
 
-  
+  const nextRenderData = appStore.appChartData.filter(item => cityList.includes(item.entityName));
+  const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);
+          
+  /** table数据结构 */
+  elTableColumnsRef.value = elTableColumns;
+  elTableDataRef.value = elTableData;
+
+  /** 图表数据结构 */
+  chartDataRef.value = chartData;
+
+  /** 更新图表 */
+  viewTypeChangeForChartOrTable();
 }
 
 /**
@@ -175,6 +186,8 @@ const debounceReloadData = debounce(() => {
 watch(() => [props.rangeTime, props.category], () => {
   debounceReloadData();
 });
+
+
 
 /**
  * @function

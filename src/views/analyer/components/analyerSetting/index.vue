@@ -236,7 +236,6 @@ const handleCloseSettingModal = () => {
  */
 const handleShowSettingModal = () => {
   settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
-  updateCityList();
   Object.assign(settingModalProps.value, { show: true });
 }
 
@@ -317,9 +316,10 @@ const handleConfirmDelete = () => {
 
 /**
  * @function
- * @desc 更新城市列表选项
+ * @desc 更新城市列表选项、同时也更新设置缓存(替换选中的城市)
  */
-const updateCityList = () => {
+const updateFormDataCityList = () => {
+  /*** 更新城市列表选项 */
   const options = appStore.appChartData.map(item => {
       return {
         label: item.entityName, value: item.entityName,
@@ -328,9 +328,15 @@ const updateCityList = () => {
   });
   cityListOptions.value = options;
   
-  /** 重置城市选择 */
-  settingFormData.value.cityList = appStore.appChartData.map(i => i.entityName);
+  /** 更新设置缓存 */
+  const nextChartSetting = chartSettingStore.chartSetting;
+  nextChartSetting.cityList = appStore.appChartData.map(i => i.entityName);
+  chartSettingStore.updateAllSetting(nextChartSetting);
 }
+
+watch(() => appStore.appChartData, () => {
+  updateFormDataCityList();
+})
 </script>
 <script lang="ts">
 export default { name: 'AnalyerSetting' };
