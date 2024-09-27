@@ -236,8 +236,6 @@ export const getAnalyerChartOption = ({
     localCityName: string
 }): any => {
     const { rgbValue, color, rgbaColor } = themeInfo;
-    console.log('rgbValue', rgbValue)
-    console.log('dataList 数据源头', dataList)
     
     const cityYearSeries: Array<{
         name: string, type: string
@@ -284,10 +282,17 @@ export const getAnalyerChartOption = ({
         });
     });
     
+    const nValue: any = {
+        1: '\n',
+    }
+
     /**
      * @desc 最终图表需要的xAxis.data数据
      */
-    const finalXAxisData = dataList.map(item => item.cityName);
+    const finalXAxisData = dataList.map((item, index) => {
+        const nKey = index % 2;
+        return `${nValue[nKey] || ''}${item.cityName}`;
+    });
 
     /**
      * @desc 最终图表需要的yAxis数据结构
@@ -439,9 +444,9 @@ export const getAnalyerChartOption = ({
             xAxis: [
                 {
                     type: 'category',
-                    axisLabel: { interval: 0 },
+                    axisLabel: { interval: 0, fontSize: 10 },
                     data: finalXAxisData,
-                    splitLine: { show: false }
+                    splitLine: { show: false },
                 }
             ],
             yAxis: [

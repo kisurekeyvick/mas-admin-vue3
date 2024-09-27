@@ -38,13 +38,29 @@
             >
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
-                <el-divider content-position="left">城市排序</el-divider>
+                <el-divider content-position="left">城市</el-divider>
 
                 <el-form-item label="排序">
                   <el-radio-group v-model="settingFormData.citySort">
                     <el-radio value="default">默认</el-radio>
                     <el-radio value="highToLow">高→低</el-radio>
                   </el-radio-group>
+                </el-form-item>
+
+                <el-form-item label="城市选择">
+                  <el-select
+                    v-model="settingFormData.cityList"
+                    multiple
+                    placeholder="请选择城市"
+                    clearable
+                  >
+                    <el-option
+                      v-for="item in cityListOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
                 </el-form-item>
               </template>
               
@@ -153,6 +169,9 @@ const props = defineProps<{
 
 /** 配置图表线条选项 */
 const chartLineOption = getChartLineOption();
+const cityListOptions = ref<Array<{
+  value: string; label: string
+}>>([]);
 
 /** Store数据 */
 const appStore = useAppStore();
@@ -217,9 +236,9 @@ const handleCloseSettingModal = () => {
  */
 const handleShowSettingModal = () => {
   settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
+  updateCityList();
   Object.assign(settingModalProps.value, { show: true });
 }
-
 
 /**
  * @function
@@ -227,6 +246,7 @@ const handleShowSettingModal = () => {
  */
 const handleOKSettingModal = () => {
   handleCloseSettingModal();
+  console.log('settingFormData.value????', settingFormData.value)
   chartSettingStore.updateAllSetting(settingFormData.value);
 }
 
@@ -293,6 +313,23 @@ const handleConfirmDelete = () => {
   deleteDialog.value = {
     show: false, config: null, configIndex: 0
   };
+}
+
+/**
+ * @function
+ * @desc 更新城市列表选项
+ */
+const updateCityList = () => {
+  const options = appStore.appChartData.map(item => {
+      return {
+        label: item.entityName, value: item.entityName,
+        info: { ...item }
+      };
+  });
+  cityListOptions.value = options;
+  
+  /** 重置城市选择 */
+  settingFormData.value.cityList = appStore.appChartData.map(i => i.entityName);
 }
 </script>
 <script lang="ts">

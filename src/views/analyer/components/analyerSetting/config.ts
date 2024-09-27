@@ -20,6 +20,7 @@ export interface IChartSetting {
         name: string
         [key: string]: any
     }>
+    cityList: string[]
     [key: string]: any
 }
 
@@ -39,6 +40,7 @@ export const getDefaultSetting = ():IChartSetting => {
     return {
         citySort: 'highToLow',
         chartLineValue: [],
-        chartLineConfigList: []
+        chartLineConfigList: [],
+        cityList: []
     }
 };

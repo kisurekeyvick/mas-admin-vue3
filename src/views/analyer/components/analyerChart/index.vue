@@ -58,6 +58,7 @@ import apis from '@/api';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
+import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { getAnalyerChartOption, formatMetricsData, buildYearList } from './config';
 import type { ITableColumn, IChartDataItem, IMetricsData } from './config';
@@ -71,8 +72,9 @@ const props = defineProps<{
   category: ISearchItem | null
 }>();
 
-/** app Store */
+/** Store数据 */
 const appStore = useAppStore();
+const chartSettingStore = useChartSettingStore();
 
 /** spin数据 */
 const indicator = h(LoadingOutlined, {
@@ -122,7 +124,7 @@ const renderChart = () => {
  * @function
  * @desc 更新图表或者table列表
  */
-const updateChartOrTable = () => {
+const viewTypeChangeForChartOrTable = () => {
   spinning.value = true;
 
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
@@ -138,10 +140,20 @@ const updateChartOrTable = () => {
 }
 
 /**
+ * @function
+ * @desc 根据设置，更新chat图表或者table
+ */
+const settingChangeForChartOrTable = () => {
+  const { citySort, chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+
+  
+}
+
+/**
  * @desc 监听图表视图展示类型发生变化
  */
 watch(() => appStore.appChatViewType, (value) => {
-  updateChartOrTable();
+  viewTypeChangeForChartOrTable();
 });
 
 watch(() => appStore.themeInfo, (value) => {
@@ -149,6 +161,10 @@ watch(() => appStore.themeInfo, (value) => {
     setTimeout(() => { renderChart(); }, 500);
   }
 })
+
+watch(() => chartSettingStore.chartSetting, () => {
+  settingChangeForChartOrTable();
+});
 
 const debounceReloadData = debounce(() => {
   loadData();
@@ -177,6 +193,9 @@ const loadData = async () => {
     }).then(res => {
         if (res.code === 0) {
           console.log('接口获取的值数据', res.data)
+
+          /** 将图表数据存储到全局 */
+          appStore.updateAppChartData(res.data);
           const resData = res.data as IMetricsData[];
           const { elTableColumns, chartData, elTableData } = formatMetricsData(resData);
           
@@ -188,7 +207,7 @@ const loadData = async () => {
           chartDataRef.value = chartData;
 
           /** 更新图表 */
-          updateChartOrTable();
+          viewTypeChangeForChartOrTable();
         }
     }).finally(() => {
       spinning.value = false;

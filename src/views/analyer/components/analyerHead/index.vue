@@ -50,7 +50,7 @@
                             v-for="searchItem in searchResultList"
                             :key="searchItem.id"
                         >
-                            <el-tooltip effect="dark" placement="top" content="点击切换视图">
+                            <el-tooltip effect="dark" placement="right" content="点击切换视图">
                                 <template #content>
                                     <div class="searchItem-tooltip">
                                         <span class="searchItem-keyword">
