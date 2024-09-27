@@ -257,6 +257,17 @@
     }
 }
 
+.searchItem-tooltip {
+    &-keyword {
+        font-size: 16px;
+    }
+
+    .searchItem-brief {
+        margin-left: 12px;
+        font-size: 12px;
+    }
+}
+
 ::v-deep {
     .ant-input-affix-wrapper:hover {
         border-right-width: 2px !important;
