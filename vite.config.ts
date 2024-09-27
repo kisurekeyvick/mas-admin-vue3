@@ -91,7 +91,7 @@ export default defineConfig(({ mode }) => {
         },
         input: {
           main: 'index.html',
-          tinymce: 'node_modules/tinymce/tinymce.min.js',
+          // tinymce: 'node_modules/tinymce/tinymce.min.js',
           // add other TinyMCE resources as needed
         }
       }
