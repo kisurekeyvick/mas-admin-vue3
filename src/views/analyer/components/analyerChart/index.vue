@@ -59,10 +59,8 @@ import type { ISearchItem } from '@/views/analyer/components/analyerHead/config'
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { buildMockData, getMockData, getAnalyerChartOption, formatMetricsData,
-  buildYearList
-} from './config';
-import type { ITableColumn, ITableDataItem, IChartDataItem, IMetricsData } from './config';
+import { getAnalyerChartOption, formatMetricsData, buildYearList } from './config';
+import type { ITableColumn, IChartDataItem, IMetricsData } from './config';
 import dayjs from 'dayjs';
 
 const defaultYearsCount: number = 10;
@@ -109,7 +107,7 @@ const renderChart = () => {
   const option = getAnalyerChartOption({
     dataList: chartDataRef.value,
     themeInfo: appStore.themeInfo,
-    localCityName: '上海'
+    localCityName: 'SH'
   });
 
   console.log('option', option)
@@ -167,14 +165,6 @@ watch(() => [props.rangeTime, props.category], () => {
  * @desc 加载数据
  */
 const loadData = async () => {
-  // const { elTableColumns, chartData, elTableData } = buildMockData(props.rangeTime);
-  // debugger
-  // /** table数据结构 */
-  // elTableColumnsRef.value = elTableColumns;
-  // elTableDataRef.value = elTableData;
-  // /** 图表数据结构 */
-  // chartDataRef.value = chartData;
-
   return new Promise((resolve, reject) => {
     spinning.value = true;
 

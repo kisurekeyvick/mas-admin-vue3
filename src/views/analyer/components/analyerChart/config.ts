@@ -42,55 +42,51 @@ export interface ITableColumn {
     [key: string]: any
 }
 
-/** 默认展示多少年的数据 */
-export const defaultYearsCount = 10;
-
-export const getMockData = (rangeTime: number[] = []): Array<ITableDataItem> => {
-    const cityList = [
-        '北京','天津','上海','广州','重庆','成都','武汉','郑州','西安', '广州','深圳','杭州',
-        '南京','青岛','武汉','宁波','大连','沈阳','厦门','成都','济南','哈尔滨','西安','长春'
-    ];
-    const nowYear = Number(dayjs().format('YYYY'));
-    const list = cityList.map(item => {
-        const result: any = { cityName: item, yearList: [] };
-        if (rangeTime.length > 0) {
-            rangeTime.forEach((item, index) => {
-                const key = item;
-                const value = Math.ceil(Math.random() * 100)
-                result.yearList.push({
-                    label: key,
-                    value
-                })
-                result[key] = value;
-            })
-
-            return result;
-        } else {
-            Array(10).fill('').forEach((item, index) => {
-                const key = nowYear - index;
-                const value = Math.ceil(Math.random() * 100)
-                result.yearList.push({
-                    label: key,
-                    value
-                })
-                result[key] = value;
-            });
-    
-            return result;
-        }
-    });
-
-    return list;
-}
-
-
-export const buildMockData = (rangeTime: number[] = []): {
+export const localMockData = (rangeTime: number[] = []): {
     elTableColumns: ITableColumn[]
     elTableData: any[]
     chartData: IChartDataItem[]
 } => {
+    const getLocalData = (rangeTime: number[] = []): Array<ITableDataItem> => {
+        const cityList = [
+            'BJ','TJ','SH','GZ','CQ','CD','WH','ZZ','XA', 'GZ','SZ','HZ',
+            'NJ','QD','WH','NB','DL','SY','XM','CD','JN','HRB','XA','CC'
+        ];
+        const nowYear = Number(dayjs().format('YYYY'));
+        const list = cityList.map(item => {
+            const result: any = { cityName: item, yearList: [] };
+            if (rangeTime.length > 0) {
+                rangeTime.forEach((item, index) => {
+                    const key = item;
+                    const value = Math.ceil(Math.random() * 100)
+                    result.yearList.push({
+                        label: key,
+                        value
+                    })
+                    result[key] = value;
+                })
+    
+                return result;
+            } else {
+                Array(10).fill('').forEach((item, index) => {
+                    const key = nowYear - index;
+                    const value = Math.ceil(Math.random() * 100)
+                    result.yearList.push({
+                        label: key,
+                        value
+                    })
+                    result[key] = value;
+                });
+        
+                return result;
+            }
+        });
+    
+        return list;
+    }
+
     const columns: Array<ITableColumn> = [];
-    const dataSource = getMockData(rangeTime);
+    const dataSource = getLocalData(rangeTime);
     console.log('dataSource数据', dataSource)
     const listItem = dataSource[0];
 
