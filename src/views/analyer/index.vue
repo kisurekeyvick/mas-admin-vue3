@@ -47,18 +47,27 @@
 
         </div>
 
-        <!-- <div class="analyer-fixed">
-          <div class="analyer-fixed_item calculator"
+        <DragBox
+          :position="{ 
+            right: '24px',
+            bottom: '100px'
+          }"
+          :zIndex="1000"
+          id="ANALYER-CALCULATOR"
+          @moveing="handleMoving"
+          @moveend="handleMoveend"
+        >
+          <div class="calculator"
             @click="handleShowCalculator"
           >
-            <a-tooltip placement="left">
-              <template #title>
+            <el-tooltip effect="dark" placement="left">
+              <template #content>
                 <span>配置公式</span>
               </template>
               <IconFont type="icon-calculator" />
-            </a-tooltip>
+            </el-tooltip>
           </div>
-        </div> -->
+        </DragBox>
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
@@ -73,13 +82,14 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import { useRouter } from 'vue-router';
+import DragBox from '@/components/dragBox/index.vue';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
-import AnalyerCalculator from '@/views/analyer/components/calculator/index.vue';
+import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
@@ -131,9 +141,11 @@ const searchCategory = ref<ISearchItem | null>(null);
 /** 计算器弹窗信息 */
 const calculatorProps = reactive<{
   show: boolean
+  isMoving: boolean
   [key: string]: any
 }>({
   show: false,
+  isMoving: false
 });
 
 /**
@@ -213,12 +225,29 @@ const handleSettingChange = (data: any) => {
   }
 }
 
+const handleMoving= () => {
+  calculatorProps.isMoving = true;
+  console.log('设置为移动中', calculatorProps);
+}
+
+const handleMoveend = () => {
+  setTimeout(() => {
+    calculatorProps.isMoving = false;
+    console.log('设置为移动结束', calculatorProps);
+  }, 100);
+}
+
 /**
  * @function
  * @desc 打开计算器弹窗
  */
-const handleShowCalculator = () => {
-  Object.assign(calculatorProps, { show: true });
+const handleShowCalculator = (event) => {
+  event.stopPropagation();
+
+  if (!calculatorProps.isMoving) {
+    console.log('设置为打开计算器');
+    Object.assign(calculatorProps, { show: true });
+  }
 }
 
 /**
