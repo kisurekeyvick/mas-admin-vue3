@@ -71,6 +71,7 @@
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
+            :theme="themeInfo.theme"
             @close="handleCloseCalculator"
           />
         </template>
