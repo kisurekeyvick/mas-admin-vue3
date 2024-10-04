@@ -37,6 +37,7 @@
           </div>
 
           <div class="analyer-center_tree">
+            themeInfo.theme: {{ themeInfo.theme }}
             <AnalyerTree 
               :theme="themeInfo.theme"
               @change="handleTreeSelect"
@@ -90,7 +91,7 @@ import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/inde
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
-import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
+import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.tsx';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
