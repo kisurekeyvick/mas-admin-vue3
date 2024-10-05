@@ -108,16 +108,17 @@ export default defineComponent({
         const updateCursorIndex = (index: number, payload: {
             action: 'add' | 'delete'
         }) => {
-            if (index > -1) {
+            if (index > -1 && expressionList.value.length > 0) {
                 let oldRange = cursorInfo.value?.range;
                 if (!oldRange) {
                     const selection = window.getSelection()!;
                     oldRange = selection.getRangeAt(0);
                 }
 
+                const target = expressionList.value[index];
                 cursorInfo.value = {
                     index,
-                    uuid: expressionList.value[index].id!,
+                    uuid: target.id!,
                     range: {
                         ...oldRange,
                         startOffset: index,
@@ -125,26 +126,23 @@ export default defineComponent({
                     },
                     action: payload.action
                 };
+
+                /** 更新光标位置 */
+                setTimeout(() => {
+                    const dom = document.querySelector(`#${target.id}`)
+                    if (dom) {
+                        const editor = editorRef.value!;
+                        editor.focus();
+                        const selection = window.getSelection()!;
+                        const range = document.createRange();
+                        range.setStart(dom, 0);
+                        selection.removeAllRanges();
+                        selection.addRange(range); 
+                    }
+                }, 20);
             } else {
                 cursorInfo.value = null;
             }
-
-            // const eleId = props.id || defaultId;
-            // const editor = document.getElementById(eleId)! as HTMLInputElement;
-            // editor.focus();
-            // const selection = window.getSelection()!;
-            // const range = document.createRange();
-            // range.setStart(editor, index || 0);
-            // range.setEnd(editor, index || 0);
-            // range.collapse(true);
-            // selection.removeAllRanges();
-            // selection.addRange(range);
-
-            // editor.setSelectionRange(index || 0, index || 0);
-            // editor.selectionStart = index || 0;
-            // editor.selectionEnd = index || 0;
-
-            // console.log('更新光标之后元素属性', editor)
         }
 
         /**
@@ -196,6 +194,13 @@ export default defineComponent({
                 console.log('===========删除之后===========')
                 console.log('删除之后 expressionList：', cloneDeep(expressionList.value))
                 console.log('删除之后 cursorInfo：', cursorInfo.value)
+                console.log('---------分割线-----------')
+                console.log('---------分割线-----------')
+                console.log('---------分割线-----------')
+                console.log('---------准备下一轮删除-----------')
+                console.log('---------分割线-----------')
+                console.log('---------分割线-----------')
+                console.log('---------分割线-----------')
             }
         }
 
