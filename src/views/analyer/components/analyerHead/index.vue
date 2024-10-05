@@ -149,7 +149,7 @@ const emit = defineEmits(['change']);
 
 /** 传递的参数 */
 const props = defineProps<{
-    searchType: string
+    searchType?: string
 }>();
 
 const appNavitageQueryInfo = appStore.appNavitageQueryInfo;

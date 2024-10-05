@@ -229,13 +229,11 @@ const handleSettingChange = (data: any) => {
 
 const handleMoving= () => {
   calculatorProps.isMoving = true;
-  console.log('设置为移动中', calculatorProps);
 }
 
 const handleMoveend = () => {
   setTimeout(() => {
     calculatorProps.isMoving = false;
-    console.log('设置为移动结束', calculatorProps);
   }, 100);
 }
 
