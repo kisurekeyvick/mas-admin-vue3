@@ -77,11 +77,21 @@ export default defineComponent({
                 };
 
                 if (cursorInfo.value) {
-                    expressionList.value.splice(cursorInfo.value!.index + 1, 0, newExpress);
-                    const nextIndex = cursorInfo.value!.index + 1;
-                    updateCursorIndex(nextIndex, {
-                        action: 'add'
-                    });
+                    const { index, range } = cursorInfo.value;
+                    if (index === 0 && range?.startOffset === 0 && range.endOffset === 0) {
+                        /** 处于左侧，则添加左侧的内容 */
+                        expressionList.value.splice(cursorInfo.value!.index, 0, newExpress);
+                        const nextIndex = cursorInfo.value!.index;
+                        updateCursorIndex(nextIndex, {
+                            action: 'add'
+                        });
+                    } else {
+                        expressionList.value.splice(cursorInfo.value!.index + 1, 0, newExpress);
+                        const nextIndex = cursorInfo.value!.index + 1;
+                        updateCursorIndex(nextIndex, {
+                            action: 'add'
+                        });
+                    }
                 } else {
                     expressionList.value.push(newExpress);
                     /** 备份表达式 */
@@ -142,8 +152,9 @@ export default defineComponent({
         const updateCursorIndex = async (index: number, payload: {
             action: 'add' | 'delete'
         }) => {
-            if (index > -1 && expressionList.value.length > 0) {
-                let oldRange = cursorInfo.value?.range;
+            let oldRange = cursorInfo.value?.range;
+
+            if (index > -1 && expressionList.value.length > 0) {    
                 if (!oldRange) {
                     const selection = window.getSelection()!;
                     oldRange = selection.getRangeAt(0);
@@ -171,6 +182,17 @@ export default defineComponent({
                 nextTick(() => {
                     loopFindDom(target);
                 });
+            } else if (index === -1) {
+                cursorInfo.value = {
+                    index: -1,
+                    uuid: '',
+                    range: {
+                        ...oldRange!,
+                        startOffset: 0,
+                        endOffset: 0
+                    },
+                    action: payload.action
+                };
             } else {
                 cursorInfo.value = null;
             }
@@ -181,8 +203,7 @@ export default defineComponent({
 
         /**
          * @相关问题
-         * (1) 点击光标，再进行删除，第一次可以删除，但第二次不行。需要更新光标的位置
-         * 
+         * (1）删除首个之后，依旧还能继续删除最后一个
          */
 
         const deleteExperssion = () => {
@@ -194,7 +215,7 @@ export default defineComponent({
                     console.log('删除之前 cursorInfo：', cursorInfo.value)
 
                     const { range, index } = cursorInfo.value;
-                    if (range?.startOffset === 0 && range?.endOffset === 0) {
+                    if (range?.startOffset === 0 && range?.endOffset === 0 || index === -1) {
                         /** 光标处于第一位置，不能做删除 */
                         return;
                     }
@@ -219,7 +240,7 @@ export default defineComponent({
                             action: 'delete'
                         });
                     } else {
-                        updateCursorIndex(0, {
+                        updateCursorIndex(-1, {
                             action: 'delete'
                         });
                     }
@@ -312,12 +333,12 @@ export default defineComponent({
                 event.preventDefault();
             });
             /** 记录回调 */
-            idleCallbackRef.value = requestIdleCallback(updateExpression);
+            idleCallbackRef.value = requestAnimationFrame(updateExpression);
         }
 
         const removeEditorListen = () => {
             editorRef.value && editorRef.value!.removeEventListener('keydown', listenKeyBoard);
-            cancelIdleCallback(idleCallbackRef.value!);
+            cancelAnimationFrame(idleCallbackRef.value!);
         }
 
         onMounted(() => {
@@ -349,7 +370,7 @@ export default defineComponent({
                                 expressionList.value.map((expression, index) => {
                                     return (
                                         <span 
-                                            key={index} 
+                                            key={expression.id} 
                                             class='expression-block'
                                             id={expression.id}
                                         >
