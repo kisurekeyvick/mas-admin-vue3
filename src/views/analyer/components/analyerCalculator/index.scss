@@ -46,16 +46,16 @@
                 &.equal {
                     height: 80px;
                 }
-
-                .Menu_Item_Title {
-                    position: relative;
-
-                    .Menu_Item_SubTitle {
-                        font-size: 12px;
-                        top: -5px;
-                    }
-                }
             }
+        }
+    }
+
+    .Menu_Item_Title {
+        position: relative;
+
+        .Menu_Item_SubTitle {
+            font-size: 12px;
+            top: -5px;
         }
     }
 }

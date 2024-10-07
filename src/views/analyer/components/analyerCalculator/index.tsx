@@ -6,7 +6,7 @@ import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import { ElMessage } from 'element-plus';
 import { getUUId } from '@/utils/common';
-import { getMenuList, MenuEnum, validInputList, validKey, getCursorInfo
+import { getMenuList, MenuEnum, reflectionKeyList, validKey, getCursorInfo
 } from './config';
 import type { IMenu } from './config';
 import './index.scss';
@@ -43,8 +43,6 @@ export default defineComponent({
         
         /** 表达式列表 */
         const expressionList = ref<Array<IMenu>>([]);
-        const backUpExpressionList = ref<Array<IMenu>>([]);
-        const expressIsError = ref<boolean>(false);
 
         /**
          * @function
@@ -70,6 +68,24 @@ export default defineComponent({
                     deleteExperssion();
                 }
             } else {
+                /**
+                 * TODO: 
+                 * 【左侧没有符号，默认使用x】
+                 * In => In()
+                 * sin => sin()
+                 * tan => tan()
+                 * cos => cos()
+                 * log => log()
+                 * π => π               
+                 * e => e               
+                 * x! => x!  【替换】 (例如：5! = 5 * 4 * 3 * 2 * 1)
+                 * x的y次方  => 【替换】(例如：5的2次方 = 5 * 5)             
+                 * 1,2,3,4,5,6,7,8,9    
+                 * √ => √()
+                 * 1/x =>     【替换】(例如：先输入5，在选择1/x， 展示1/5)
+                 * 
+                 */
+
                 /** 点击直接新增 */
                 const newExpress = {
                     ...menuItem,
@@ -94,9 +110,9 @@ export default defineComponent({
                     }
                 } else {
                     expressionList.value.push(newExpress);
-                    /** 备份表达式 */
-                    backUpExpressionList.value = cloneDeep(expressionList.value);
                 }
+
+                expressionList.value = cloneDeep(expressionList.value);
             }
         }
 
@@ -196,9 +212,6 @@ export default defineComponent({
             } else {
                 cursorInfo.value = null;
             }
-
-            /** 备份表达式 */
-            backUpExpressionList.value = cloneDeep(expressionList.value);
         }
 
         /**
@@ -231,6 +244,8 @@ export default defineComponent({
                 } else {
                     expressionList.value.pop();
                     const len = expressionList.value.length;
+                    expressionList.value = cloneDeep(expressionList.value);
+
                     console.log('expressionList', expressionList.value)
                     /** 删除完成之后，更新光标位置 */
                     if (len > 0) {
@@ -290,9 +305,9 @@ export default defineComponent({
                 return;
             }
 
-            if (validInputList[key]) {
+            if (reflectionKeyList[key]) {
                 const newExpress = {
-                    ...validInputList[key],
+                    ...reflectionKeyList[key],
                     id: getUUId()
                 };
 
@@ -306,9 +321,9 @@ export default defineComponent({
                     });
                 } else {
                     expressionList.value.push(newExpress);
-                    /** 备份表达式 */
-                    backUpExpressionList.value = cloneDeep(expressionList.value);
                 }
+
+                expressionList.value = cloneDeep(expressionList.value);
             } else {
                 /** 其他不符合要求的输入，则禁止输入 */
                 // event.preventDefault();

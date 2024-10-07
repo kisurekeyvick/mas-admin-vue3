@@ -5,11 +5,19 @@ export interface IMenu {
     className?: string
     render?: Function
     id?: string
+    relationId?: string[]
 }
 
 export const enum MenuEnum {
     INV = 'INV',
-    DELETE = 'DELETE'
+    DELETE = 'DELETE',
+    
+    /* x的y次方 */
+    XSquareY = 'XSquareY',
+    /** x! */
+    XGANTAN = 'XGANTAN',
+    /** 1/x */
+    ONEDENOMINATORX = 'ONE_DENOMINATOR_X'
 }
 
 export const MenuClassList: any = {
@@ -18,19 +26,17 @@ export const MenuClassList: any = {
     'Menu_Item_RightSubTitle': 'Menu_Item_RightSubTitle'
 }
 
+/** 有效键盘输入按键 */
 export const validKey = [
     'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Backspace',
     'Control', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
 ]
 
 /**
- * @desc 有效的输入内容
+ * @desc 有效的输入内容映射
  */
-export const validInputList: {
-    [key: string]: {
-        label: any;
-        value: number | string
-    }
+export const reflectionKeyList: {
+    [key: string]: IMenu
 } = {
     '0': { label: <span class={MenuClassList.Menu_Item_Title}>0</span>, value: 0 },
     '1': { label: <span class={MenuClassList.Menu_Item_Title}>1</span>, value: 1 },
@@ -42,6 +48,89 @@ export const validInputList: {
     '7': { label: <span class={MenuClassList.Menu_Item_Title}>7</span>, value: 7 },
     '8': { label: <span class={MenuClassList.Menu_Item_Title}>8</span>, value: 8 },
     '9': { label: <span class={MenuClassList.Menu_Item_Title}>9</span>, value: 9 },
+    '+': { label: (<span class={MenuClassList.Menu_Item_Title}>+</span>), value: '+' },
+    '-': { label: (<span class={MenuClassList.Menu_Item_Title}>-</span>), value: '-' },
+    '*': { label: (<span class={MenuClassList.Menu_Item_Title}>×</span>), value: '×' },
+    '/': { label: (<span class={MenuClassList.Menu_Item_Title}>÷</span>), value: '÷' },
+    '%': { label: (<span class={MenuClassList.Menu_Item_Title}>%</span>), value: '%' },
+    '=': { label: (<span class={MenuClassList.Menu_Item_Title}>=</span>), value: '=', className: 'equal' },
+    '√': { label: (<span class={MenuClassList.Menu_Item_Title}>√</span>), value: '√' },
+    'x²': { label: (
+                <span class={MenuClassList.Menu_Item_Title}>
+                    x
+                    <span class={MenuClassList.Menu_Item_SubTitle}>2</span>
+                </span>
+            ), value: 'x²' },
+    'x!': { label: (<span class={MenuClassList.Menu_Item_Title}>x!</span>), value: MenuEnum.XGANTAN },
+    'e': { label: (<span class={MenuClassList.Menu_Item_Title}>e</span>), value: 'e' },
+    'sin': { label: (<span class={MenuClassList.Menu_Item_Title}>sin</span>), value: 'sin' },
+    'sin-1': { label: (
+                    <span class={MenuClassList.Menu_Item_Title}>
+                        sin
+                        <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
+                    </span>
+                ), value: 'sin-1' },
+    'INV': { label: 'INV', value: MenuEnum.INV },
+    '1/X': { label: (
+                <span class={MenuClassList.Menu_Item_Title} style={{
+                    fontSize: '16px'            
+                }}>1/X</span>
+            ), value: MenuEnum.ONEDENOMINATORX },
+    'ln': { label: (<span class={MenuClassList.Menu_Item_Title}>ln</span>), value: 'ln' },
+    'ex': { label: (
+                <span class={MenuClassList.Menu_Item_Title}>
+                    e
+                    <span class={MenuClassList.Menu_Item_SubTitle}>x</span>
+                </span>
+            ), value: 'ex' },
+    'cos': { label: (<span class={MenuClassList.Menu_Item_Title}>cos</span>), value: 'cos' },
+    'cos-1': { label: (
+                    <span class={MenuClassList.Menu_Item_Title}>
+                        cos
+                        <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
+                    </span>
+                ), value: 'cos-1' },
+    'log': { label: (<span class={MenuClassList.Menu_Item_Title}>log</span>), value: 'log' },
+    'tan': { label: (<span class={MenuClassList.Menu_Item_Title}>tan</span>), value: 'tan' },
+    'tan-1': { label: (<span class={MenuClassList.Menu_Item_Title}>
+                        tan
+                        <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
+                    </span>
+                ), value: 'tan-1' },
+    'π': { label: (<span class={MenuClassList.Menu_Item_Title}>π</span>), value: 'π' },
+    'DEG': { label: (<span class={MenuClassList.Menu_Item_Title}>DEG</span>), value: 'DEG' },
+    'XSquareY': { label: (<span class={MenuClassList.Menu_Item_Title}>
+                x
+                <span class={MenuClassList.Menu_Item_SubTitle} style={{
+                    top: '-10px'
+                }}>y</span></span>
+            ), value: MenuEnum.XSquareY },
+    'y√x': { label: (<span class={MenuClassList.Menu_Item_Title} style={{
+                        fontSize: '12px',
+                        top: '-10px'
+                    }}>y<span class={MenuClassList.Menu_Item_RightSubTitle} style={{
+                        fontSize: '18px',
+                        top: '10px'
+                    }}>√x</span>
+                </span>
+                ), value: 'y√x' },
+    ')': { label: (<span class={MenuClassList.Menu_Item_Title}>{')'}</span>), value: ')' },
+    '(': { label: (<span class={MenuClassList.Menu_Item_Title}>{'('}</span>), value: '(' },
+    'Ans': { label: (<span class={MenuClassList.Menu_Item_Title}>Ans</span>), value: 'Ans' },
+    'Rnd': { label: (<span class={MenuClassList.Menu_Item_Title}>Rnd</span>), value: 'Rnd' },
+    '.': { label: (<span class={MenuClassList.Menu_Item_Title}>.</span>), value: '.' },
+    '10x': { label: (<span class={MenuClassList.Menu_Item_Title}>
+                10
+                <span class={MenuClassList.Menu_Item_SubTitle} style={{
+                    top: '-10px'
+                }}>x</span></span>
+            ), value: '10x' }
+}
+
+export const replaceInputList: {
+    [key: string]: IMenu
+} = {
+    
 }
 
 export const getMenuList = ({
@@ -50,128 +139,72 @@ export const getMenuList = ({
     invRef: boolean
 }): Array<IMenu[]> => ([
     [
-        { label: (<span class={MenuClassList.Menu_Item_Title}>{'('}</span>), value: '(' },
+        reflectionKeyList['('],
 
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>√</span>), value: '√' } : 
-            { label: (
-                <span class={MenuClassList.Menu_Item_Title}>
-                    x
-                    <span class={MenuClassList.Menu_Item_SubTitle}>2</span>
-                </span>
-            ), value: 'x²' },
+        invRef ? reflectionKeyList['√'] : reflectionKeyList['x²'],
+
+        reflectionKeyList['x!'],
         
-        { label: (<span class={MenuClassList.Menu_Item_Title}>x!</span>), value: 'x!' },
-        { label: (<span class={MenuClassList.Menu_Item_Title}>e</span>), value: 'e' },
+        reflectionKeyList['e'],
         
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>sin</span>), value: 'sin' } : 
-            { label: (
-                <span class={MenuClassList.Menu_Item_Title}>
-                    sin
-                    <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
-                </span>
-            ), value: 'sin-1' },
+        invRef ? reflectionKeyList['sin'] :  reflectionKeyList['sin-1'],
         
-        { label: 'INV', value: MenuEnum.INV },
+        reflectionKeyList['INV'],
     ],
     [
-        { label: (<span class={MenuClassList.Menu_Item_Title}>{')'}</span>), value: ')' },
+        reflectionKeyList[')'],
 
-        { label: (<span class={MenuClassList.Menu_Item_Title}>
-                    x
-                    <span class={MenuClassList.Menu_Item_SubTitle}>3</span>
-                </span>), value: 'x³' },
-
-        { label: (
-            <span class={MenuClassList.Menu_Item_Title} style={{
-                fontSize: '16px'            
-            }}>1/X</span>
-        ), value: '1/X' },
-
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>ln</span>), value: 'ln' } : 
-            { label: (
-                <span class={MenuClassList.Menu_Item_Title}>
-                    e
-                    <span class={MenuClassList.Menu_Item_SubTitle}>x</span>
-                </span>
-            ), value: 'ex' },
+        invRef ? reflectionKeyList['XSquareY'] : reflectionKeyList['y√x'],
         
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>cos</span>), value: 'cos' } : 
-            { label: (
-                <span class={MenuClassList.Menu_Item_Title}>
-                    cos
-                    <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
-                </span>
-            ), value: 'cos-1' },
-        
-        { label: (<span class={MenuClassList.Menu_Item_Title}>DEG</span>), value: 'DEG' },
-    ],
-    [
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>
-                                x
-                                <span class={MenuClassList.Menu_Item_SubTitle} style={{
-                                    top: '-10px'
-                                }}>y</span></span>
-                            ), value: 'x^y' } : 
-                            { label: (<span class={MenuClassList.Menu_Item_Title} style={{
-                                                fontSize: '12px',
-                                                top: '-10px'
-                                            }}>y<span class={MenuClassList.Menu_Item_RightSubTitle} style={{
-                                                fontSize: '18px',
-                                                top: '10px'
-                                            }}>√x</span>
-                                        </span>
-                                    ), value: 'y√x' },
+        reflectionKeyList['1/X'],
 
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>log</span>), value: 'log' } : 
-                    { label: (<span class={MenuClassList.Menu_Item_Title}>
-                                10
-                                <span class={MenuClassList.Menu_Item_SubTitle} style={{
-                                    top: '-10px'
-                                }}>x</span></span>
-                            ), value: '10x' },
-
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>tan</span>), value: 'tan' } : 
-                    { label: (<span class={MenuClassList.Menu_Item_Title}>
-                                    tan
-                                    <span class={MenuClassList.Menu_Item_SubTitle}>-1</span>
-                                </span>
-                            ), value: 'tan-1' },
+        invRef ? reflectionKeyList['ln'] : reflectionKeyList['ex'],
         
-        { label: (<span class={MenuClassList.Menu_Item_Title}>π</span>), value: 'π' },
+        invRef ? reflectionKeyList['cos'] : reflectionKeyList['cos-1'],
         
-        invRef ? { label: (<span class={MenuClassList.Menu_Item_Title}>Ans</span>), value: 'Ans' } : 
-                    { label: (<span class={MenuClassList.Menu_Item_Title}>Rnd</span>), value: 'Rnd' }
+        reflectionKeyList['DEG'],
     ],
     [
         { label: 'mc', value: 'mc' },
-        { label: 'C', value: 'C' },
-        { label: '7', value: 7 },
-        { label: '4', value: 4 },
-        { label: '1', value: 1 },
-        { label: '%', value: '%' },
+
+        reflectionKeyList['+'],
+        
+        invRef ? reflectionKeyList['log'] : reflectionKeyList['10x'],
+
+        invRef ? {...reflectionKeyList['tan']} : {...reflectionKeyList['tan-1']},
+        
+        reflectionKeyList['π'],
+        
+        invRef ? reflectionKeyList['Ans'] : reflectionKeyList['Rnd']
     ],
     [
         { label: 'm+', value: 'm+' },
-        { label: '÷', value: '÷' },
-        { label: '8', value: 8 },
-        { label: '5', value: 5 },
-        { label: '2', value: 2 },
-        { label: '0', value: 0 },
+        reflectionKeyList['-'],
+        reflectionKeyList['7'],
+        reflectionKeyList['4'],
+        reflectionKeyList['1'],
+        // { label: 'C', value: 'C' },
     ],
     [
         { label: 'm-', value: 'm-' },
-        { label: '×', value: '×' },
-        { label: '9', value: 9 },
-        { label: '6', value: 6 },
-        { label: '3', value: 3 },
-        { label: '.', value: '.' },
+        reflectionKeyList['*'],
+        reflectionKeyList['8'],
+        reflectionKeyList['5'],
+        reflectionKeyList['2'],
+        reflectionKeyList['0'],
     ],
     [
         { label: 'mr', value: 'mr' },
+        reflectionKeyList['/'],
+        reflectionKeyList['9'],
+        reflectionKeyList['6'],
+        reflectionKeyList['3'],
+        reflectionKeyList['.'],
+    ],
+    [
         { label: '删除', value: MenuEnum.DELETE, icon: 'icon-delete-fill' },
-        { label: '-', value: '-' },
-        { label: '+', value: '+' },
-        { label: '=', value: '=', className: 'equal' },
+        reflectionKeyList['%'],
+        reflectionKeyList['='],
     ],
 ])
 
