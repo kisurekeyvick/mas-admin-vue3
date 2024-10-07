@@ -91,7 +91,7 @@ import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/inde
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
-import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.tsx';
+import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';

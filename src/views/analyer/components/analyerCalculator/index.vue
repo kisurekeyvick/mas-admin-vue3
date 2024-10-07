@@ -1,54 +1,45 @@
 <template>
-    <a-modal 
-        :visible="true" 
+    <el-dialog 
+        v-model="dialogFormVisible"
         :width="width || '1100px'" 
         title="计算器" 
         @cancel="cancel"
-        :footer="null"
         :maskClosable="false"
-        wrapClassName="calculator-modal"
     >
         <div class="calculator" :class="[props.theme]">
-            <div class="menu-list">
-                <template v-for="(menuItemList, index) in menuList" :key="index">
-                    <div class="menu-itemList">
-                        <template v-for="(menuItem, menuItemIndex) in menuItemList" :key="menuItemIndex + 'menuItem'">
-                            <div class="menu-item" :class="[
-                                menuItem?.className
-                            ]">
-                                <template v-if="menuItem.icon">
-                                    <IconFont class="menu-item_icon" :type="menuItem.icon" />
-                                </template>
-                                <template v-else>
-                                    <span>{{ menuItem.label }}</span>
-                                </template>
-                            </div>
-                        </template>
-                    </div>
-                </template>
-            </div>
+            <div id="calculatorRef" />
         </div>
-    </a-modal>
+
+        <template #footer>
+            <div class="dialog-footer">
+                <el-button @click="cancel()">取消</el-button>
+                <el-button type="primary" @click="submit()">提交</el-button>
+            </div>
+        </template>
+    </el-dialog>
 </template>
 <script lang="ts" setup>
 import {
   computed, defineComponent, onMounted, reactive, ref,
   onBeforeMount
 } from 'vue';
-import { Form } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
-import { getMenuList } from './config';
-import type { IMenu } from './config';
+import Calculator from "@/components/calculator/index.js";
+import '@/components/calculator/style.css';
 
 /** 传递的参数 */
 const props = defineProps<{
-  theme: topMenuEnum
+    theme: topMenuEnum
+    id?: string
+    width?: string
 }>();
+
+const dialogFormVisible = ref<boolean>(true);
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
 
-const menuList = getMenuList();
+const calculatorRef = ref<any>(null)
 
 /**
  * @function
@@ -57,6 +48,21 @@ const menuList = getMenuList();
 const cancel = () => {
     emit('close');
 }
+
+/**
+ * @function
+ * @desc 提交
+ */
+const submit = () => {
+
+}
+
+onMounted(() => {
+    setTimeout(() => {
+        calculatorRef.value = new Calculator("#calculatorRef");
+        console.log('calculatorRef', calculatorRef.value);
+    }, 1000)
+});
 </script>
 <script lang="ts">
 export default { name: 'Calculator' };
