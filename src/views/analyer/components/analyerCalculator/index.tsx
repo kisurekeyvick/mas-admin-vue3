@@ -26,6 +26,7 @@ export default defineComponent({
 
         /** 编辑器 */
         const editorRef = ref<HTMLInputElement | null>(null);
+        
         /** 光标对应的信息 */
         const cursorInfo = ref<{
             index: number
@@ -40,6 +41,8 @@ export default defineComponent({
         
         /** 表达式列表 */
         const expressionList = ref<Array<IMenu>>([]);
+        const backUpExpressionList = ref<Array<IMenu>>([]);
+        const expressIsError = ref<boolean>(false);
 
         /**
          * @function
@@ -79,6 +82,8 @@ export default defineComponent({
                     });
                 } else {
                     expressionList.value.push(newExpress);
+                    /** 备份表达式 */
+                    backUpExpressionList.value = cloneDeep(expressionList.value);
                 }
             }
         }
@@ -143,6 +148,9 @@ export default defineComponent({
             } else {
                 cursorInfo.value = null;
             }
+
+            /** 备份表达式 */
+            backUpExpressionList.value = cloneDeep(expressionList.value);
         }
 
         /**
@@ -211,14 +219,14 @@ export default defineComponent({
          */
         const listenKeyBoard = async (event: KeyboardEvent) => {
             const key = event.key;
-            
+            console.log('key', key)
             if (!validKey.includes(key)) {
                 event.preventDefault();
-
-                ElMessage({
-                    message: '请输入有效的内容',
-                    type: 'warning',
-                });
+                expressionList.value = cloneDeep(expressionList.value);
+                // ElMessage({
+                //     message: '请输入有效的内容',
+                //     type: 'warning',
+                // });
             }
             
             if (key === 'Backspace') {
@@ -244,6 +252,8 @@ export default defineComponent({
                     });
                 } else {
                     expressionList.value.push(newExpress);
+                    /** 备份表达式 */
+                    backUpExpressionList.value = cloneDeep(expressionList.value);
                 }
             }
         }
@@ -252,20 +262,28 @@ export default defineComponent({
             themeRef.value = themeInfo.theme;
         });
 
+        const addEditorListen = () => {
+            const eleId = props.id || defaultId;
+            const editor = document.getElementById(eleId)! as HTMLInputElement;
+            editorRef.value = editor;
+            editorRef.value!.addEventListener('keydown', listenKeyBoard);
+            editorRef.value!.addEventListener('keyup', (event) => {
+                event.preventDefault();
+            });
+        }
+
+        const removeEditorListen = () => {
+            editorRef.value && editorRef.value!.removeEventListener('keydown', listenKeyBoard);
+        }
+
         onMounted(() => {
             setTimeout(() => {
-                const eleId = props.id || defaultId;
-                const editor = document.getElementById(eleId)! as HTMLInputElement;
-                editorRef.value = editor;
-                editorRef.value!.addEventListener('keydown', listenKeyBoard);
-                editorRef.value!.addEventListener('keyup', (event) => {
-                    event.preventDefault();
-                });
+                addEditorListen();
             }, 500);
         })
 
         onUnmounted(() => {
-            editorRef.value && editorRef.value!.removeEventListener('keydown', listenKeyBoard);
+            removeEditorListen();
         })
       
         return () => {
@@ -286,7 +304,11 @@ export default defineComponent({
                             {
                                 expressionList.value.map((expression, index) => {
                                     return (
-                                        <span key={index} class='expression-block' id={expression.id}>
+                                        <span 
+                                            key={index} 
+                                            class='expression-block'
+                                            id={expression.id}
+                                        >
                                             { expression.label }
                                         </span>
                                     )

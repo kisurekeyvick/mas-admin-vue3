@@ -20,7 +20,7 @@ export const MenuClassList: any = {
 
 export const validKey = [
     'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Backspace',
-    'Control', 'z'
+    'Control', 'z', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
 ]
 
 /**
