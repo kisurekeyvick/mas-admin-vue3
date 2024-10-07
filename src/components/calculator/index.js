@@ -456,6 +456,9 @@ export class Calculator {
         this.data.formula = [];
         this.updateOutputResult('Error');
       }
+
+      console.log('this.data.formula', this.data.formula, 'this.data.operation', this.data.operation)
+
       this.ac?.el.show();
       this.ce?.el.hide();
       return;

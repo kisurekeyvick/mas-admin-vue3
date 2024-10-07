@@ -37,7 +37,6 @@
           </div>
 
           <div class="analyer-center_tree">
-            themeInfo.theme: {{ themeInfo.theme }}
             <AnalyerTree 
               :theme="themeInfo.theme"
               @change="handleTreeSelect"

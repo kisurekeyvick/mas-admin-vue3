@@ -4,6 +4,7 @@
         :width="width || '1100px'" 
         title="计算器" 
         @cancel="cancel"
+        :show-close="false"
         :maskClosable="false"
     >
         <div class="calculator" :class="[props.theme]">
