@@ -1,4 +1,4 @@
-import { defineComponent, defineEmits, ref, watch, onMounted, onUnmounted } from 'vue';
+import { defineComponent, defineEmits, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { Form } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import IconFont from '@/components/routerIcon';
@@ -26,6 +26,8 @@ export default defineComponent({
 
         /** 编辑器 */
         const editorRef = ref<HTMLInputElement | null>(null);
+        const idleCallbackRef = ref<number | null>(null);
+        const loopFindDomTimerRef = ref<NodeJS.Timeout | undefined>(undefined);
         
         /** 光标对应的信息 */
         const cursorInfo = ref<{
@@ -75,7 +77,7 @@ export default defineComponent({
                 };
 
                 if (cursorInfo.value) {
-                    expressionList.value.splice(cursorInfo.value!.index, 0, newExpress);
+                    expressionList.value.splice(cursorInfo.value!.index + 1, 0, newExpress);
                     const nextIndex = cursorInfo.value!.index + 1;
                     updateCursorIndex(nextIndex, {
                         action: 'add'
@@ -108,9 +110,36 @@ export default defineComponent({
 
         /**
          * @function
+         * @desc 循环查找dom节点
+         * @param target 
+         */
+        const loopFindDom = (target: IMenu) => {
+            loopFindDomTimerRef.value && clearTimeout(loopFindDomTimerRef.value);
+
+            try {
+                const dom = document.getElementById(`${target.id}`);
+                const editor = editorRef.value!;
+                editor.focus();
+                const selection = window.getSelection()!;
+                const range = document.createRange();
+                range.setStart(dom!, 1);
+                range.setEnd(dom!, 1);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                console.log('range', range) 
+            } catch (error) {
+                console.warn('操作太快，导致dom没有获取到，继续寻找')
+                loopFindDomTimerRef.value = setTimeout(() => {
+                    loopFindDom(target);
+                }, 20);
+            }
+        }
+
+        /**
+         * @function
          * @desc 更新光标位置
          */
-        const updateCursorIndex = (index: number, payload: {
+        const updateCursorIndex = async (index: number, payload: {
             action: 'add' | 'delete'
         }) => {
             if (index > -1 && expressionList.value.length > 0) {
@@ -120,31 +149,28 @@ export default defineComponent({
                     oldRange = selection.getRangeAt(0);
                 }
 
-                const target = expressionList.value[index];
+                let target = expressionList.value[index];
+                console.log('expressionList.value', expressionList.value, 'index', index)
+                if (!target) {
+                    /** 没找到，则默认使用最后一个 */
+                    target = expressionList.value[expressionList.value.length - 1];
+                }
+
                 cursorInfo.value = {
                     index,
                     uuid: target.id!,
                     range: {
                         ...oldRange,
-                        startOffset: index,
-                        endOffset: index
+                        startOffset: index === 0 ? 1 : index,
+                        endOffset: index === 0 ? 1 : index
                     },
                     action: payload.action
                 };
 
                 /** 更新光标位置 */
-                setTimeout(() => {
-                    const dom = document.querySelector(`#${target.id}`)
-                    if (dom) {
-                        const editor = editorRef.value!;
-                        editor.focus();
-                        const selection = window.getSelection()!;
-                        const range = document.createRange();
-                        range.setStart(dom, 0);
-                        selection.removeAllRanges();
-                        selection.addRange(range); 
-                    }
-                }, 20);
+                nextTick(() => {
+                    loopFindDom(target);
+                });
             } else {
                 cursorInfo.value = null;
             }
@@ -173,12 +199,12 @@ export default defineComponent({
                         return;
                     }
 
-                    const deleteIndex = index - 1;
-                    expressionList.value.splice(index - 1, 1);
+                    const deleteIndex = index;
+                    expressionList.value.splice(index, 1);
                     expressionList.value = cloneDeep(expressionList.value);
 
                     /** 删除完成之后，更新光标位置 */
-                    updateCursorIndex(deleteIndex, {
+                    updateCursorIndex(deleteIndex - 1, {
                         action: 'delete'
                     });
                 } else {
@@ -219,6 +245,13 @@ export default defineComponent({
          */
         const listenKeyBoard = async (event: KeyboardEvent) => {
             const key = event.key;
+            /** 
+             * @desc 每一次输入，都需要清除定时器
+             * 该定时器的作用为：每一次输入之后，都需要更新光标位置，但是因为渲染时间的问题，导致一开始必然找不到对应的节点，
+             * 所以需要定时器循环查找对应的光标
+             */
+            loopFindDomTimerRef.value && clearTimeout(loopFindDomTimerRef.value);
+
             console.log('key', key)
             if (!validKey.includes(key)) {
                 event.preventDefault();
@@ -255,12 +288,20 @@ export default defineComponent({
                     /** 备份表达式 */
                     backUpExpressionList.value = cloneDeep(expressionList.value);
                 }
+            } else {
+                /** 其他不符合要求的输入，则禁止输入 */
+                // event.preventDefault();
+                event.returnValue = false;
             }
         }
 
         watch(() => appStore.themeInfo, (themeInfo) => {
             themeRef.value = themeInfo.theme;
         });
+
+        const updateExpression = () => {
+            console.log('空闲时刻，执行更新')
+        }
 
         const addEditorListen = () => {
             const eleId = props.id || defaultId;
@@ -270,10 +311,13 @@ export default defineComponent({
             editorRef.value!.addEventListener('keyup', (event) => {
                 event.preventDefault();
             });
+            /** 记录回调 */
+            idleCallbackRef.value = requestIdleCallback(updateExpression);
         }
 
         const removeEditorListen = () => {
             editorRef.value && editorRef.value!.removeEventListener('keydown', listenKeyBoard);
+            cancelIdleCallback(idleCallbackRef.value!);
         }
 
         onMounted(() => {

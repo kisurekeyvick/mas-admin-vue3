@@ -271,7 +271,7 @@ export const getCursorInfo = ({
         if (parentClassName === targetClassName) {
             const index = expressionList.findIndex(express => express.id === parentId);
             resolve({
-                index: index + 1,
+                index: index,
                 uuid: parentId,
                 range
             });
@@ -291,7 +291,7 @@ export const getCursorInfo = ({
     
             const index = expressionList.findIndex(express => express.id === parent.id);
             resolve({
-                index: index + 1,
+                index: index,
                 uuid: parent.id,
                 range
             });
