@@ -5,7 +5,8 @@
         title="计算器" 
         @cancel="cancel"
         :show-close="false"
-        :maskClosable="false"
+        :close-on-click-modal="false"
+        :close-on-press-escape="false"
     >
         <div class="calculator" :class="[props.theme]">
             <div id="calculatorRef" />
