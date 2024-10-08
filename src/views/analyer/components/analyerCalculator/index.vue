@@ -36,13 +36,14 @@
             <el-button @click="handleReSelect()">重选</el-button>
         </div>
 
-        <div class="calculator-control" :class="[props.theme]" v-if="setpActive === 1">
-
+        <div class="calculator-control stepTwo" v-if="setpActive === 1"
+            :class="[props.theme]"
+        >
             <div id="calculatorRef" />
 
-            <template v-if="calculatorRendering">
+            <template v-if="calculatorRef.isRendering">
                 <el-skeleton
-                    :loading="calculatorRendering"
+                    :loading="calculatorRef.isRendering"
                     animated
                     :rows="5"
                 >
@@ -117,9 +118,16 @@ const indicatorList = ref<Array<IIndicator>>([])
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
-
-const calculatorRef = ref<any>(null)
-const calculatorRendering = ref<boolean>(false);
+/** 计算器的属性 */
+const calculatorRef = ref<{
+    lastRender: boolean
+    refValue: null
+    isRendering: boolean
+}>({
+    lastRender: false,
+    refValue: null,
+    isRendering: false
+});
 
 /**
  * @function
@@ -137,6 +145,8 @@ const preStep = (num: number) => {
     if (num === 0) {
         handleReSelectIndicator();
     }
+
+    setpActive.value = num;
 }
 
 /**
@@ -202,15 +212,17 @@ watch(() => appStore.appChartData, () => {
  * @desc 渲染计算器
  */
 const renderCalculator = () => {
-    calculatorRendering.value = true;
+    calculatorRef.value.isRendering = true;
     return new Promise((resolve, reject) => {
         setTimeout(() => {
-            if (!calculatorRef.value) {
-                calculatorRef.value = new Calculator("#calculatorRef");
-            }
+            const refValue = new Calculator("#calculatorRef");
+            calculatorRef.value = {
+                refValue,
+                lastRender: true,
+                isRendering: false,
+            };
             
-            calculatorRendering.value = false;
-            console.log('calculatorRef', calculatorRef.value);
+            console.log('calculatorRef.value.refValue', calculatorRef.value.refValue);
             resolve('');
         }, 1000);
     });
