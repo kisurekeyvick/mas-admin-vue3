@@ -87,8 +87,7 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
-import type { IIndicator, ICalculatorRefValue } from './config.tsx';
-
+import type { IIndicator, ICalculatorRefValue } from './config.ts';
 const appStore = useAppStore();
 
 /** 传递的参数 */
