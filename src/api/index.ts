@@ -68,8 +68,14 @@ const apis = {
       data: data,
     })
   },
-
-
+  /** 【analyer】加载计算器所需要的指标 */
+  getListMultiMetricsData: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/listMultiMetricsData`,
+      method: 'post',
+      data: data,
+    })
+  },
 
 
 

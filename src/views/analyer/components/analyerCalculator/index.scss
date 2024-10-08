@@ -2,7 +2,27 @@
 @import '@/assets/style/analyerTheme.scss';
 
 .calculator {
+    &-indicator {
+        margin-top: 12px;
 
+        .indicatorList {
+            display: flex;
+
+            .indicatorList-item {
+                border-radius: 4px;
+                padding: 4px 12px;
+                cursor: pointer;
+                background-color: #f1f3f4;
+                margin: 6px;
+                color: #70757a;
+
+                &:hover {
+                    background-color: #dadce0;
+                    color: #333;
+                }
+            }
+        }
+    }
 }
 
 /* 主题 */

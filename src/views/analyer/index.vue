@@ -72,6 +72,7 @@
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
             :theme="themeInfo.theme"
+            :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
           />
         </template>

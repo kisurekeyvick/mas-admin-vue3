@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { InternalAxiosRequestConfig, AxiosStatic } from 'axios'
 import { Modal, message as Message } from 'ant-design-vue';
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum } from '@/utils/enums/storage';
 // import { getToken } from '@/utils/auth'
@@ -127,29 +128,49 @@ service.interceptors.response.use(res => {
     // 获取错误信息
     const msg = errorCode[code] || res.data.msg || errorCode['default'];
     if (code === 401) {
-      Modal.confirm({
-        title: '系统提示',
-        content: '登录状态已过期，您可以继续留在该页面，或者重新登录',
-        cancelText: '取消',
-        okText: '重新登录',
-        onOk() {
-          // store.dispatch('LogOut').then(() => {
-          //   location.href = '/index';
-          // })
-          location.href = '/';
-        }
-      })
+      ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+        confirmButtonText: '重新登录',
+        // cancelButtonText: '取消',
+        type: 'warning',
+        showCancelButton: false,
+      }).then(() => {
+        location.href = '/';
+      }).catch(() => {
+        location.href = '/';
+      });
+      
+      // Modal.confirm({
+      //   title: '系统提示',
+      //   content: '登录状态已过期，您可以继续留在该页面，或者重新登录',
+      //   cancelText: '取消',
+      //   okText: '重新登录',
+      //   onOk() {
+      //     // store.dispatch('LogOut').then(() => {
+      //     //   location.href = '/index';
+      //     // })
+      //     location.href = '/';
+      //   }
+      // })
     } else if (code === 500) {
-      Message.error(msg);
+      ElMessage.error(msg);
+      // Message.error(msg);
       return Promise.reject(new Error(msg))
     } else if ((code !== 200)&&(code !== 202)) {
       return new Promise((resolve, reject) => {
-        Modal.error({
-          title: msg,
-          onOk() {
-            reject(msg)
-          }
+        ElMessageBox.confirm(msg, '提示', {
+          confirmButtonText: '确定',
+          type: 'warning',
+          showCancelButton: false,
+          showClose: false
+        }).then(() => {
+          reject(msg)
         });
+        // Modal.error({
+        //   title: msg,
+        //   onOk() {
+        //     reject(msg)
+        //   }
+        // });
       });
     } else {
       const result: {
@@ -172,7 +193,8 @@ service.interceptors.response.use(res => {
       message = "系统接口" + message.substr(message.length - 3) + "异常";
     }
 
-    Message.error(message, 5)
+    ElMessage.error(message);
+    // Message.error(message, 5)
 
     return Promise.reject(error)
   }
