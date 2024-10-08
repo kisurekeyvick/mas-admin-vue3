@@ -107,8 +107,23 @@ export class Calculator {
    * @function
    * @desc 插入数据
    */
-  onInsert(data) {
+  onInsert({ label, value, info }) {
+    const key = {
+      formula: label,
+      name: label,
+      symbol: label,
+    };
 
+    this.calculator(key);
+  }
+  
+  /**
+   * @function
+   * @desc 获取表达式
+   * @returns 
+   */
+  getExperssionInfo() {
+    return this.data;
   }
 
   build() {
@@ -356,7 +371,7 @@ export class Calculator {
         h('tr').children(
           h('td').child(this.zero.el),
           h('td').child(this.point.el),
-          h('td').child(this.equals.el),
+          // h('td').child(this.equals.el),
           h('td').child(this.plus.el),
         ),
       ),

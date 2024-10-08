@@ -55,7 +55,9 @@
 
                 <div class="indicatorList">
                     <template v-for="(indicator, index) in indicatorList" :key="index">
-                        <div class="indicatorList-item">
+                        <div 
+                            class="indicatorList-item" 
+                            @click="selectIndicatorToCalculator(indicator)">
                             {{ indicator.label }}
                         </div> 
                     </template>
@@ -85,7 +87,7 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
-import type { IIndicator } from './config.tsx';
+import type { IIndicator, ICalculatorRefValue } from './config.tsx';
 
 const appStore = useAppStore();
 
@@ -99,8 +101,10 @@ const props = defineProps<{
 
 const dialogFormVisible = ref<boolean>(true);
 
+/** 步骤值 */
 const setpActive = ref<number>(0);
 
+/** 指标数据属性 */
 const loading = ref<boolean>(true);
 const indicatorProps = ref<{
     isComplete: boolean
@@ -113,7 +117,7 @@ const indicatorProps = ref<{
         { label: '指标1', value: '1' },
         { label: '指标2', value: '2' },
     ]
-})
+});
 const indicatorList = ref<Array<IIndicator>>([])
 
 /** emit事件 */
@@ -121,7 +125,7 @@ const emit = defineEmits(['close', 'submit']);
 /** 计算器的属性 */
 const calculatorRef = ref<{
     lastRender: boolean
-    refValue: null
+    refValue: ICalculatorRefValue | null
     isRendering: boolean
 }>({
     lastRender: false,
@@ -154,7 +158,9 @@ const preStep = (num: number) => {
  * @desc 提交
  */
 const submit = () => {
-
+    const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+    const expressionInfo = refValue.getExperssionInfo();
+    console.log('expressionInfo', expressionInfo)
 }
 
 /**
@@ -166,7 +172,7 @@ const handleReSelectIndicator = () => {
         ...indicatorProps.value,
         isComplete: false,
         value: []
-    }
+    };
 }
 
 /**
@@ -182,6 +188,17 @@ const handleCompleteSelectIndicator = () => {
 
     /** 开始渲染计算器 */
     renderCalculator();
+}
+
+/**
+ * @function
+ * @desc 将指标塞入计算机表达式中
+ */
+const selectIndicatorToCalculator = (indicator: IIndicator) => {
+    const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+    if (refValue?.onInsert) {
+        refValue.onInsert(indicator);
+    }
 }
 
 /**
@@ -221,7 +238,7 @@ const renderCalculator = () => {
                 lastRender: true,
                 isRendering: false,
             };
-            
+
             console.log('calculatorRef.value.refValue', calculatorRef.value.refValue);
             resolve('');
         }, 1000);
