@@ -2,6 +2,22 @@
 @import '@/assets/style/analyerTheme.scss';
 
 .calculator {
+    &-steps {
+        margin-bottom: 24px;
+    }
+
+    &-select {
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        padding-left: 6px;
+        justify-content: center;
+
+       button {
+        margin-left: 12px;
+       } 
+    }
+    
     &-indicator {
         margin-top: 12px;
 

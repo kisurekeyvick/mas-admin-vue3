@@ -8,6 +8,12 @@ export interface IMenu {
     relationId?: string[]
 }
 
+export interface IIndicator {
+    label: string; 
+    value: any;
+    [key: string]: any
+}
+
 export const enum MenuEnum {
     INV = 'INV',
     DELETE = 'DELETE',

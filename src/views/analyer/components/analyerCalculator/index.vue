@@ -8,7 +8,36 @@
         :close-on-click-modal="false"
         :close-on-press-escape="false"
     >
-        <div class="calculator" :class="[props.theme]" v-loading="loading">
+        <div class="calculator-steps">
+            <el-steps style="max-width: 100%" :active="setpActive" align-center>
+                <el-step title="选择指标" description="" />
+                <el-step title="配置公式" description="" />
+            </el-steps>
+        </div>
+
+        <div class="calculator-select stepOne" v-if="setpActive === 0">
+            <span>指标：</span>
+            <el-select
+                v-model="indicatorProps.value"
+                placeholder="请选择指标"
+                style="width: 400px"
+                clearable
+                multiple
+                :disabled="indicatorProps.isComplete"
+            >
+                <el-option
+                    v-for="indicator in indicatorProps.options"
+                    :key="indicator.value"
+                    :label="indicator.label"
+                    :value="indicator.value"
+                />
+            </el-select>
+            <el-button type="primary" :disabled="indicatorProps.value.length === 0" @click="handleCompleteSelectIndicator()">完成选择</el-button>
+            <el-button @click="handleReSelect()">重选</el-button>
+        </div>
+
+        <div class="calculator-control" :class="[props.theme]" v-if="setpActive === 1">
+
             <div id="calculatorRef" />
 
             <template v-if="calculatorRendering">
@@ -20,7 +49,7 @@
                 </el-skeleton>
             </template>
 
-            <div class="calculator-indicator" v-if="!loading">
+            <div class="calculator-indicator" v-if="indicatorProps.isComplete">
                 <el-divider>指标选择</el-divider>
 
                 <div class="indicatorList">
@@ -30,17 +59,16 @@
                         </div> 
                     </template>
                 </div>
-                
-                <template v-if="indicatorList.length === 0">
-                    <el-empty :image-size="100" />
-                </template>
             </div>
         </div>
 
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
-                <el-button type="primary" @click="submit()">提交</el-button>
+                <template v-if="setpActive !== 0">
+                    <el-button @click="preStep(0)">上一步</el-button>
+                    <el-button type="primary" @click="submit()">提交</el-button>
+                </template>
             </div>
         </template>
     </el-dialog>
@@ -56,6 +84,7 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
+import type { IIndicator } from './config.tsx';
 
 const appStore = useAppStore();
 
@@ -69,14 +98,22 @@ const props = defineProps<{
 
 const dialogFormVisible = ref<boolean>(true);
 
+const setpActive = ref<number>(0);
+
 const loading = ref<boolean>(true);
-const indicatorList = ref<Array<{
-    label: string; value: any;
-    [key: string]: any
-}>>([
-    { label: '指标1', value: '1' },
-    { label: '指标2', value: '2' },
-])
+const indicatorProps = ref<{
+    isComplete: boolean
+    value: string[]
+    options: Array<IIndicator>
+}>({
+    isComplete: false,
+    value: [],
+    options: [
+        { label: '指标1', value: '1' },
+        { label: '指标2', value: '2' },
+    ]
+})
+const indicatorList = ref<Array<IIndicator>>([])
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
@@ -94,10 +131,47 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 上一步
+ */
+const preStep = (num: number) => {
+    if (num === 0) {
+        handleReSelectIndicator();
+    }
+}
+
+/**
+ * @function
  * @desc 提交
  */
 const submit = () => {
 
+}
+
+/**
+ * @function
+ * @desc 重置，重新选择指标
+ */
+const handleReSelectIndicator = () => {
+    indicatorProps.value = {
+        ...indicatorProps.value,
+        isComplete: false,
+        value: []
+    }
+}
+
+/**
+ * @function
+ * @desc 完成选择指标
+ */
+const handleCompleteSelectIndicator = () => {
+    indicatorList.value = indicatorProps.value.options.filter(item => indicatorProps.value.value.includes(item.value)); 
+    indicatorProps.value.isComplete = true;
+
+    /** 下一步 */
+    setpActive.value = 1;
+
+    /** 开始渲染计算器 */
+    renderCalculator();
 }
 
 /**
@@ -114,7 +188,6 @@ const loadListMultiMetricsData = () => {
         yearList, metricIdList
     }).then(res => {
         console.log('数据信息', res)
-        debugger
     }).finally(() => {
         loading.value = false;
     });
@@ -144,7 +217,6 @@ const renderCalculator = () => {
 }
 
 onMounted(() => {
-    renderCalculator();
 });
 </script>
 <script lang="ts">

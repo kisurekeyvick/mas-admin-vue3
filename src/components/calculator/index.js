@@ -64,9 +64,12 @@ function replacer(match, p1) {
   return '<sup>□</sup>';
 }
 
+const calculatorRootClassName = 'ROOT_CALCULATOR';
+
 export class Calculator {
   constructor(selectors) {
     this.targetEl = selectors;
+    this.selectors = selectors;
     if (typeof selectors === 'string') {
       this.targetEl = document.querySelector(selectors);
     }
@@ -80,12 +83,39 @@ export class Calculator {
     this.isRad = true;
   }
 
+  /**
+   * @function
+   * @desc 重新渲染
+   */
+  reRender() {
+    document.querySelector(`.${calculatorRootClassName}`).remove();
+    const selectors = this.selectors;
+    if (typeof selectors === 'string') {
+      this.targetEl = document.querySelector(selectors);
+    }
+    this.build();
+
+    this.data = {
+      operation: [],
+      formula: [],
+    };
+    this.ans = 0;
+    this.isRad = true;
+  }
+
+  /**
+   * @function
+   * @desc 插入数据
+   */
+  onInsert(data) {
+
+  }
+
   build() {
     const fragment = document.createDocumentFragment();
 
-    //
     const div = h(
-      'div',
+      'div', calculatorRootClassName,
       'ltr relative min-h-[72px] w-[652px] select-none p-0 dark:bg-[#202124]',
     );
 
@@ -234,6 +264,7 @@ export class Calculator {
       'plus',
     ].forEach((key) => {
       this[key].change = (key) => {
+        console.log('点击触发事件,key的信息为：', key)
         this.calculator(key);
       };
     });
