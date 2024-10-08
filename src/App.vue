@@ -71,13 +71,20 @@ const setVarStyle = (key:string,value:any,dom = document.documentElement) => {
  * @desc 更新主题
  */
 const updateTheme = ({
-  primaryColor, light9, light3
+  primaryColor, light9, light3, light7, light5
 }: {
-  primaryColor: string, light9: string, light3: string
+  primaryColor: string, light9: string, light3: string,
+  light7: string, light5: string
 }) => {
   setVarStyle('--el-color-primary', primaryColor)
   setVarStyle('--el-color-primary-light-9', light9)
+  setVarStyle('--el-color-primary-light-7', light7)
+  setVarStyle('--el-color-primary-light-5', light5)
   setVarStyle('--el-color-primary-light-3', light3)
+
+  setVarStyle('--el-button-disabled-bg-color', light3)
+  setVarStyle('--el-button-disabled-border-color', light3)
+  setVarStyle('--el-button-hover-border-color', light3)
 }
 
 /**
@@ -87,7 +94,9 @@ watch(() => appStore.themeInfo, (info) => {
   const { color, rgbValue } = info;
   updateTheme({
     primaryColor: color, 
-    light9: `rgba(${rgbValue}, ${0.5})`,
+    light9: `rgba(${rgbValue}, ${0.7})`,
+    light7: `rgba(${rgbValue}, ${0.5})`,
+    light5: `rgba(${rgbValue}, ${0.2})`,
     light3: `rgba(${rgbValue}, ${0.3})`
   });
 }, { immediate: true });
@@ -178,5 +187,16 @@ body {
   aside.ant-layout-sider.ant-layout-sider-dark.ant-pro-sider.ant-pro-sider-dark.ant-pro-sider-side.ant-pro-sider-fixed {
     overflow-x: hidden !important;
     overflow-y: auto !important;
+  }
+
+  .el-button.is-disabled {
+    background-color: var(--el-button-hover-bg-color) !important;
+    border-color: var(--el-button-hover-border-color) !important;
+    color: var(--el-button-hover-text-color) !important;
+  }
+
+  .el-button:hover {
+    border-color: var(--el-button-hover-border-color) !important;
+    color: #fff;
   }
 </style>
