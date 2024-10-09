@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-setting" id="ANALYER_SETTING" :class="[props.theme]">
+    <div class="analyer-setting" :class="[props.theme]">
       <el-button class="setting-btn" type="primary" @click="handleShowSettingModal">
         <!-- <setting-outlined /> -->
         <el-icon><Tools /></el-icon>
@@ -26,9 +26,9 @@
           :model-value="true"
           width='400px' 
           direction="rtl"
-          :modal="false"
           class="chartSetting-drawer"
           :before-close="handleCloseSettingModal"
+          @click="listenDrawerClick"
         > 
         <template #header>
           <p class="chartSetting-drawer_headTitle">图表设置</p>
@@ -58,6 +58,7 @@
                     :clearable="true"
                     :multiple="true"
                     @change="handleSelctCityChange"
+                    ref="CitySelectRef"
                   />
 
                   <!-- <el-select
@@ -199,6 +200,9 @@ const settingModalProps = ref<{
     show: false,
 });
 
+/** 城市控件 */
+const CitySelectRef = ref();
+
 /** 删除提示 */
 const deleteDialog = ref<{
   show: boolean
@@ -292,6 +296,14 @@ const handleChartLineSelect = (value: string[]) => {
   })
 
   settingFormData.value.chartLineConfigList = newConfigList;
+}
+
+/**
+ * @function
+ * @desc 监听抽屉点击
+ */
+const listenDrawerClick = (event: MouseEvent) => {
+  CitySelectRef.value.toggleShowCityModal(event);
 }
 
 /**

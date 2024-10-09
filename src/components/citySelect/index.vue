@@ -130,6 +130,12 @@ const listenCitySelectClick = (event: MouseEvent) => {
     }
 }
 
+const toggleShowCityModal = (event: MouseEvent) => {
+    listenCitySelectClick(event)
+}
+
+defineExpose({ toggleShowCityModal });
+
 onMounted(() => {
     window.addEventListener('click', listenCitySelectClick);
 })
