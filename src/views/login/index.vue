@@ -101,11 +101,12 @@ import { useRouter } from 'vue-router';
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
 import apis from '@/api';
-import { loginAfterSkpi } from '@/utils/common';
+import { loginAfterSkpi, getEncryptorInfo } from '@/utils/common';
 // import metroLogo from '@/assets/images/common/logo.png';
 import type { ILoginFormState } from '@/views/login/config';
 import { useLanguage, usePicture } from '@/utils/i18/index.ts';
 import { UserOutlined, LockOutlined, EditOutlined } from '@ant-design/icons-vue';
+import { omit } from 'lodash';
 
 const { useForm } = Form;
 const router = useRouter();
@@ -213,8 +214,13 @@ const onSubmit = () => {
         // localStorage.set(StorageListEnum.TOKEN, "I-am-superman");
         //         /** 登陆成功之后，进行跳转页面 */
         //         loginAfterSkpi(router);
+        const { encryptedAesKey, encryptedStr } = getEncryptorInfo(formState.password);
 
-        apis.loginByMas(formState).then(async (res: any) => {
+        apis.loginByMas({
+            ...omit(formState, ['password']),
+            encryptedAesKey,
+            encryptedPassword: encryptedStr
+        }).then(async (res: any) => {
             if (res.code === 0) {
                 const { accessToken, nick_name, user_id } = res.data;
                 localStorage.set(StorageListEnum.TOKEN, accessToken);

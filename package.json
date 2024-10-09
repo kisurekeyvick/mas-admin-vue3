@@ -38,9 +38,12 @@
     "vue-router": "4.1.6",
     "vue3-colorpicker": "2.1.2",
     "windicss": "3.5.6",
-    "mathjs": "12.4.3"
+    "mathjs": "12.4.3",
+    "jsencrypt": "3.3.2",
+    "crypto-js": "4.2.0"
   },
   "devDependencies": {
+    "@types/crypto-js": "4.2.2",
     "@types/jsdom": "^21.1.0",
     "@types/node": "^18.14.2",
     "@vitejs/plugin-vue": "^4.0.0",

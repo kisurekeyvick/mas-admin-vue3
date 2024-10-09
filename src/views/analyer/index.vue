@@ -27,7 +27,22 @@
                 @change="handleYearListChange"
               /> -->
 
-              <span class="appChartTitle">{{ appStore.appChartTitle }}</span>
+              <div class="appChartTitle">
+                <span class="appChartTitle-txt">
+                  {{ appStore.appChartTitle }}
+
+                  <!-- <template v-if="appStore.appChartTitle">
+                    <el-tooltip effect="dark" placement="top">
+                      <template #content>
+                        <span>词条查询</span>
+                      </template>
+                      <span class="appChartTitle-txt_link" @click="handleWikiSearch">
+                        <el-icon><Connection /></el-icon>
+                      </span>
+                    </el-tooltip>
+                  </template> -->
+                </span>
+              </div>
               <AnalyerSetting 
                 :theme="themeInfo.theme"
                 @change="handleSettingChange"
@@ -278,6 +293,14 @@ const handleShowCalculator = (event) => {
  */
 const handleCloseCalculator = () => {
   Object.assign(calculatorProps, { show: false });
+}
+
+/**
+ * @function
+ * @desc 词条查询
+ */
+const handleWikiSearch = () => {
+
 }
 
 watch(() =>appStore.themeInfo, (info) => {
