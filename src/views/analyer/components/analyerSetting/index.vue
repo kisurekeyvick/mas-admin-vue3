@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-setting" :class="[props.theme]">
+    <div class="analyer-setting" id="ANALYER_SETTING" :class="[props.theme]">
       <el-button class="setting-btn" type="primary" @click="handleShowSettingModal">
         <!-- <setting-outlined /> -->
         <el-icon><Tools /></el-icon>
@@ -50,7 +50,17 @@
                 </el-form-item>
 
                 <el-form-item label="城市选择:">
-                  <el-select
+                  <CitySelect 
+                    :theme="props.theme"
+                    :cityList="settingFormData.cityList"
+                    :options="cityListOptions"
+                    placeholder="请选择城市"
+                    :clearable="true"
+                    :multiple="true"
+                    @change="handleSelctCityChange"
+                  />
+
+                  <!-- <el-select
                     v-model="settingFormData.cityList"
                     multiple
                     placeholder="请选择城市"
@@ -62,7 +72,7 @@
                       :label="item.label"
                       :value="item.value"
                     />
-                  </el-select>
+                  </el-select> -->
                 </el-form-item>
               </template>
               
@@ -124,7 +134,6 @@
           <el-dialog
             v-model="deleteDialog.show"
             width="500"
-            :before-close="handleClose"
           >
             <template #title>
               <p class="dialog-title">是否确认删除?</p> 
@@ -155,6 +164,7 @@ import {
 } from 'vue';
 import { SettingOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons-vue'; 
 import IconFont from '@/components/routerIcon/index';
+import CitySelect from '@/components/citySelect/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
@@ -162,7 +172,7 @@ import { Modal } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
 import type { IChartSetting } from './config';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep } from 'lodash';
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -239,6 +249,14 @@ const handleCloseSettingModal = () => {
 const handleShowSettingModal = () => {
   settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
   Object.assign(settingModalProps.value, { show: true });
+}
+
+/**
+ * @function
+ * @desc 城市选择发生变化
+ */
+const handleSelctCityChange = (cityList: string[]) => {
+  settingFormData.value.cityList = cityList;
 }
 
 /**
