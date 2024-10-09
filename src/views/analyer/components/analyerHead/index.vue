@@ -32,7 +32,9 @@
                     </template>
                 </a-input>
 
-                <div class="inline-search_border" />
+                <div class="inline-search_border" 
+                    v-if="canShowSearchResultList"
+                />
 
                 <div 
                     class="fixSearchList"

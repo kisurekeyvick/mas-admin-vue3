@@ -30,6 +30,8 @@ export interface IChartSetting {
 export const getChartLineOption = (): IChartLine[] => ([
     { label: '平均线', value: 'average', color: undefined },
     { label: '中位线', value: 'median', color: undefined },
+    { label: '全局', value: 'global', color: undefined },
+    { label: '最新年份', value: 'latest', color: undefined },
 ])
 
 /**

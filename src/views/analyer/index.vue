@@ -133,8 +133,8 @@ const yearList = ref<{
   source: any,
   actualValue: number[]
 }>({
-  source: '',
-  actualValue: []
+  source: [new Date()],
+  actualValue: [Number(dayjs().format('YYYY'))]
 });
 
 /** 快速查询，选择的category  */

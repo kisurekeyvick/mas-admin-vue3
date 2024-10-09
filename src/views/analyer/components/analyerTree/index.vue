@@ -443,7 +443,9 @@ const selectTargetIndicator = async (treeNode: TreeNode) => {
  */
 const loadMcsCategoryList = () => {
   spinning.value = true;
-  apis.getMcsCategoryList({}).then( async (res: any) => {
+  apis.getMcsCategoryList({
+    source: props.theme
+  }).then( async (res: any) => {
       if (res.code === 0) {
         const formatData = res.data.map((item: any) => {
           return {

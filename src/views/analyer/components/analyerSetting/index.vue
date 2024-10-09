@@ -40,14 +40,14 @@
               <template v-if="appStore.isAppAdmin">
                 <el-divider content-position="left">城市</el-divider>
 
-                <el-form-item label="排序">
+                <el-form-item label="排序:">
                   <el-radio-group v-model="settingFormData.citySort">
                     <el-radio value="default">默认</el-radio>
                     <el-radio value="highToLow">高→低</el-radio>
                   </el-radio-group>
                 </el-form-item>
 
-                <el-form-item label="城市选择">
+                <el-form-item label="城市选择:">
                   <el-select
                     v-model="settingFormData.cityList"
                     multiple
@@ -65,7 +65,7 @@
               </template>
               
               <el-divider content-position="left">图表辅助线</el-divider>
-              <el-form-item label="辅助线">
+              <el-form-item label="辅助线:">
                 <el-select
                   v-model="settingFormData.chartLineValue" 
                   multiple
@@ -94,7 +94,7 @@
                       </template>
 
                       <div class="form-item">
-                        <span class="form-item_label">线条色系：</span>
+                        <span class="form-item_label">线条色系:</span>
                         <div class="form-item_value">
                           <!-- <Vue3ColorPicker 
                             v-model:pureColor="config.color"
@@ -104,7 +104,7 @@
                       </div>
 
                       <div class="form-item">
-                        <span class="form-item_label">线条样式：</span>
+                        <span class="form-item_label">线条样式:</span>
                         <div class="form-item_value">
                           <el-radio-group v-model="config.lineStyle" name="radioGroup">
                             <el-radio value="solid">实线</el-radio>

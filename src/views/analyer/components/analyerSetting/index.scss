@@ -1,6 +1,8 @@
 @import '@/assets/style/animate.scss';
 @import '@/assets/style/analyerTheme.scss';
 
+$elFormLabelWidth: 75px;
+
 .analyer-setting {
     display: flex;
     align-items: center;
@@ -30,6 +32,8 @@
         padding-bottom: 48px;
 
         .chartLine-list {
+            padding-left: $elFormLabelWidth;
+
             &_item {
                 margin-bottom: 12px;
                 padding-bottom: 12px;
@@ -42,7 +46,7 @@
                     margin: -12px 0;
 
                     .list-item_delete {
-                        font-size: 20px;
+                        font-size: 18px;
                         color: $redColor;
                         text-align: right;
                     }
@@ -51,11 +55,12 @@
     
                 .form-item {
                     display: grid;
-                    grid-template-columns: 80px 1fr;
+                    grid-template-columns: 60px 1fr;
                     grid-gap: 12px;
-                    margin-bottom: 12px;
-                    padding-bottom: 12px;
+                    margin-bottom: 6px;
+                    padding-bottom: 6px;
                     border-bottom: 1px dashed #ddd;
+                    align-items: center;
     
                     &:last-child {
                         margin-bottom: 0;
@@ -64,7 +69,7 @@
                     }
     
                     &_label {
-                        text-align: right;
+                        text-align: left;
                     }
 
                     &_value {
@@ -116,6 +121,20 @@
     text-align: left;
     margin-bottom: 0;
     font-size: 16px;
+}
+
+::v-deep .el-form-item__label {
+    width: $elFormLabelWidth;
+}
+
+::v-deep .el-card {
+    .el-card__header {
+        padding: 12px;
+    }
+
+    .el-card__body {
+        padding: 8px 12px;
+    }
 }
 
 ::v-deep .ant-drawer-body {

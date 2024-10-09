@@ -414,7 +414,7 @@ export const getAnalyerChartOption = ({
                                 const bgColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
                                 return `<p class="cityDataTolltip-list_item" style="background: ${bgColor}">
                                     <span class="item-year">${year}：</span> 
-                                    <span class="item-value">${value}</span>
+                                    <span class="item-value">${value || '-'}</span>
                                 </p>`
                             }).join('')}
                         </div>
