@@ -8,7 +8,7 @@
             <div 
                 class="inline-search"
                 :class="[
-                    canShowSearchResultList ? 'showList' : 'noList'
+                    'showList'
                 ]"
                 id="FRONTV2_SEARCH_CONTROL"
             >
@@ -39,7 +39,7 @@
                 <div 
                     class="fixSearchList"
                     :class="[
-                        canShowSearchResultList ? 'show' : 'hide'
+                        'show'
                     ]"
                 >
                     <template v-if="searchInfo.loading">
@@ -303,4 +303,12 @@ export default { name: 'AnalyerHead' };
 </script>
 <style lang="scss" scoped>
 @import './index.scss';
+</style>
+<style lang="scss">
+@import '@/assets/style/analyerTheme.scss';
+
+.highlight-text {
+    color: $redColor;
+    font-weight: 600;
+}
 </style>
