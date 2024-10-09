@@ -16,7 +16,7 @@
     }
 
     &-center {
-        width: 1400px;
+        width: $chartWidth;
         display: grid;
         margin: 0 auto;
         margin-top: 100px;
@@ -30,7 +30,7 @@
         }
 
         &.tree-hide {
-            grid-template-columns: 1400px;
+            grid-template-columns: $chartWidth;
 
             .analyer-center_tree {
                 width: 0;

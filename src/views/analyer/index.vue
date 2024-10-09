@@ -51,6 +51,7 @@
             <AnalyerChart 
               :category="searchCategory"
               :rangeTime="yearList.actualValue"
+              :treeVisible="analyerTreeVisible"
             />
           </div>
 

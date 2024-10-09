@@ -1,14 +1,14 @@
 <template>
     <div class="analyer-HeadControl">
-        <div class="search-input"
-            :class="[
-                activeMenuKey
-            ]"
-        >
+        <!-- 
+            暂时注释
+            <div class="search-input" :class="[ activeMenuKey ]" />
+         -->
+        <div class="search-input">
             <div 
                 class="inline-search"
                 :class="[
-                    'showList'
+                    canShowSearchResultList ? 'showList' : 'noList'
                 ]"
                 id="FRONTV2_SEARCH_CONTROL"
             >
@@ -39,7 +39,7 @@
                 <div 
                     class="fixSearchList"
                     :class="[
-                        'show'
+                        canShowSearchResultList ? 'show' : 'hide'
                     ]"
                 >
                     <template v-if="searchInfo.loading">
@@ -105,7 +105,7 @@
                     class="search-menu_item"
                     :class="[
                         menu.key,
-                        menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
+                        // menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
                         menu.key === activeMenuKey ? 'active' : '',
                     ]"
                     @click="handleSwitchTopMenu(menu)"

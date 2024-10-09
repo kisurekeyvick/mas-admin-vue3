@@ -1,5 +1,8 @@
 <template>
-  <div class="analyer-ChartControl">
+  <div 
+    class="analyer-ChartControl"
+    :class="[treeVisible ? 'shrink' : 'expand']"
+  >
     <template v-if="spinning">
       <a-skeleton active />
       <a-skeleton active />
@@ -70,6 +73,7 @@ const defaultYearsCount: number = 10;
 const props = defineProps<{
   rangeTime: number[]
   category: ISearchItem | null
+  treeVisible: boolean
 }>();
 
 /** Store数据 */
@@ -170,6 +174,14 @@ watch(() => appStore.appChatViewType, (value) => {
 watch(() => appStore.themeInfo, (value) => {
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => { renderChart(); }, 500);
+  }
+})
+
+watch(() => props.treeVisible, () => {
+  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+    setTimeout(() => {
+      chrtRef && chrtRef!.value!.resize();
+    }, 50)
   }
 })
 

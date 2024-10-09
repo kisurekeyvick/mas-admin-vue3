@@ -3,8 +3,15 @@
 
 .analyer-ChartControl {
     height: 100%;
-    width: 1100px;
     position: relative;
+
+    &.shrink {
+        width: 1100px;
+    }
+
+    &.expand {
+        width: calc($chartWidth - 24px);
+    }
 
     .chart-noData {
         position: absolute;

@@ -4,7 +4,7 @@
 .analyer-HeadControl {
     background-color: #fff;
     display: grid;
-    grid-template-columns: 470px 1fr;
+    grid-template-columns: 630px 1fr;
     height: 75px;
     
     &::after {
@@ -173,7 +173,7 @@
     
     .search-menu {
         display: grid;
-        grid-template-columns: 168px 168px 1fr;
+        grid-template-columns: 168px 168px 168px;
         cursor: pointer;
         align-items: center;
 
@@ -184,16 +184,17 @@
         }
 
         &_item {
-            padding: 12px 32px;
+            padding: 12px;
             font-size: 22px;
             font-family: LFTEtica;
             cursor: pointer;
             margin-bottom: 0;
             font-weight: 600;
             color: $unactivatedColor;
-            height: 100%;
+            height: calc(100% - 12px);
             display: inline-flex;
             align-items: center;
+            justify-content: center;
 
             &.CAMET_ACTIVE {
                 background-color: $rgbaCametColor;
@@ -205,7 +206,8 @@
                 color: #000;
 
                 &.COMET {
-                    border-radius: 0 32px 0 0;
+                    // border-radius: 0 32px 0 0;
+                    border-radius: 48px;
                     background-color: $rgbaCometColor;
                     
                     .icon-font {
@@ -214,7 +216,8 @@
                 }
 
                 &.CAMET {
-                    border-radius: 0 32px 0 0;
+                    // border-radius: 0 32px 0 0;
+                    border-radius: 48px;
                     background-color: $rgbaCametColor;
                     
                     .icon-font {
@@ -223,7 +226,8 @@
                 }
 
                 &.SHARE {
-                    border-radius: 32px 0 0 0;
+                    // border-radius: 32px 0 0 0;
+                    border-radius: 48px;
                     background-color: $rgbaShareColor;
 
                     .icon-font {
