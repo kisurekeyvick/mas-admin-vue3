@@ -23,8 +23,21 @@
         position: relative;
         height: calc(100vh - 120px);
         display: grid;
-        grid-template-columns: 1124px 276px;
+        position: relative;
         
+        &.tree-show {
+            grid-template-columns: 1124px 276px;
+        }
+
+        &.tree-hide {
+            grid-template-columns: 1400px;
+
+            .analyer-center_tree {
+                width: 0;
+                height: 0;
+                animation: fadeOut 1s ease-in-out;
+            }
+        } 
 
         &_content {
             display: grid;
@@ -55,7 +68,23 @@
 
         &_tree {
             margin-left: 12px;
-            animation: bounceInUp 1s ease-in-out;
+            animation: bounceInUp 0.7s ease-in-out;
+        }
+
+        .fixed-expand {
+            position: absolute;
+            top: 0px;
+            right: -28px;
+            cursor: pointer;
+            width: 25px;
+            text-align: center;
+            font-size: 20px;
+            border-radius: 0 4px 4px 0;
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            justify-content: center;
+            background-color: #fff;
         }
     }
 
@@ -90,6 +119,10 @@
                 background-color: $lightRgbaCometColor;
             }
         }
+
+        .fixed-expand {
+            color: $cometColor;
+        }
     }
 
     &.CAMET {
@@ -103,6 +136,10 @@
                 background-color: $lightRgbaCametColor;
             }
         }
+
+        .fixed-expand {
+            color: $cametColor;
+        }
     }
 
     &.SHARE {
@@ -115,6 +152,10 @@
             &_tree {
                 background-color: $lightRgbaShareColor;
             }
+        }
+
+        .fixed-expand {
+            color: $shareColor;
         }
     }
 }

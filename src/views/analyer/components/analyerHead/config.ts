@@ -17,6 +17,7 @@ export interface ISearchItem {
     metricName: string
     sortOrder: number
     source: topMenuEnum
+    highLightMetricName: string
     [key: string]: any
 }
 

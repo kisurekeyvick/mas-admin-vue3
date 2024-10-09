@@ -73,9 +73,13 @@
                                         <search-outlined />
                                     </span>
 
-                                    <span class="searchItem-keyword">
+                                    <span 
+                                        class="searchItem-keyword" 
+                                        v-html="searchItem.highLightMetricName" />
+
+                                    <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
                                         {{ searchItem.metricName }}
-                                    </span>
+                                    </span> -->
                                     
                                     <span class="searchItem-brief">
                                         {{ searchItem.categoryName || '' }}

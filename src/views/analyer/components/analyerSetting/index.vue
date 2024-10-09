@@ -17,7 +17,9 @@
             <IconFont type="icon-table" />
           </template>
         </div>
-      </el-tooltip>      
+      </el-tooltip>
+
+      <slot></slot>      
 
       <template v-if="settingModalProps.show">
         <el-drawer

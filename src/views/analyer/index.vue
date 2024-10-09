@@ -5,7 +5,10 @@
             @change="handleSearchChange"
           />
         </div>
-        <div class="analyer-center">
+        <div 
+          class="analyer-center"
+          :class="[analyerTreeVisible ? 'tree-show' : 'tree-hide']"
+        >
           <div class="analyer-center_content">
             <div class="content-config">
               <el-date-picker
@@ -41,6 +44,18 @@
               :theme="themeInfo.theme"
               @change="handleTreeSelect"
             />
+          </div>
+
+          <div 
+            class="fixed-expand"
+            @click="toggleExpandTree"
+          >
+            <template v-if="analyerTreeVisible">
+              <el-icon><Fold /></el-icon>
+            </template>
+            <template v-else>
+              <el-icon><Expand /></el-icon>
+            </template>
           </div>
         </div>
         <div class="analyer-bottom">
@@ -150,6 +165,9 @@ const calculatorProps = reactive<{
   isMoving: false
 });
 
+/** 是否展示tree */
+const analyerTreeVisible = ref<boolean>(true);
+
 /**
  * @function
  * @desc 搜索发生改变
@@ -189,6 +207,10 @@ const handleYearListChange = (event: any[]) => {
       }).map(item => Number(item))
     };
   }
+}
+
+const toggleExpandTree = () => {
+  analyerTreeVisible.value = !analyerTreeVisible.value
 }
 
 /**
