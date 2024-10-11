@@ -9,7 +9,7 @@
           class="analyer-center"
           :class="[analyerTreeVisible ? 'tree-show' : 'tree-hide']"
         >
-          <div class="analyer-center_content">
+          <div class="analyer-center_content" @click="handleHideAnalyerTree">
             <div class="content-config">
               <el-date-picker
                 v-model="yearList.source"
@@ -66,12 +66,17 @@
             class="fixed-expand"
             @click="toggleExpandTree"
           >
-            <template v-if="analyerTreeVisible">
+            <div class="fixed-expand_icon" :class="[analyerTreeVisible ? 'flod' : 'expand']">
+              <!-- <template v-if="analyerTreeVisible">
+                <el-icon><Fold /></el-icon>
+              </template>
+              <template v-else>
+                <el-icon><Expand /></el-icon>
+              </template> -->
               <el-icon><Fold /></el-icon>
-            </template>
-            <template v-else>
-              <el-icon><Expand /></el-icon>
-            </template>
+            </div>
+            
+            <p class="fixed-expand_title">指标目录</p>
           </div>
         </div>
         <div class="analyer-bottom">
@@ -227,6 +232,10 @@ const handleYearListChange = (event: any[]) => {
 
 const toggleExpandTree = () => {
   analyerTreeVisible.value = !analyerTreeVisible.value
+}
+
+const handleHideAnalyerTree = () => {
+  analyerTreeVisible.value = false;
 }
 
 /**

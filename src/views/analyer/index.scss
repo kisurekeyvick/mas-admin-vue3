@@ -96,6 +96,27 @@
             padding: 8px 0;
             justify-content: center;
             background-color: #fff;
+            display: flex;
+            flex-direction: column;
+
+            &_icon {
+                transition: 0.4s ease-in-out;
+                margin-top: -5px;
+
+                &.flod {
+                    transform: rotate(0);
+                }
+
+                &.expand {
+                    transform: rotate(180deg);
+                }
+            }
+
+            &_title {
+                width: 25px;
+                font-size: 14px;
+                margin: 0;
+            }
         }
     }
 

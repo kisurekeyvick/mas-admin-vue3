@@ -412,7 +412,7 @@ export const getAnalyerChartOption = ({
                                 const { seriesName: year, value, color } = paramItem;
                                 const [r, g, b] = hexToRgb(color);
                                 const bgColor = `rgba(${r}, ${g}, ${b}, 0.2)`;
-                                return `<p class="cityDataTolltip-list_item" style="background: ${bgColor}">
+                                return `<p class="cityDataTolltip-list_item" style="background: rgba(166,166,171, 0.2)">
                                     <span class="item-year">${year}：</span> 
                                     <span class="item-value">${value || '-'}</span>
                                 </p>`
