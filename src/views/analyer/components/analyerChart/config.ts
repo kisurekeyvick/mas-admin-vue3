@@ -222,6 +222,12 @@ export const formatMetricsData = (resData: IMetricsData[]): {
     };
 }
 
+export interface IYearLegendItem {
+    color: string
+    year: number
+    [key: string]: any
+}
+
 /**
  * @function
  * @desc 返回绘制图表的数据结构
@@ -230,13 +236,16 @@ export const getAnalyerChartOption = ({
     dataList,
     themeInfo,
     localCityName,
-    unit
+    unit,
 }: {
     dataList: Array<ITableDataItem>
     themeInfo: IThemeInfo
     localCityName: string
     unit: string
-}): any => {
+}): {
+    chartOption: any,
+    yearLegendList: Array<IYearLegendItem>
+} => {
     const { rgbValue, color, rgbaColor } = themeInfo;
     
     const cityYearSeries: Array<{
@@ -377,7 +386,16 @@ export const getAnalyerChartOption = ({
     console.log('optionSeriesObj', optionSeriesObj)
     console.log('finalSeriesList', seriesList)
 
-    return {
+    /** 年份图例信息 */
+    const yearLegendList = Object.keys(optionSeriesObj).map((year, index) => {
+        return {
+            year: Number(year),
+            //@ts-ignore
+            color: colorList[index]
+        }
+    })
+
+    const chartOption = {
         baseOption: {
             /** 【时间线】 */
             timeline: {
@@ -455,9 +473,9 @@ export const getAnalyerChartOption = ({
                 {
                   type: 'value',
                   name: `指标${unit ? `(${unit})` : ''}`,
-                  max: yAxisMax + 5,
+                  max: Math.ceil(yAxisMax) + 10,
                   nameTextStyle: {
-                    padding: [0, 0, 0, 12]
+                    padding: [0, 0, 0, 12],
                   }
                 }
             ],
@@ -493,5 +511,41 @@ export const getAnalyerChartOption = ({
         ]
     }
 
+    return {
+        chartOption, yearLegendList
+    }
     // return option
+}
+
+/**
+ * @function
+ * @desc 基于隐藏的年份，过滤源数据
+ * @param param0 
+ * @returns 
+ */
+export const filerChartDataByHideYear = ({
+    data, hideYearList
+}: {
+    data: IChartDataItem[]
+    hideYearList: number[]
+}): IChartDataItem[] => {
+    const finalData = cloneDeep(data).map(item => {
+        const { cityName, yearList } = item;
+        const anotherObj: any = {};
+        Object.keys(item).forEach(key => {
+            if (key !== 'yearList' && key !== 'cityName') {
+                if (!hideYearList.includes(Number(key))) {
+                    anotherObj[key] = item[key];
+                }
+            }
+        });
+
+        return {
+            ...anotherObj,
+            cityName,
+            yearList: yearList.filter(year => !hideYearList.includes(Number(year.label)))
+        }
+    });
+
+    return finalData;
 }

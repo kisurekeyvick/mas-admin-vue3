@@ -1,7 +1,7 @@
 <template>
   <div 
     class="analyer-ChartControl"
-    :class="[treeVisible ? 'shrink' : 'expand']"
+    :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
   >
     <template v-if="spinning">
       <a-skeleton active />
@@ -10,6 +10,18 @@
     </template>
 
     <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">
+      <div class="chart-legend">
+        <template v-for="(legend, index) in chartDataYearLegend" :key="index">
+          <span 
+              class="chart-legend_item"
+              :class="[isYearLegendSelect(legend) ? 'select' : '']"
+              @click="toggleChangeYearLegend(legend)"
+            >
+              {{ legend.year }}
+          </span>
+        </template>
+      </div>
+
       <div id="analyerChart" 
           :style="{
               height: 'calc(100vh - 220px)',
@@ -58,13 +70,14 @@ import { debounce } from 'lodash';
 import * as echarts from 'echarts';
 import type { ECharts } from 'echarts';
 import apis from '@/api';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { getAnalyerChartOption, formatMetricsData, buildYearList } from './config';
-import type { ITableColumn, IChartDataItem, IMetricsData } from './config';
+import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear } from './config';
+import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
 import dayjs from 'dayjs';
 
 const defaultYearsCount: number = 10;
@@ -74,6 +87,7 @@ const props = defineProps<{
   rangeTime: number[]
   category: ISearchItem | null
   treeVisible: boolean
+  theme: topMenuEnum
 }>();
 
 /** Store数据 */
@@ -95,10 +109,41 @@ const elTableDataRef = ref<any>([]);
 /** chat数据 */
 const chrtRef = ref<ECharts | null>(null)
 const chartDataRef = ref<Array<IChartDataItem>>([]);
+const chartDataYearLegend = ref<Array<IYearLegendItem>>([]);
+const hiddenYearList = ref<number[]>([]);
 
 const listenWhenWindowSizeChange = debounce(() => {
   chrtRef && chrtRef!.value!.resize();
 }, 500);
+
+const debounceRenderChart = debounce(() => {
+  chrtRef && chrtRef!.value!.clear();
+  renderChart();
+}, 500);
+
+
+/** @desc 判断年份图例是否选中 */
+const isYearLegendSelect = (yearLegend: IYearLegendItem) => {
+  return !hiddenYearList.value.includes(yearLegend.year);
+}
+
+/**
+ * @function
+ * @desc toggle选择年份图例
+ */
+const toggleChangeYearLegend = (yearLegend: IYearLegendItem) => {
+  const year = Number(yearLegend.year);
+  const index = hiddenYearList.value.findIndex(i => i === year);
+  if (index > -1) {
+    /** 存在 */
+    hiddenYearList.value.splice(index, 1);
+  } else {
+    /** 不存在 */
+    hiddenYearList.value.push(year);
+  }
+
+  debounceRenderChart();
+}
 
 /**
  * @function
@@ -109,19 +154,31 @@ const renderChart = () => {
     return;
   }
 
+  spinning.value = false;
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
-  const option = getAnalyerChartOption({
-    dataList: chartDataRef.value,
+  console.log('chartDataRef.value', chartDataRef.value)
+  const { chartOption, yearLegendList } = getAnalyerChartOption({
+    dataList: filerChartDataByHideYear({
+      data: chartDataRef.value,
+      hideYearList: hiddenYearList.value
+    }),
     themeInfo: appStore.themeInfo,
     localCityName: 'SH',
     unit: appStore?.appMetricInfo?.unit || ''
   });
 
-  console.log('option', option)
+  /** 更新年份图例 */
+  chartDataYearLegend.value = chartDataRef.value[0]['yearList'].map(year => {
+    return {
+      year: Number(year.label), color: ''
+    }
+  });
+
+  console.log('图表配置信息chartOption', chartOption)
 
   if (canvasDom) {
       chrtRef.value = markRaw(echarts.init(canvasDom));
-      chrtRef.value.setOption(option);
+      chrtRef.value.setOption(chartOption);
   }
 }
 
@@ -200,13 +257,14 @@ watch(() => [props.rangeTime, props.category], () => {
   debounceReloadData();
 });
 
-
-
 /**
  * @function
  * @desc 加载数据
  */
 const loadData = async () => {
+  /** 重置要隐藏的年 */
+  hiddenYearList.value = [];
+  
   return new Promise((resolve, reject) => {
     spinning.value = true;
     const metricId = props?.category?.id;

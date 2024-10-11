@@ -49,6 +49,7 @@
               />
             </div>
             <AnalyerChart 
+              :theme="themeInfo.theme"
               :category="searchCategory"
               :rangeTime="yearList.actualValue"
               :treeVisible="analyerTreeVisible"

@@ -13,6 +13,30 @@
         width: calc($chartWidth - 24px);
     }
 
+    .chart-legend {
+        text-align: right;
+        position: absolute;
+        top: -3px;
+        right: 0px;
+        z-index: 10;
+
+        &_item {
+            border-radius: 4px;
+            padding: 0px 6px;
+            color: #777;
+            margin-left: 4px;
+            display: inline-block;
+            cursor: pointer;
+            font-size: 12px;
+            border: 1px solid #eee;
+
+            &:hover, &.select {
+                color: #fff !important;
+                border-color: transparent;
+            }
+        }
+    }
+
     .chart-noData {
         position: absolute;
         top: 0;
@@ -21,3 +45,40 @@
     }
 }
 
+/* 主题配置 */
+.analyer-ChartControl {
+    &.COMET {
+        .chart-legend_item {
+            background-color: $lightRgbaCometColor;
+            color: $cometColor;
+
+            &:hover, &.select {
+                background-color: $cometColor;
+            }
+        }
+    }
+
+    &.CAMET {
+        .chart-legend_item {
+            background-color: $lightRgbaCametColor;
+            color: $cametColor;
+            border: 1px solid $cametColor;
+
+            &:hover, &.select {
+                background-color: $cametColor;
+            }
+        }
+    }
+
+    &.SHARE {
+        .chart-legend_item {
+            background-color: $lightRgbaShareColor;
+            color: $shareColor;
+            border: 1px solid $shareColor;
+
+            &:hover, &.select {
+                background-color: $shareColor;
+            }
+        }
+    }
+}
