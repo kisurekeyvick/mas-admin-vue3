@@ -76,7 +76,14 @@ const apis = {
       data: data,
     })
   },
-
+  /** 【analyer】基于metric的id获取对应的信息 */
+  getMetricInfoById: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/getById`,
+      method: 'get',
+      params: query,
+    })
+  },
 
 
 

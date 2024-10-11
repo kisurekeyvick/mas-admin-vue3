@@ -61,6 +61,25 @@ export interface IThemeInfo {
     [key: string]: any
 }
 
+export interface IMetricInfo {
+    categoryId: string
+    categoryName: string
+    defaultDecimalPlaces: any
+    id: string
+    isDerived: boolean
+    isFinancial: boolean
+    isLine: boolean
+    metricCode: string
+    metricName: string
+    relatedTermId: string
+    relatedTermName: string
+    sortOrder: number
+    source: 'CAMET' | 'COMET' | 'SHARE'
+    unit: string
+    appChartTitle: string
+    [key: string]: any
+}
+
 export interface ISelectedTreeNodeInfo {
     firstCategoryNode: TreeNode | null
     secondCategoryNode: TreeNode | null
@@ -135,6 +154,16 @@ export const useAppStore = defineStore('app', () => {
         appRightTreeSelectNode.value = rightTreeNode;
     }
 
+    /** Metric信息 */
+    const appMetricInfo = ref<IMetricInfo | null>(null)
+    function updateAppMetricInfo(metricInfo: IMetricInfo) {
+        const { metricName, unit } = metricInfo || {};
+        appMetricInfo.value = {
+            ...metricInfo,
+            appChartTitle: `${metricName}(${unit})指标对比图`
+        };
+    }
+
     /**
      * @desc 点击"退出登录"时候，调用的
      */
@@ -177,6 +206,8 @@ export const useAppStore = defineStore('app', () => {
         updateSelectedTreeNodeInfo,
         appChartData,
         updateAppChartData,
+        appMetricInfo,
+        updateAppMetricInfo,
 
         appLogOut,
         appRightTreeSelectNode,

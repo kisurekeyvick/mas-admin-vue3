@@ -113,7 +113,8 @@ const renderChart = () => {
   const option = getAnalyerChartOption({
     dataList: chartDataRef.value,
     themeInfo: appStore.themeInfo,
-    localCityName: 'SH'
+    localCityName: 'SH',
+    unit: appStore?.appMetricInfo?.unit || ''
   });
 
   console.log('option', option)
@@ -208,9 +209,19 @@ watch(() => [props.rangeTime, props.category], () => {
 const loadData = async () => {
   return new Promise((resolve, reject) => {
     spinning.value = true;
+    const metricId = props?.category?.id;
+
+    metricId && apis.getMetricInfoById({
+      id: metricId
+    }).then(res => {
+      if (res.code === 0) {
+        /** 更新记录metric信息 */
+        appStore.updateAppMetricInfo(res.data);
+      }
+    });
 
     apis.getMscTableListData({
-        metricId: props?.category?.id,
+        metricId,
         yearList: buildYearList({
           rangeTime: props?.rangeTime,
           defaultYearsCount

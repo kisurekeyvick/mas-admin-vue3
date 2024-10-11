@@ -229,11 +229,13 @@ export const formatMetricsData = (resData: IMetricsData[]): {
 export const getAnalyerChartOption = ({
     dataList,
     themeInfo,
-    localCityName
+    localCityName,
+    unit
 }: {
     dataList: Array<ITableDataItem>
     themeInfo: IThemeInfo
     localCityName: string
+    unit: string
 }): any => {
     const { rgbValue, color, rgbaColor } = themeInfo;
     
@@ -452,8 +454,11 @@ export const getAnalyerChartOption = ({
             yAxis: [
                 {
                   type: 'value',
-                  name: '指标（公里）',
-                  max: yAxisMax + 5
+                  name: `指标${unit ? `(${unit})` : ''}`,
+                  max: yAxisMax + 5,
+                  nameTextStyle: {
+                    padding: [0, 0, 0, 12]
+                  }
                 }
             ],
             /** 【bar的内容】 */

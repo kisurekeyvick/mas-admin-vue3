@@ -29,7 +29,7 @@
 
               <div class="appChartTitle">
                 <span class="appChartTitle-txt">
-                  {{ appStore.appChartTitle }}
+                  {{ appStore?.appMetricInfo?.appChartTitle || '' }}
 
                   <!-- <template v-if="appStore.appChartTitle">
                     <el-tooltip effect="dark" placement="top">

@@ -221,6 +221,8 @@
     .secondIndicatorLayer,
     .firstIndicatorLayer {
         background-color: transparent;
+        border-bottom: 1px dashed #eee;
+        padding-bottom: 6px;
 
         &:last-child {
             margin-bottom: 6px;
@@ -229,6 +231,16 @@
         .child-item {
             width: calc(100% - 12px);
             margin: 6px 0px 0 0;
+        }
+
+        .indicator {
+            display: flex;
+            align-items: flex-start;
+
+            .icon-font {
+                margin-top: 3px;
+                font-size: 18px;
+            }
         }
     }
 }
@@ -243,6 +255,14 @@
                 .child-item {
                     &:hover,  &.expand, &.select {
                         background-color: $rgbaCometColor;
+                    }
+                }
+            }
+
+            .child-item.indicator {
+                &:hover, &.select {
+                    .icon-font {
+                        color: $cometColor;
                     }
                 }
             }
@@ -276,6 +296,14 @@
                     }
                 }
             }
+
+            .child-item.indicator {
+                &:hover, &.select {
+                    .icon-font {
+                        color: $cametColor;
+                    }
+                }
+            }
         }
 
         .secondCategoryLayer {
@@ -303,6 +331,14 @@
                 .child-item {
                     &:hover,  &.expand, &.select {
                         background-color: $rgbaShareColor;
+                    }
+                }
+            }
+
+            .child-item.indicator {
+                &:hover, &.select {
+                    .icon-font {
+                        color: $shareColor;
                     }
                 }
             }
