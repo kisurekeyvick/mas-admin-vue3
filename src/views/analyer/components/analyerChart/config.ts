@@ -379,6 +379,9 @@ export const getAnalyerChartOption = ({
                         }
                     },
                 },
+                emphasis: {
+                    color: `rgba(${rgbValue}, 1)`
+                }
             },
         }
     })
