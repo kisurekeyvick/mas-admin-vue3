@@ -12,13 +12,19 @@
     <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">
       <div class="chart-legend">
         <template v-for="(legend, index) in chartDataYearLegend" :key="index">
-          <span 
+          <!-- <span 
               class="chart-legend_item"
               :class="[isYearLegendSelect(legend) ? 'select' : '']"
               @click="toggleChangeYearLegend(legend)"
             >
               {{ legend.year }}
-          </span>
+          </span> -->
+          <div class="chart-legend_item">
+            <span class="legend-item_block" 
+              :style="{'background': legend.color}"
+            />
+            <span class="legend-item_title">{{ legend.year }}</span>
+          </div>
         </template>
       </div>
 
@@ -169,10 +175,12 @@ const renderChart = () => {
   });
 
   /** 更新年份图例 */
+  console.log('yearLegendList', yearLegendList)
   chartDataYearLegend.value = chartDataRef.value[0]['yearList'].map(year => {
+    const target = yearLegendList.find(item => item.year === Number(year.label));
     return {
-      year: Number(year.label), color: ''
-    }
+      year: Number(year.label), color: target.color || '#fff'
+    };
   });
 
   console.log('图表配置信息chartOption', chartOption)

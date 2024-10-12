@@ -7,10 +7,18 @@
 
     &.shrink {
         width: $shrinkChartWidth;
+
+        .chart-legend {
+            max-width: calc($shrinkChartWidth - 100px);
+        }
     }
 
     &.expand {
         width: calc($chartWidth - 24px);
+
+        .chart-legend {
+            max-width: calc($chartWidth - 100px);
+        }
     }
 
     .chart-legend {
@@ -19,20 +27,33 @@
         top: -3px;
         right: 0px;
         z-index: 10;
+        display: flex;
+        align-items: center;
+        overflow-x: auto;
 
         &_item {
             border-radius: 4px;
-            padding: 0px 6px;
-            color: #777;
-            margin-left: 4px;
-            display: inline-block;
             cursor: pointer;
             font-size: 12px;
-            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
 
-            &:hover, &.select {
-                color: #fff !important;
-                border-color: transparent;
+            // &:hover, &.select {
+            //     color: #fff !important;
+            //     border-color: transparent;
+            // }
+            .legend-item_block {
+                background-color: pink;
+                border-radius: 4px;
+                height: 15px;
+                width: 25px;
+                display: inline-block;
+                margin: 0 6px;
+            }
+            
+            .legend-item_title {
+                display: inline-block;
+                color: rgb(51,51,51);
             }
         }
     }
@@ -47,38 +68,38 @@
 
 /* 主题配置 */
 .analyer-ChartControl {
-    &.COMET {
-        .chart-legend_item {
-            background-color: $lightRgbaCometColor;
-            color: $cometColor;
+    // &.COMET {
+    //     .chart-legend_item {
+    //         background-color: $lightRgbaCometColor;
+    //         color: $cometColor;
 
-            &:hover, &.select {
-                background-color: $cometColor;
-            }
-        }
-    }
+    //         &:hover, &.select {
+    //             background-color: $cometColor;
+    //         }
+    //     }
+    // }
 
-    &.CAMET {
-        .chart-legend_item {
-            background-color: $lightRgbaCametColor;
-            color: $cametColor;
-            border: 1px solid $cametColor;
+    // &.CAMET {
+    //     .chart-legend_item {
+    //         background-color: $lightRgbaCametColor;
+    //         color: $cametColor;
+    //         border: 1px solid $cametColor;
 
-            &:hover, &.select {
-                background-color: $cametColor;
-            }
-        }
-    }
+    //         &:hover, &.select {
+    //             background-color: $cametColor;
+    //         }
+    //     }
+    // }
 
-    &.SHARE {
-        .chart-legend_item {
-            background-color: $lightRgbaShareColor;
-            color: $shareColor;
-            border: 1px solid $shareColor;
+    // &.SHARE {
+    //     .chart-legend_item {
+    //         background-color: $lightRgbaShareColor;
+    //         color: $shareColor;
+    //         border: 1px solid $shareColor;
 
-            &:hover, &.select {
-                background-color: $shareColor;
-            }
-        }
-    }
+    //         &:hover, &.select {
+    //             background-color: $shareColor;
+    //         }
+    //     }
+    // }
 }
