@@ -79,6 +79,7 @@ import { LoadingOutlined } from '@ant-design/icons-vue';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear } from './config';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
 import dayjs from 'dayjs';
+import { cloneDeep } from 'lodash-es';
 
 const defaultYearsCount: number = 10;
 
@@ -206,11 +207,26 @@ const viewTypeChangeForChartOrTable = () => {
  * @desc 根据设置，更新chat图表或者table
  */
 const settingChangeForChartOrTable = () => {
-  const { citySort, chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+  const { 
+    citySort, citySortByYear, 
+    chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+  let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
+  if (citySort === 'default') {
+    
+  } else if (citySort === 'highToLow') {
+    nextRenderData = nextRenderData.sort((pre, cur) => {
+      const preYearInfo = pre.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
+      const curYearInfo = cur.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
 
-  const nextRenderData = appStore.appChartData.filter(item => cityList.includes(item.entityName));
-  const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);
-          
+      return curYearInfo.decimal_value - preYearInfo.decimal_value;
+    });
+  }
+
+  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+    chrtRef && chrtRef!.value!.clear();
+  }
+
+  const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
   /** table数据结构 */
   elTableColumnsRef.value = elTableColumns;
   elTableDataRef.value = elTableData;

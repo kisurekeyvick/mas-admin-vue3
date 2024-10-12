@@ -37,17 +37,39 @@
           <div class="chartSettingForm-box">
             <el-form
               ref="settingFormRef"
+              :model="settingFormData"
+              :rules="settingFormRules"
             >
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
                 <el-divider content-position="left">城市</el-divider>
 
                 <el-form-item label="排序:">
-                  <el-radio-group v-model="settingFormData.citySort">
+                  <el-radio-group 
+                    v-model="settingFormData.citySort"
+                    @change="handleCitySortChange"
+                  >
                     <el-radio value="default">默认</el-radio>
                     <el-radio value="highToLow">高→低</el-radio>
                   </el-radio-group>
                 </el-form-item>
+
+                <template v-if="settingFormData.citySort === 'highToLow'">
+                  <el-form-item label="排序年份:" prop="citySortByYear">
+                    <el-select
+                      v-model="settingFormData.citySortByYear"
+                      clearable
+                      placeholder="请选择要排序的年份"
+                    >
+                      <el-option
+                        v-for="item in yearOptions"
+                        :key="item.value"
+                        :label="item.label"
+                        :value="item.value"
+                      />
+                    </el-select>
+                  </el-form-item>
+                </template>
 
                 <el-form-item label="城市选择:">
                   <CitySelect 
@@ -153,7 +175,7 @@
           <div class="chartSettingForm-footer">
             <el-button @click="handleCloseSettingModal">取消</el-button>
             <el-button @click="handleResetSettingModal">重置</el-button>
-            <el-button type="primary" @click="handleOKSettingModal">确定</el-button>
+            <el-button type="primary" @click="handleOKSettingModal(settingFormRef)">确定</el-button>
           </div>
         </el-drawer>
       </template>
@@ -172,8 +194,9 @@ import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
-import type { IChartSetting } from './config';
+import type { IChartSetting, IChartSettingRule } from './config';
 import { cloneDeep } from 'lodash';
+import type { ComponentSize, FormInstance, FormRules } from 'element-plus'
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -185,6 +208,9 @@ const chartLineOption = getChartLineOption();
 const cityListOptions = ref<Array<{
   value: string; label: string
 }>>([]);
+const yearOptions = ref<Array<{
+  value: string; label: string
+}>>([]);
 
 /** Store数据 */
 const appStore = useAppStore();
@@ -193,11 +219,15 @@ const chartSettingStore = useChartSettingStore();
 /** 图表视图展示类型 */
 const chatViewType = ref<string>(appStore.appChatViewType);
 /** 设置弹窗数据 */
+const settingFormRef = ref<FormInstance>()
 const settingFormData = ref<IChartSetting>(getDefaultSetting());
 const settingModalProps = ref<{
     show: boolean,
 }>({
     show: false,
+});
+const settingFormRules = reactive<FormRules<IChartSettingRule>>({
+  citySortByYear: [{  required: true, message: '请选择要排序的年份', trigger: 'change' }]
 });
 
 /** 城市控件 */
@@ -229,6 +259,14 @@ const handleChangeChatView = () => {
       action: 'chartViewChange',
       payload: chatViewType
   });
+}
+
+/**
+ * @function
+ * @desc 排序选择发生变化
+ */
+const handleCitySortChange = (event: string) => {
+  settingFormData.value.citySortByYear = '';
 }
 
 /**
@@ -267,10 +305,18 @@ const handleSelctCityChange = (cityList: string[]) => {
  * @function
  * @desc 完成设置，并反比弹窗
  */
-const handleOKSettingModal = () => {
-  handleCloseSettingModal();
-  console.log('settingFormData.value????', settingFormData.value)
-  chartSettingStore.updateAllSetting(settingFormData.value);
+const handleOKSettingModal = async (formEl: FormInstance) => {
+  if (!formEl) {
+    return;
+  }
+
+  await formEl.validate((valid, fields) => {
+    if (valid) {
+      handleCloseSettingModal();
+      console.log('settingFormData.value????', settingFormData.value)
+      chartSettingStore.updateAllSetting(settingFormData.value);
+    }
+  });
 }
 
 /**
@@ -303,7 +349,7 @@ const handleChartLineSelect = (value: string[]) => {
  * @desc 监听抽屉点击
  */
 const listenDrawerClick = (event: MouseEvent) => {
-  CitySelectRef.value.toggleShowCityModal(event);
+  CitySelectRef.value && CitySelectRef.value?.toggleShowCityModal(event);
 }
 
 /**
@@ -360,6 +406,13 @@ const updateFormDataCityList = () => {
   });
   cityListOptions.value = options;
   
+  const chartDataItem = appStore.appChartData[0];
+  if (chartDataItem && Array.isArray(chartDataItem['yearDataList'])) {
+    yearOptions.value = chartDataItem['yearDataList'].map(item => (
+      { label: `${item.year}年`, value: item.year }
+    ));
+  }
+
   /** 更新设置缓存 */
   const nextChartSetting = chartSettingStore.chartSetting;
   nextChartSetting.cityList = appStore.appChartData.map(i => i.entityName);

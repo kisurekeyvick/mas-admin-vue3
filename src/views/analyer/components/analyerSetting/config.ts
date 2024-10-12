@@ -12,6 +12,7 @@ export interface IChartLine {
 
 export interface IChartSetting {
     citySort: 'default' | 'highToLow'
+    citySortByYear?: string
     chartLineValue: string[]
     chartLineConfigList: Array<{
         color: string
@@ -22,6 +23,10 @@ export interface IChartSetting {
     }>
     cityList: string[]
     [key: string]: any
+}
+
+export interface IChartSettingRule {
+    citySortByYear: string
 }
 
 /**
@@ -40,7 +45,7 @@ export const getChartLineOption = (): IChartLine[] => ([
  */
 export const getDefaultSetting = ():IChartSetting => {
     return {
-        citySort: 'highToLow',
+        citySort: 'default',
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: []
