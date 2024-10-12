@@ -118,18 +118,11 @@ const { value: loginInfo } = localStorage.get(StorageListEnum.LOGININFO) || {
   },
 };
 
-
 const videoUrL = computed(() => {
-  
 //   const currentUrl = window.location.origin;
 //   return `${currentUrl}/smres/wiki/bgv.mp4`;
-
   return new URL('../../../video/loginBgVideo.mp4', import.meta.url).href;
-
 });
-
-
-
 
 const videoRef = ref<HTMLVideoElement>()
 
@@ -211,7 +204,6 @@ const getLoginUserInfo = () => {
  */
 const onSubmit = () => {
     validate().then(async () => {
-        // localStorage.set(StorageListEnum.TOKEN, "I-am-superman");
         //         /** 登陆成功之后，进行跳转页面 */
         //         loginAfterSkpi(router);
         const { encryptedAesKey, encryptedStr } = getEncryptorInfo(formState.password);
@@ -224,7 +216,6 @@ const onSubmit = () => {
             if (res.code === 0) {
                 const { accessToken, nick_name, user_id } = res.data;
                 localStorage.set(StorageListEnum.TOKEN, accessToken);
-                // debugger
                 // localStorage.set(StorageListEnum.USERINFO, {
                 //     username: nick_name,
                 //     userId: user_id
