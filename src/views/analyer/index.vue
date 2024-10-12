@@ -130,6 +130,7 @@ import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
@@ -139,6 +140,7 @@ import { debug } from 'console';
 import { buildYearsValue } from './config';
 
 /** app Store */
+const chartSettingStore = useChartSettingStore();
 const appStore = useAppStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
 
@@ -229,6 +231,13 @@ const handleYearListChange = (event: any[]) => {
       }).map(item => Number(item))
     };
   }
+
+  /** 【重置】排序年份、默认接口排序 */
+  chartSettingStore.updateAllSetting({
+    ...chartSettingStore.chartSetting,
+    citySortByYear: undefined,
+    citySort: 'default'
+  });
 }
 
 const toggleExpandTree = () => {

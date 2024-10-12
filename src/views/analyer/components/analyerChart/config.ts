@@ -16,20 +16,21 @@ export interface IMetricsData {
         decimal_value: number
         id: string
         year: number
+        useValue?: string
     }>
     [key: string]: any
 }
 
 export interface ITableDataItem {
     cityName: string
-    yearList: Array<{ label: string; value: number }>
+    yearList: Array<{ label: string; value: number | string }>
     [key: string]: any
 }
 
 
 export interface IChartDataItem {
     cityName: string
-    yearList: Array<{ label: string; value: number }>
+    yearList: Array<{ label: string; value: number | string }>
     [key: string]: any
 }
 
@@ -165,7 +166,7 @@ export const formatMetricsData = (resData: IMetricsData[]): {
         const { yearDataList, entityName } = item;
         const yearList = yearDataList.map(i => ({
             label: String(i.year),
-            value: i['decimal_value']
+            value: i['useValue'] || i['decimal_value']
         }));
         const dataItem = {
             cityName: entityName,
@@ -174,9 +175,9 @@ export const formatMetricsData = (resData: IMetricsData[]): {
         };
 
         yearDataList.forEach(yearDataItem => {
-            const { year, decimal_value } = yearDataItem;
+            const { year, decimal_value, useValue } = yearDataItem;
             Object.assign(dataItem, {
-                [year]: decimal_value
+                [year]: useValue || decimal_value
             });
         })
 
@@ -275,8 +276,8 @@ export const getAnalyerChartOption = ({
 
         yearList.forEach(yearInfo => {
             const { label: year, value } = yearInfo;
-            if (yAxisMax < value) {
-                yAxisMax = value;
+            if (yAxisMax < Number(value)) {
+                yAxisMax = Number(value);
             }
 
             if (optionSeriesObj[year]) {

@@ -208,9 +208,23 @@ const viewTypeChangeForChartOrTable = () => {
  */
 const settingChangeForChartOrTable = () => {
   const { 
-    citySort, citySortByYear, 
+    citySort, citySortByYear, tofixNum,
     chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
   let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
+  if (typeof tofixNum === 'number') {
+    /** 存在小数位 */
+    nextRenderData = nextRenderData.map(item => {
+      return {
+        ...item,
+        yearDataList: item.yearDataList.map(year => ({
+          ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
+        }))
+      }
+    });
+  }
+  
+  console.log('nextRenderData', nextRenderData)
+
   if (citySort === 'default') {
     
   } else if (citySort === 'highToLow') {
@@ -223,7 +237,10 @@ const settingChangeForChartOrTable = () => {
   }
 
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
-    chrtRef && chrtRef!.value!.clear();
+    /**
+     * @desc 如果是echart视图，每次重新需渲染，需要调用clear
+     */
+    chrtRef?.value && chrtRef?.value?.clear();
   }
 
   const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
@@ -278,8 +295,14 @@ watch(() => [props.rangeTime, props.category], () => {
  * @desc 加载数据
  */
 const loadData = async () => {
-  /** 重置要隐藏的年 */
+  /** 【重置】要隐藏的年 */
   hiddenYearList.value = [];
+  /** 【重置】排序年份、默认接口排序 */
+  chartSettingStore.updateAllSetting({
+    ...chartSettingStore.chartSetting,
+    citySortByYear: undefined,
+    citySort: 'default'
+  });
   
   return new Promise((resolve, reject) => {
     spinning.value = true;

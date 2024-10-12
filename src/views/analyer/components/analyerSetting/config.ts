@@ -22,6 +22,7 @@ export interface IChartSetting {
         [key: string]: any
     }>
     cityList: string[]
+    tofixNum?: number
     [key: string]: any
 }
 
@@ -48,6 +49,6 @@ export const getDefaultSetting = ():IChartSetting => {
         citySort: 'default',
         chartLineValue: [],
         chartLineConfigList: [],
-        cityList: []
+        cityList: [],
     }
 };
