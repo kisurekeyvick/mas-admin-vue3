@@ -475,12 +475,13 @@ export const getAnalyerChartOption = ({
             ],
             yAxis: [
                 {
-                  type: 'value',
-                  name: `指标${unit ? `(${unit})` : ''}`,
-                  max: Math.ceil(yAxisMax) + 10,
-                  nameTextStyle: {
-                    padding: [0, 0, 0, 12],
-                  }
+                    type: 'value',
+                    name: `指标${unit ? `(${unit})` : ''}`,
+                    //   max: Math.ceil(yAxisMax) + 10,
+                    nameTextStyle: {
+                        padding: [0, 0, 0, 12],
+                    },
+                    interval: 200
                 }
             ],
             /** 【bar的内容】 */
