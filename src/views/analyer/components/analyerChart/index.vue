@@ -75,6 +75,7 @@ import {
 import { debounce } from 'lodash';
 import * as echarts from 'echarts';
 import type { ECharts } from 'echarts';
+import { hexToRgb } from '@/utils/common';
 import apis from '@/api';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
@@ -250,6 +251,7 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
           yearList: isAllYears ? [] : yearList
         }).then(res => {
           if (res.code === 0) {
+            const [r, g, b] = hexToRgb(color);
             const markLine: IReferenceMarkLine = {
               name: label,
               yAxis: res.data,
@@ -258,7 +260,7 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
                     return `${label}：${res.data}`
                   },
                   position: 'insideStartTop',
-                  backgroundColor: color,
+                  backgroundColor: `rgba(${r}, ${g}, ${b}, 0.6)`,
                   color: '#fff',
                   borderColor: '#fff',
                   borderWidth: 1,
