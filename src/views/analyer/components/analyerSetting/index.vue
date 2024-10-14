@@ -24,7 +24,7 @@
       <template v-if="settingModalProps.show">
         <el-drawer
           :model-value="true"
-          width='400px' 
+          width='450px' 
           direction="rtl"
           class="chartSetting-drawer"
           :before-close="handleCloseSettingModal"
@@ -110,10 +110,20 @@
               </template>
               
               <el-divider content-position="left">图表辅助线</el-divider>
+              <div class="setting-alert">
+                <el-alert 
+                  show-icon
+                  type="warning"
+                  description="提示：空值不会参与计算"
+                  :closable="false"
+                />
+              </div>
+
               <el-form-item label="辅助线:">
                 <el-select
                   v-model="settingFormData.chartLineValue" 
                   multiple
+                  :clearable="true"
                   @change="handleChartLineSelect"
                 >
                   <el-option
@@ -139,7 +149,7 @@
                       </template>
 
                       <div class="form-item">
-                        <span class="form-item_label">线条色系:</span>
+                        <span class="form-item_label">颜色:</span>
                         <div class="form-item_value">
                           <!-- <Vue3ColorPicker 
                             v-model:pureColor="config.color"
@@ -149,14 +159,48 @@
                       </div>
 
                       <div class="form-item">
-                        <span class="form-item_label">线条样式:</span>
+                        <span class="form-item_label">样式:</span>
                         <div class="form-item_value">
                           <el-radio-group v-model="config.lineStyle" name="radioGroup">
                             <el-radio value="solid">实线</el-radio>
-                            <el-radio value="dash">虚线</el-radio>
+                            <el-radio value="dashed">虚线</el-radio>
+                            <el-radio value="dotted">点状线</el-radio>
                           </el-radio-group>
                         </div>
                       </div>
+
+                      <div class="form-item">
+                        <span class="form-item_label">是否全局:</span>
+                        <div class="form-item_value">
+                          <el-switch
+                            v-model="config.isAllYears"
+                            active-text="全局(所有年份)"
+                            inactive-text="非全局"
+                          />
+                        </div>
+                      </div>
+
+                      <template v-if="!config.isAllYears">
+                        <div class="form-item">
+                          <span class="form-item_label">年份选择:</span>
+                          <div class="form-item_value">
+                            <el-select
+                              v-model="config.yearList"
+                              clearable
+                              multiple
+                              :clearable="true"
+                              placeholder="请选择需要计算的年份"
+                            >
+                              <el-option
+                                v-for="item in yearOptions"
+                                :key="item.value"
+                                :label="item.label"
+                                :value="item.value"
+                              />
+                            </el-select>
+                          </div>
+                        </div>
+                      </template>
                     </el-card>
                   </div>
                 </template>
@@ -207,6 +251,11 @@ import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './confi
 import type { IChartSetting, IChartSettingRule } from './config';
 import { cloneDeep } from 'lodash';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus'
+
+/**
+ 中位线，重点我跟你说下，就是可以选择范围，全局的指的是所有，近x年，应该是你选择控件实现。
+ 接口是无状态的，只是根据条件查询和计算，返回的是值。可以添加或者删除线，这个前端管理。
+ */
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -343,9 +392,10 @@ const handleChartLineSelect = (value: string[]) => {
       newConfigList.push(target);
     } else {
       const info = chartLineOption.find(item => item.value === key);
+      const { label, value, defaultConfig } = info;
       newConfigList.push({
-        ...info,
-        lineStyle: 'solid',
+        label, value,
+        ...defaultConfig,
         color: generateRandomRGB()
       });
     }

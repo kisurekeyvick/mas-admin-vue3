@@ -84,7 +84,14 @@ const apis = {
       params: query,
     })
   },
-
+  /** 【analyer】辅助线 */
+  getReferenceLine: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/getReferenceLine`,
+      method: 'post',
+      data: data,
+    })
+  },
 
 
 

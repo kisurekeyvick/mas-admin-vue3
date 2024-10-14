@@ -43,6 +43,12 @@ export interface ITableColumn {
     [key: string]: any
 }
 
+export interface IReferenceMarkLine {
+    yAxis: number
+    name: string
+    [key: string]: any
+}
+
 export const localMockData = (rangeTime: number[] = []): {
     elTableColumns: ITableColumn[]
     elTableData: any[]
@@ -238,11 +244,13 @@ export const getAnalyerChartOption = ({
     themeInfo,
     localCityName,
     unit,
+    markLineData
 }: {
     dataList: Array<ITableDataItem>
     themeInfo: IThemeInfo
     localCityName: string
     unit: string
+    markLineData: IReferenceMarkLine[]
 }): {
     chartOption: any,
     yearLegendList: Array<IYearLegendItem>
@@ -327,6 +335,7 @@ export const getAnalyerChartOption = ({
         brightnessRange: 0.05,
         hueRange: 30
     });
+
     console.log('colorList', colorList)
     const seriesList = finalSeriesList.map((item, index) => {
         const { data } = item;
@@ -359,6 +368,11 @@ export const getAnalyerChartOption = ({
                     }
                 }
             }),
+            ...index === 0 && {
+                markLine: {
+                    data: markLineData
+                },
+            },
             itemStyle: {
                 decal: {
                     symbol: 'none'

@@ -79,10 +79,13 @@ import apis from '@/api';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
+import type { IChartLineConfig } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
-import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear } from './config';
+import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
+  IReferenceMarkLine
+} from './config';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
@@ -118,6 +121,13 @@ const chrtRef = ref<ECharts | null>(null)
 const chartDataRef = ref<Array<IChartDataItem>>([]);
 const chartDataYearLegend = ref<Array<IYearLegendItem>>([]);
 const hiddenYearList = ref<number[]>([]);
+const chartLineSettingConfigRef = ref<{
+  configList: IChartLineConfig[]
+  canLoad: boolean
+}>({
+  configList: [],
+  canLoad: false
+});
 
 const listenWhenWindowSizeChange = debounce(() => {
   chrtRef && chrtRef!.value!.resize();
@@ -156,7 +166,7 @@ const toggleChangeYearLegend = (yearLegend: IYearLegendItem) => {
  * @function
  * @desc 绘制图表
  */
-const renderChart = () => {
+const renderChart = async () => {
   if (chartDataRef.value.length === 0) {
     return;
   }
@@ -164,6 +174,13 @@ const renderChart = () => {
   spinning.value = false;
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
   console.log('chartDataRef.value', chartDataRef.value)
+
+  let markLineData: IReferenceMarkLine[] = [];
+  if (chartLineSettingConfigRef.value.canLoad) {
+    chartLineSettingConfigRef.value.canLoad = false;
+    markLineData = await loadReferenceLineData();
+  }
+
   const { chartOption, yearLegendList } = getAnalyerChartOption({
     dataList: filerChartDataByHideYear({
       data: chartDataRef.value,
@@ -171,7 +188,8 @@ const renderChart = () => {
     }),
     themeInfo: appStore.themeInfo,
     localCityName: 'SH',
-    unit: appStore?.appMetricInfo?.unit || ''
+    unit: appStore?.appMetricInfo?.unit || '',
+    markLineData
   });
 
   /** 更新年份图例 */
@@ -212,12 +230,79 @@ const viewTypeChangeForChartOrTable = () => {
 
 /**
  * @function
+ * @desc 加载辅助线数据
+ */
+const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
+  return new Promise((resolve, reject) => {
+    const metricId = props?.category?.id;
+    const promiseAll = chartLineSettingConfigRef.value.configList.map((item: IChartLineConfig, index: number) => {
+      const { yearList, isAllYears, label, color, lineStyle } = item;
+
+      const distanceList = {
+        '0': [10, 10, 10, 10],
+        '1': [50, -30, 50, -30]
+      };
+
+      return new Promise((_resolve) => {
+          apis.getReferenceLine({
+          metricId,
+          referenceType: item.value,
+          yearList: isAllYears ? [] : yearList
+        }).then(res => {
+          if (res.code === 0) {
+            const markLine: IReferenceMarkLine = {
+              name: label,
+              yAxis: res.data,
+              label: {
+                  formatter: (params: any) => {
+                    return `${label}：${res.data}`
+                  },
+                  position: 'insideStartTop',
+                  backgroundColor: color,
+                  color: '#fff',
+                  borderColor: '#fff',
+                  borderWidth: 1,
+                  borderRadius: [4, 4, 4, 4],
+                  padding: [4, 8, 4, 8],
+                  lineHeight: 15,
+                  distance: distanceList[index % 2], //index === 0 ? [10, 10, 10, 10] : [50, -30, 50, -30],
+              },
+              lineStyle: {
+                  /** 线条色系 */
+                  color,
+                  /** 线条宽度 */
+                  width: 2,
+                  /** solid、dashed、dotted */
+                  type: lineStyle,
+              },
+            };
+
+            _resolve(markLine);
+          }
+        });
+      });
+    });
+
+    Promise.all(promiseAll).then((res: IReferenceMarkLine[]) => {
+      resolve(res);
+    });
+  });  
+}
+
+/**
+ * @function
  * @desc 根据设置，更新chat图表或者table
  */
 const settingChangeForChartOrTable = () => {
   const { 
     citySort, citySortByYear, tofixNum,
     chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+  
+  chartLineSettingConfigRef.value = {
+    canLoad: true,
+    configList: cloneDeep(chartLineConfigList)
+  };
+    
   let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
   if (typeof tofixNum === 'number') {
     /** 存在小数位 */
@@ -231,6 +316,7 @@ const settingChangeForChartOrTable = () => {
     });
   }
   
+  console.log('chartLineConfigList', chartLineConfigList)
   console.log('nextRenderData', nextRenderData)
 
   if (citySort === 'default') {
@@ -295,6 +381,17 @@ const debounceReloadData = debounce(() => {
 }, 300)
 
 watch(() => [props.rangeTime, props.category], () => {
+  /** 【重置】缓存的设置项 */
+  chartLineSettingConfigRef.value = {
+    configList: [], canLoad: false
+  };
+  /** 【重置】【设置组件】辅助线、辅助线配置 */
+  chartSettingStore.updateAllSetting({
+    ...chartSettingStore.chartSetting,
+    chartLineValue: [],
+    chartLineConfigList: [],
+  });
+
   debounceReloadData();
 });
 
@@ -305,7 +402,7 @@ watch(() => [props.rangeTime, props.category], () => {
 const loadData = async () => {
   /** 【重置】要隐藏的年 */
   hiddenYearList.value = [];
-  /** 【重置】排序年份、默认接口排序 */
+  /** 【重置】【设置组件】排序年份、默认接口排序 */
   chartSettingStore.updateAllSetting({
     ...chartSettingStore.chartSetting,
     citySortByYear: undefined,

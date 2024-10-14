@@ -10,17 +10,33 @@ export interface IChartLine {
     [key: string]: any
 }
 
+export interface IAssistConfig {
+    value: string
+    label: string
+    defaultConfig: {
+        color: string | undefined
+        lineStyle: 'solid' | 'dashed' | 'dotted'
+        yearList: number[]
+        isAllYears: boolean
+    }
+    [key: string]: any
+}
+
+export interface IChartLineConfig  {
+    value: string
+    label: string
+    color: string | undefined
+    lineStyle: 'solid' | 'dashed' | 'dotted'
+    yearList: number[]
+    isAllYears: boolean
+    [key: string]: any
+}
+
 export interface IChartSetting {
     citySort: 'default' | 'highToLow'
     citySortByYear?: string
     chartLineValue: string[]
-    chartLineConfigList: Array<{
-        color: string
-        lineStyle: 'solid' | 'dash'
-        value: string
-        name: string
-        [key: string]: any
-    }>
+    chartLineConfigList: Array<IChartLineConfig>
     cityList: string[]
     tofixNum?: number
     [key: string]: any
@@ -33,11 +49,22 @@ export interface IChartSettingRule {
 /**
  * @desc 路线配置
  */
-export const getChartLineOption = (): IChartLine[] => ([
-    { label: '平均线', value: 'average', color: undefined },
-    { label: '中位线', value: 'median', color: undefined },
-    { label: '全局', value: 'global', color: undefined },
-    { label: '最新年份', value: 'latest', color: undefined },
+export const getChartLineOption = (): IAssistConfig[] => ([
+    { label: '均值', value: 'mean', defaultConfig: {
+        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+    } },
+    { label: '中位数', value: 'median', defaultConfig: {
+        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+    } },
+    { label: '方差', value: 'variance', defaultConfig: {
+        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+    } },
+    { label: '最大值', value: 'maximum', defaultConfig: {
+        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+    } },
+    { label: '最小值', value: 'minimum', defaultConfig: {
+        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+    } },
 ])
 
 /**
