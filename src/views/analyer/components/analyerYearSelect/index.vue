@@ -14,7 +14,7 @@
                     {{ yearTimeList.join('，') }}
                 </div>
 
-                <span class="yearSelectInput-close" @click="handleClearDateTime">
+                <span class="yearSelectInput-close" @click.stop="handleClearDateTime">
                     <el-icon><CircleClose /></el-icon>
                 </span>
             </template>
@@ -23,13 +23,16 @@
         <el-dialog
             v-model="dateTimeModalProps.show" 
             width='400px' 
-            title="选择时间" 
             @cancel="handleCloseDateTime"
             :show-close="false"
             :close-on-click-modal="false"
             :close-on-press-escape="false"
             :modal-class="'yearSelect-modal ' + props.theme"
         >
+            <template #header>
+                <p class="yearSelect-headTitle">选择时间</p>
+            </template>
+
             <div class="yearSelect-modalBox">
                 <div class="add-btn">
                     <el-button type="primary" @click="handleAddTimeItem">

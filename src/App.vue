@@ -83,6 +83,7 @@ const updateTheme = ({
   setVarStyle('--el-color-primary-light-3', light3)
 
   setVarStyle('--el-button-disabled-bg-color', light3)
+  setVarStyle('--el-button-active-bg-color', light3)
   setVarStyle('--el-button-disabled-border-color', light3)
   setVarStyle('--el-button-hover-border-color', light3)
 }
@@ -191,6 +192,12 @@ body {
 
   .el-button.is-disabled {
     background-color: var(--el-button-hover-bg-color) !important;
+    border-color: var(--el-button-hover-border-color) !important;
+    color: var(--el-button-hover-text-color) !important;
+  }
+
+  .el-button:active {
+    background-color: var(--el-color-primary) !important;
     border-color: var(--el-button-hover-border-color) !important;
     color: var(--el-button-hover-text-color) !important;
   }

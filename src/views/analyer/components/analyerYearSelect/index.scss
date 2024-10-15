@@ -44,42 +44,14 @@
             }
         }
     }
-
-
-
-    // display: grid;
-    // grid-template-columns: 1fr 20px;
-    // grid-gap: 12px;
-
-    // .yearSelect-input {
-    //     width: 200px;
-        
-    //     .select-timeList {
-    //         width: 200px;
-    //         white-space: nowrap;
-    //         text-overflow: ellipsis;
-    //         overflow: hidden;
-    //         text-align: left;
-    //     }
-
-    //     .placeholder-text {
-    //         color: #dcdfe6;
-    //         text-align: left;
-    //     }
-    // }
-
-    // .select-operation  {
-    //     display: flex;
-    //     justify-content: flex-end;
-    //     align-items: center;
-    //     color: #ccccd1;
-    // }
 }
 
 .yearSelect-modal {
-    ::v-deep .el-dialog__header {
+    .yearSelect-headTitle {
         text-align: left;
-        background-color: pink;
+        font-size: 18px;
+        color: #303133;
+        margin-bottom: 0;
     }
 }
 
