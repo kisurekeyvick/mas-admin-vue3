@@ -9,6 +9,6 @@ export const buildYearsValue = (count: number = 0) => {
     const start = new Date(String(yearNum));
     const end = new Date(String(yearNum - count));
     const result = [start, end];
-    console.log('result', result);
+    
     return result;
 }

@@ -1,5 +1,5 @@
 export interface IDateTimeItem {
-    value: string | string[] | undefined
+    value: any
     type: 'range' | 'date'
-    viewValue: string
+    viewValue?: string
 }

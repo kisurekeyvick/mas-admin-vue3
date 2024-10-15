@@ -1,45 +1,40 @@
 <template>
     <div class="analyer-yearSelect" :class="[props.theme]">
-        <div class="yearSelect-input" @click="handleShowDateTime">
-            <template v-if="dateTimeList.length === 0">
-                <span class="placeholder-text">请选择时间</span>
+        <div class="yearSelectInput" @click="handleShowDateTime">
+            <span class="yearSelectInput-calendar">
+                <el-icon><Calendar /></el-icon>
+            </span>
+
+            <template v-if="yearTimeList.length === 0">
+                <span class="yearSelectInput-placeholder">请选择时间</span>
             </template>
 
-            <template v-if="dateTimeList.length > 0">
+            <template v-if="yearTimeList.length > 0">
                 <div class="select-timeList">
-                    <template v-for="(dateTime, index) in dateTimeList.slice(0, 3)" :key="index">
-                        <a-tag >
-                            {{ dateTime.viewValue }}
-                        </a-tag>
-                    </template>
-
-                    <template v-if="dateTimeList.length > 3">
-                        <a-tag >+{{ dateTimeList.length - 3 }}...</a-tag>
-                    </template>
+                    {{ yearTimeList.join('，') }}
                 </div>
-            </template>
-        </div>
-        
-        <div class="select-operation">
-            <template v-if="dateTimeList.length === 0">
-                <down-outlined @click="handleShowDateTime"/>
-            </template>
-            <template v-else>
-                <close-circle-outlined @click="handleClearDateTime"/>
+
+                <span class="yearSelectInput-close" @click="handleClearDateTime">
+                    <el-icon><CircleClose /></el-icon>
+                </span>
             </template>
         </div>
 
-        <a-modal 
-            :visible="dateTimeModalProps.show" 
-            width='600px' 
+        <el-dialog
+            v-model="dateTimeModalProps.show" 
+            width='400px' 
             title="选择时间" 
             @cancel="handleCloseDateTime"
-            :maskClosable="false"
-            :wrapClassName="'yearSelect-modal ' + props.theme"
+            :show-close="false"
+            :close-on-click-modal="false"
+            :close-on-press-escape="false"
+            :modal-class="'yearSelect-modal ' + props.theme"
         >
             <div class="yearSelect-modalBox">
                 <div class="add-btn">
-                    <a-button type="primary" @click="handleAddTimeItem"><plus-outlined />添加时间范围</a-button>
+                    <el-button type="primary" @click="handleAddTimeItem">
+                        添加时间范围
+                    </el-button>
                 </div>
                 
                 <div class="dateTime-list">
@@ -47,30 +42,41 @@
                         <div class="dateTime-list_item" >
                             <div class="item-control">
                                 <template v-if="dateTime.type === 'date'">
-                                    <a-date-picker v-model:value="dateTime.value" picker="year" />
+                                    <el-date-picker
+                                        v-model="dateTime.value"
+                                        type="years"
+                                        placeholder="请选择年份"
+                                        @change="handleYearListChange"
+                                    />
                                 </template>
                                 <template v-else>
-                                    <a-range-picker v-model:value="dateTime.value" picker="year" />
+                                    <el-date-picker
+                                        v-model="dateTime.value"
+                                        type="yearrange"
+                                        start-placeholder="起始年份"
+                                        end-placeholder="结束年份"
+                                        :shortcuts="shortcuts"
+                                        @change="handleYearListChange"
+                                    />
                                 </template>
                             </div>
                             <div class="item-operationList">
                                 <div class="operation-item">
-                                    <a-tooltip placement="top">
-                                        <template #title>
+                                    <el-tooltip effect="dark" placement="top">
+                                        <template #content>
                                             <template v-if="dateTime.type === 'date'">
-                                                <span>切换为时间区域选择</span>
+                                                <span>切换为年份区域选择</span>
                                             </template>
                                             <template v-else>
-                                                <span>切换为日期选择</span>
+                                                <span>切换为年份选择</span>
                                             </template>
                                         </template>
 
                                         <IconFont type="icon-switch" @click="handleSwitchTimeItem(index)"/>
-                                    </a-tooltip>
+                                    </el-tooltip>
                                 </div>
                                 
                                 <div class="operation-item delete">
-                                    
                                     <IconFont type="icon-delete" @click="handleDeleteTimeItem(index)"/>
                                 </div>
                             </div>
@@ -80,29 +86,31 @@
             </div>
 
             <template #footer>
-                <a-button key="back" @click="handleCloseDateTime">取消</a-button>
-                <a-button key="submit" type="primary" :loading="loading" @click="handleSubmitDateTime">提交</a-button>
+                <el-button @click="handleCloseDateTime">取消</el-button>
+                <el-button type="primary" v-loading="loading" @click="handleSubmitDateTime">提交</el-button>
             </template>
-        </a-modal>
+        </el-dialog>
     </div>
 </template>
 <script lang="ts" setup>
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
-import { DownOutlined, CloseCircleOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons-vue';
 import IconFont from '@/components/routerIcon/index';
 import { IDateTimeItem } from './config';
 import { cloneDeep } from 'lodash-es';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { message } from 'ant-design-vue';
+import { buildYearsValue } from '@/views/analyer/config.ts';
+import dayjs from 'dayjs';
 
 /** 传递的参数 */
 const props = defineProps<{
   theme: topMenuEnum
+  data: IDateTimeItem[]
 }>();
 
-const dateTimeList = ref<Array<IDateTimeItem>>([]);
+const yearTimeList = ref<number[]>([]);
 const dateTimeModalProps = ref<{
     show: boolean,
     dateTimeList: Array<IDateTimeItem>
@@ -114,6 +122,22 @@ const dateTimeModalProps = ref<{
 /** emit事件 */
 const emit = defineEmits(['change']);
 
+/** 时间选择器【快捷选项】 */
+const shortcuts = [
+  {
+    text: '今年',
+    value: buildYearsValue(0),
+  },
+  {
+    text: '过去5年',
+    value: buildYearsValue(5),
+  },
+  {
+    text: '过去10年',
+    value: buildYearsValue(10),
+  },
+]
+
 /**
  * @function
  * @desc 添加时间选择
@@ -121,8 +145,7 @@ const emit = defineEmits(['change']);
 const handleAddTimeItem = () => {
     dateTimeModalProps.value.dateTimeList.push({
         value: undefined,
-        type: 'date',
-        viewValue: '',
+        type: 'date'
     })
 }
 
@@ -136,7 +159,6 @@ const handleSwitchTimeItem = (index: number) => {
     const nextType = dateItem.type === 'range' ? 'date' : 'range';
     dateItem.type = nextType;
     dateItem.value = undefined;
-    dateItem.viewValue = '';
     dateTimeModalProps.value.dateTimeList = cloneDeep(modalDateTimeList);
 }
 
@@ -154,9 +176,7 @@ const handleDeleteTimeItem = (index: number) => {
  * @desc 展示时间选择
  */
 const handleShowDateTime = () => {
-    Object.assign(dateTimeModalProps.value, { show: true, 
-        dateTimeList: cloneDeep(dateTimeList.value)
-    });
+    Object.assign(dateTimeModalProps.value, { show: true });
 }
 
 /**
@@ -169,70 +189,55 @@ const handleCloseDateTime = () => {
 
 /**
  * @function
+ * @desc 构建年份数据
+ */
+const getYearList = (dateTimeList: IDateTimeItem[]) => {
+    const yearList = dateTimeList.reduce((pre: number[], cur) => {
+        const { type, value } = cur;
+        if (type === 'date') {
+            const years = value.map(item => Number(dayjs(item).format('YYYY')));
+            pre = pre.concat(years);
+        } else if (type === 'range') {
+            const [start, end] = value;
+            const startYear = Number(dayjs(start).format('YYYY'));
+            const endYear = Number(dayjs(end).format('YYYY'));
+            const years: number[] = [];
+            for(let i = startYear; i <= endYear; i++) {
+                years.push(i);
+            }
+
+            pre = pre.concat(years);
+        }
+
+        return pre;
+    }, []);
+
+    const uniqueYearList = Array.from(new Set(yearList));
+
+    return uniqueYearList;
+}
+
+/**
+ * @function
  * @desc 提交时间范围配置
  */
 const handleSubmitDateTime = () => {
-    const isValid = dateTimeModalProps.value.dateTimeList.every(item => {
-        if (item.type === 'range' && item.value.length > 1) {
-            return true;
-        } else if (item.type === 'date' && item.value) {
-            return true;
-        }
-
-        return false;
-    });
-
+    const isValid = dateTimeModalProps.value.dateTimeList.every(item => item.value.length > 0);
+    console.log('dateTimeModalProps.value.dateTimeList', dateTimeModalProps.value.dateTimeList)
     if (!isValid) {
         message.warning('存在未选择的时间，请继续选择！');
         return;
     }
 
-    const valueList = dateTimeModalProps.value.dateTimeList.map(item => {
-        const { value, type } = item;
-        if (type === 'range') {
-            //@ts-ignore
-            const startTime = value[0].format('YYYY');
-            //@ts-ignore
-            const endTime = value[1].format('YYYY');
-
-            return {
-                type, 
-                value,
-                viewValue: `${startTime} ~ ${endTime}`
-            };
-        } else {
-            //@ts-ignore
-            const timeFormat = value.format('YYYY');
-
-            return {
-                type,
-                value,
-                viewValue: timeFormat
-            };
-        }
-    });
-
-    dateTimeList.value = cloneDeep(valueList);
-
-    const emitDateTimeList = valueList.reduce((pre, cur) => {
-        const { type, value } = cur;
-        if (type === 'range') {
-            pre.push([
-                //@ts-ignore
-                value[0].format('YYYY'), value[1].format('YYYY')
-            ])
-        } else if (type === 'date') {
-            //@ts-ignore
-            pre.push(value.format('YYYY'))
-        }
-
-        return pre;
-    }, []);
+    const uniqueYearList = getYearList(dateTimeModalProps.value.dateTimeList);
+    yearTimeList.value = [...uniqueYearList];
+    console.log('yearTimeList', yearTimeList.value)
     
     emit('change', {
         action: 'yearChange',
         payload: {
-            dateTimeList: emitDateTimeList
+            source: cloneDeep(dateTimeModalProps.value.dateTimeList),
+            actualValue: [...uniqueYearList]
         }
     });
 
@@ -244,7 +249,8 @@ const handleSubmitDateTime = () => {
  * @desc 清空时间
  */
 const handleClearDateTime = () => {
-    dateTimeList.value = [];
+    yearTimeList.value = [];
+    dateTimeModalProps.value.dateTimeList = [];
 
     emit('change', {
         action: 'yearChange',
@@ -253,6 +259,13 @@ const handleClearDateTime = () => {
         }
     });
 }
+
+watch(() => props.data, (data = []) => {
+    console.log('监听到数据data', data)
+
+    yearTimeList.value = getYearList(data);
+    dateTimeModalProps.value.dateTimeList = data;
+}, { immediate: true });
 </script>
 <script lang="ts">
 export default { name: 'AnalyerYearSelect' };

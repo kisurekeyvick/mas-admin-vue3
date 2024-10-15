@@ -30,7 +30,6 @@ export interface TreeNode {
  * @returns 
  */
 export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
-    console.log('nice fish')
     const nextList: TreeNode[] = list.filter(item => !item.parentId).map(item => {
         return {
             ...item,

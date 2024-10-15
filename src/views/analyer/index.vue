@@ -11,12 +11,17 @@
         >
           <div class="analyer-center_content" @click="handleHideAnalyerTree">
             <div class="content-config">
-              <el-date-picker
+              <AnalyerYearSelect 
+                :data="yearList.source"
+                :theme="themeInfo.theme"
+                @change="handleAnalyerYearSelectChange"
+              />
+              <!-- <el-date-picker
                 v-model="yearList.source"
                 type="years"
                 placeholder="请选择年份"
                 @change="handleYearListChange"
-              />
+              /> -->
 
               <!-- <el-date-picker
                 v-model="yearList.source"
@@ -166,13 +171,12 @@ const { query } = router.currentRoute.value;
 console.log('query', query)
 
 /** 时间范围 */
-const dateTimeList = ref<Array<IDateTimeItem>>([]);
-const formatRangeTimeList = ref<number[]>([]);
+// const dateTimeList = ref<Array<IDateTimeItem>>([]);
 const yearList = ref<{
-  source: any,
+  source: IDateTimeItem[],
   actualValue: number[]
 }>({
-  source: [new Date()],
+  source: [{ value: [new Date()], type: 'date' }],
   actualValue: [Number(dayjs().format('YYYY'))]
 });
 
@@ -217,28 +221,49 @@ const handleTreeSelect = (resData: any) => {
  * @function
  * @desc 年份选择发生变化
  */
-const handleYearListChange = (event: any[]) => {
-  if (!event) {    
+const handleAnalyerYearSelectChange = (event) => {
+  const { action, payload } = event;
+  if (action === 'yearChange') {
     yearList.value = {
-      source: event,
-      actualValue: []
+      source: payload.source,
+      actualValue: payload.actualValue
     };
-  } else {
-    yearList.value = {
-      source: event,
-      actualValue: event.map(item => {
-        return dayjs(item).format('YYYY')
-      }).map(item => Number(item))
-    };
-  }
 
-  /** 【重置】排序年份、默认接口排序 */
-  chartSettingStore.updateAllSetting({
-    ...chartSettingStore.chartSetting,
-    citySortByYear: undefined,
-    citySort: 'default'
-  });
+    /** 【重置】排序年份、默认接口排序 */
+    chartSettingStore.updateAllSetting({
+      ...chartSettingStore.chartSetting,
+      citySortByYear: undefined,
+      citySort: 'default'
+    });
+  }
 }
+
+/**
+ * @function
+ * @desc 年份选择发生变化
+ */
+// const handleYearListChange = (event: any[]) => {
+//   if (!event) {    
+//     yearList.value = {
+//       source: event,
+//       actualValue: []
+//     };
+//   } else {
+//     yearList.value = {
+//       source: event,
+//       actualValue: event.map(item => {
+//         return dayjs(item).format('YYYY')
+//       }).map(item => Number(item))
+//     };
+//   }
+
+//   /** 【重置】排序年份、默认接口排序 */
+//   chartSettingStore.updateAllSetting({
+//     ...chartSettingStore.chartSetting,
+//     citySortByYear: undefined,
+//     citySort: 'default'
+//   });
+// }
 
 const toggleExpandTree = () => {
   analyerTreeVisible.value = !analyerTreeVisible.value

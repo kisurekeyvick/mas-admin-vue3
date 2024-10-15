@@ -226,8 +226,6 @@ const loadTreeDataRecord = ref<{
  */
 const isTreeNodeSelectByAppStore = (curNode: TreeNode, 
   matchFields: 'firstCategoryNode' | 'secondCategoryNode' | 'indicator') => {
-  console.log('触发更新选则')
-
   const selectedTreeNode = appStore?.selectedTreeNodeInfo?.[matchFields];
   if (!selectedTreeNode) {
     return false;
@@ -465,7 +463,6 @@ const loadMcsCategoryList = () => {
           isLoading: false
         };
         
-        console.log('list数据结果', list)
         treeList.value = list;
 
         /** 默认选中 */

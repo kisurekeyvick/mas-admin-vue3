@@ -131,11 +131,11 @@ const chartLineSettingConfigRef = ref<{
 });
 
 const listenWhenWindowSizeChange = debounce(() => {
-  chrtRef && chrtRef!.value!.resize();
+  chrtRef?.value && chrtRef!.value!.resize();
 }, 500);
 
 const debounceRenderChart = debounce(() => {
-  chrtRef && chrtRef!.value!.clear();
+  chrtRef?.value && chrtRef!.value!.clear();
   renderChart();
 }, 500);
 
@@ -317,9 +317,6 @@ const settingChangeForChartOrTable = () => {
       }
     });
   }
-  
-  console.log('chartLineConfigList', chartLineConfigList)
-  console.log('nextRenderData', nextRenderData)
 
   if (citySort === 'default') {
     
@@ -367,7 +364,7 @@ watch(() => appStore.themeInfo, (value) => {
 watch(() => props.treeVisible, () => {
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => {
-      chrtRef && chrtRef!.value!.resize();
+      chrtRef?.value && chrtRef!.value!.resize();
     }, 50)
   }
 })
@@ -432,8 +429,6 @@ const loadData = async () => {
         })
     }).then(res => {
         if (res.code === 0) {
-          console.log('接口获取的值数据', res.data)
-
           /** 将图表数据存储到全局 */
           appStore.updateAppChartData(res.data);
           const resData = res.data as IMetricsData[];

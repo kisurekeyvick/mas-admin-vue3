@@ -2,48 +2,91 @@
 @import '@/assets/style/analyerTheme.scss';
 
 .analyer-yearSelect {
-    border: 1px solid #000;
+    border: 1px solid #dcdfe6;
     padding: 6px 12px;
     border-radius: 4px;
     cursor: pointer;
-    display: grid;
-    grid-template-columns: 1fr 20px;
-    grid-gap: 12px;
+    width: 270px;
 
-    .yearSelect-input {
-        width: 200px;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        text-align: left;
+    .yearSelectInput {
+        display: grid;
+        grid-template-columns: 20px 1fr 20px;
+        align-items: center;
 
-        .placeholder-text {
-            color: #ccccd1;
+        &-calendar {
+            margin: 3px 8px 0 0;
+            color: #aeb1b8;
+        }
+
+        &-placeholder {
+            color: #dcdfe6;
             text-align: left;
         }
-    }
 
-    .select-operation  {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        color: #ccccd1;
-    }
-
-    &:hover {
-        .placeholder-text {
-            color: $yellowColor;
+        .select-timeList {
+            // width: 200px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            text-align: left;
+            color: #606266;
         }
 
-        .select-operation  {
-            color: $yellowColor;
+        &-close {
+            opacity: 0;
+            color: #aeb1b8;
+            margin-top: 5px;
         }
+
+        &:hover {
+            .yearSelectInput-close {
+                opacity: 1;
+            }
+        }
+    }
+
+
+
+    // display: grid;
+    // grid-template-columns: 1fr 20px;
+    // grid-gap: 12px;
+
+    // .yearSelect-input {
+    //     width: 200px;
+        
+    //     .select-timeList {
+    //         width: 200px;
+    //         white-space: nowrap;
+    //         text-overflow: ellipsis;
+    //         overflow: hidden;
+    //         text-align: left;
+    //     }
+
+    //     .placeholder-text {
+    //         color: #dcdfe6;
+    //         text-align: left;
+    //     }
+    // }
+
+    // .select-operation  {
+    //     display: flex;
+    //     justify-content: flex-end;
+    //     align-items: center;
+    //     color: #ccccd1;
+    // }
+}
+
+.yearSelect-modal {
+    ::v-deep .el-dialog__header {
+        text-align: left;
+        background-color: pink;
     }
 }
 
 .yearSelect-modalBox {
     .add-btn {
         margin: 0 0 12px;
+        text-align: left;
     }
 
     .dateTime-list {
@@ -56,6 +99,10 @@
             border-top: 1px solid #f0f0f0;
             display: grid;
             grid-template-columns: 1fr 60px;
+
+            .item-control {
+                text-align: left;
+            }
 
             .item-operationList {
                 display: flex;
@@ -76,50 +123,6 @@
 }
 
 /* 主题配置 */
-.analyer-yearSelect {
-    &.COMET {
-        .placeholder-text,
-        .select-operation {
-            color: $cometColor;
-        }
-
-        .select-timeList {
-            .ant-tag {
-                border-color: $rgbaCometColor;
-                color: $cometColor;
-            }
-        }
-    }
-
-    &.CAMET {
-        .placeholder-text,
-        .select-operation {
-            color: $cametColor;
-        }
-
-        .select-timeList {
-            .ant-tag {
-                border-color: $rgbaCametColor;
-                color: $cametColor;
-            }
-        }
-    }
-
-    &.SHARE {
-        .placeholder-text,
-        .select-operation {
-            color: $shareColor;
-        }
-
-        .select-timeList {
-            .ant-tag {
-                border-color: $rgbaShareColor;
-                color: $shareColor;
-            }
-        }
-    }
-}
-
 .yearSelect-modal {
     &.COMET{
         .item-operationList {
