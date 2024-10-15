@@ -161,10 +161,10 @@
                       <div class="form-item">
                         <span class="form-item_label">样式:</span>
                         <div class="form-item_value">
-                          <el-radio-group v-model="config.lineStyle" name="radioGroup">
-                            <el-radio value="solid">实线</el-radio>
-                            <el-radio value="dashed">虚线</el-radio>
-                            <el-radio value="dotted">点状线</el-radio>
+                          <el-radio-group v-model="config.lineStyle" name="radioGroup" size="small">
+                            <el-radio-button label="实线" value="solid" />
+                            <el-radio-button label="虚线" value="dashed" />
+                            <el-radio-button label="点状线" value="dotted" />
                           </el-radio-group>
                         </div>
                       </div>
