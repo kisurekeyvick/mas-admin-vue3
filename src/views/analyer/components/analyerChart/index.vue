@@ -385,7 +385,6 @@ const initChartConfigData = () => {
  * @desc 监听图表视图展示类型发生变化
  */
  watch(() => appStore.appChatViewType, (value) => {
-  console.log('【appChatViewType】', 'appChatViewType发生变化')
   viewTypeChangeForChartOrTable();
 });
 
@@ -396,7 +395,6 @@ const initChartConfigData = () => {
 // })
 
 watch(() => props.treeVisible, () => {
-  console.log('【treeVisible】', 'treeVisible发生变化')
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => {
       chrtRef?.value && chrtRef!.value!.resize();
@@ -409,13 +407,11 @@ watch(() => chartSettingStore.chartSetting, () => {
 });
 
 watch(() => appStore.themeInfo, (value) => {
-  console.log('主题发生变化，触发重新渲染，并等待tree加载完成之后，再次渲染图表')
   spinning.value = true;
   initChartConfigData();
 });
 
 watch(() => [props.rangeTime, props.category], () => {
-  console.log('【rangeTime】【category】发生变化')
   initChartConfigData();
   debounceReloadData();
 });
