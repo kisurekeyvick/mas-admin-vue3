@@ -1,3 +1,5 @@
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+
 export const enum chatViewTypeEnum {
     TABLE = 'TABLE',
     CHART = 'CHART',
@@ -17,6 +19,7 @@ export interface IAssistConfig {
         color: string | undefined
         lineStyle: 'solid' | 'dashed' | 'dotted'
         yearList: number[]
+        yearSource: IDateTimeItem[]
         isAllYears: boolean
     }
     [key: string]: any
@@ -28,6 +31,7 @@ export interface IChartLineConfig  {
     color: string | undefined
     lineStyle: 'solid' | 'dashed' | 'dotted'
     yearList: number[]
+    yearSource: IDateTimeItem[]
     isAllYears: boolean
     [key: string]: any
 }
@@ -51,19 +55,19 @@ export interface IChartSettingRule {
  */
 export const getChartLineOption = (): IAssistConfig[] => ([
     { label: '均值', value: 'mean', defaultConfig: {
-        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+        color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
     { label: '中位数', value: 'median', defaultConfig: {
-        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+        color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
     { label: '方差', value: 'variance', defaultConfig: {
-        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+        color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
     { label: '最大值', value: 'maximum', defaultConfig: {
-        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+        color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
     { label: '最小值', value: 'minimum', defaultConfig: {
-        color: undefined, lineStyle: 'solid', yearList: [], isAllYears: true
+        color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
 ])
 

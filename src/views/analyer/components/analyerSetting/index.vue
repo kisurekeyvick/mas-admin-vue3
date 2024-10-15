@@ -184,7 +184,14 @@
                         <div class="form-item">
                           <span class="form-item_label">年份选择:</span>
                           <div class="form-item_value">
-                            <el-select
+                            <AnalyerYearSelect 
+                              size="small"
+                              :validYears="validYears"
+                              :data="config.yearSource"
+                              @change="handleAssistLineYearSelectChange($event, config)"
+                            />
+
+                            <!-- <el-select
                               v-model="config.yearList"
                               clearable
                               multiple
@@ -197,7 +204,7 @@
                                 :label="item.label"
                                 :value="item.value"
                               />
-                            </el-select>
+                            </el-select> -->
                           </div>
                         </div>
                       </template>
@@ -250,6 +257,7 @@ import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
 import type { IChartSetting, IChartSettingRule } from './config';
 import { cloneDeep } from 'lodash';
+import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus'
 
 /**
@@ -267,6 +275,7 @@ const chartLineOption = getChartLineOption();
 const cityListOptions = ref<Array<{
   value: string; label: string
 }>>([]);
+const validYears = ref<number[]>([])
 const yearOptions = ref<Array<{
   value: string; label: string
 }>>([]);
@@ -380,6 +389,19 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
 
 /**
  * @function
+ * @desc 完成年份选择
+ */
+const handleAssistLineYearSelectChange = (event, config) => {
+  if (event.action === 'yearChange') {
+    const { payload } = event;
+    const { actualValue, source } = payload;
+    config.yearList = [...actualValue];
+    config.yearSource = cloneDeep(source);
+  }
+}
+
+/**
+ * @function
  * @desc 选择图表线条之后展示对应的配置
  */
 const handleChartLineSelect = (value: string[]) => {
@@ -471,6 +493,7 @@ const updateFormDataCityList = () => {
     yearOptions.value = chartDataItem['yearDataList'].map(item => (
       { label: `${item.year}年`, value: item.year }
     ));
+    validYears.value = chartDataItem['yearDataList'].map(item => item.year);
   }
 
   /** 更新设置缓存 */

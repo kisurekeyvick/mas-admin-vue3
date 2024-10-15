@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-yearSelect" :class="[props.theme]">
+    <div class="analyer-yearSelect" :class="[props.theme, props.size]">
         <div class="yearSelectInput" @click="handleShowDateTime">
             <span class="yearSelectInput-calendar">
                 <el-icon><Calendar /></el-icon>
@@ -111,6 +111,8 @@ import dayjs from 'dayjs';
 const props = defineProps<{
   theme: topMenuEnum
   data: IDateTimeItem[]
+  validYears: number[]
+  size: string
 }>();
 
 const yearTimeList = ref<number[]>([]);
@@ -249,6 +251,23 @@ const handleSubmitDateTime = () => {
 
 /**
  * @function
+ * @desc 禁用日期
+ */
+const disableData = (value) => {
+    if (!props?.validYears) {
+        return false
+    }
+
+    if (Array.isArray(props?.validYears) && props?.validYears.length > 0) {
+        const valueYear = Number(dayjs(value).format('YYYY'));
+        return !props.validYears.includes(valueYear);
+    }
+
+    return false;
+}
+
+/**
+ * @function
  * @desc 清空时间
  */
 const handleClearDateTime = () => {
@@ -264,8 +283,6 @@ const handleClearDateTime = () => {
 }
 
 watch(() => props.data, (data = []) => {
-    console.log('监听到数据data', data)
-
     yearTimeList.value = getYearList(data);
     dateTimeModalProps.value.dateTimeList = data;
 }, { immediate: true });

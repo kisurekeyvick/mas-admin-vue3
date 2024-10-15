@@ -3,15 +3,19 @@
 
 .analyer-yearSelect {
     border: 1px solid #dcdfe6;
-    padding: 6px 12px;
+    padding: 6px 8px;
     border-radius: 4px;
     cursor: pointer;
-    width: 270px;
+    width: 100%;
+
+    &.small {
+       padding: 0px 8px;     
+    }
 
     .yearSelectInput {
         display: grid;
         grid-template-columns: 20px 1fr 20px;
-        align-items: center;
+        align-items: center;   
 
         &-calendar {
             margin: 3px 8px 0 0;
