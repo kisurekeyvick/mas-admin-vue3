@@ -296,6 +296,7 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
  * @desc 根据设置，更新chat图表或者table
  */
 const settingChangeForChartOrTable = () => {
+  console.log('【chartSetting】', 'chartSetting发生变化')
   const { 
     citySort, citySortByYear, tofixNum,
     chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
@@ -348,20 +349,54 @@ const settingChangeForChartOrTable = () => {
   viewTypeChangeForChartOrTable();
 }
 
+
+const debounceReloadData = debounce(() => {
+  loadData();
+  /** 如果是图表类型，则重新渲染图表 */
+  appStore.appChatViewType === chatViewTypeEnum.CHART && renderChart();
+}, 300)
+
+/**
+ * @function
+ * @desc 初始化图表配置信息
+ */
+const initChartConfigData = () => {
+  /** 【重置】年份图例 */
+  chartDataYearLegend.value = [];
+  /** 【重置】指标标题信息(unit、appChartTitle等参数信息) */
+  appStore.updateAppMetricInfo(null);
+  /** 【重置】缓存的设置项 */
+  chartLineSettingConfigRef.value = {
+    configList: [], canLoad: false
+  };
+  /** 【重置】【设置组件】辅助线、辅助线配置 */
+  chartSettingStore.updateAllSettingByLocalStorage({
+    ...chartSettingStore.chartSetting,
+    chartLineValue: [],
+    chartLineConfigList: [],
+  });
+
+  elTableColumnsRef.value = [];
+  elTableDataRef.value = [];
+  chartDataRef.value = [];
+}
+
 /**
  * @desc 监听图表视图展示类型发生变化
  */
-watch(() => appStore.appChatViewType, (value) => {
+ watch(() => appStore.appChatViewType, (value) => {
+  console.log('【appChatViewType】', 'appChatViewType发生变化')
   viewTypeChangeForChartOrTable();
 });
 
-watch(() => appStore.themeInfo, (value) => {
-  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
-    setTimeout(() => { renderChart(); }, 500);
-  }
-})
+// watch(() => appStore.themeInfo, (value) => {
+//   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+//     setTimeout(() => { renderChart(); }, 500);
+//   }
+// })
 
 watch(() => props.treeVisible, () => {
+  console.log('【treeVisible】', 'treeVisible发生变化')
   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => {
       chrtRef?.value && chrtRef!.value!.resize();
@@ -373,24 +408,15 @@ watch(() => chartSettingStore.chartSetting, () => {
   settingChangeForChartOrTable();
 });
 
-const debounceReloadData = debounce(() => {
-  loadData();
-  /** 如果是图表类型，则重新渲染图表 */
-  appStore.appChatViewType === chatViewTypeEnum.CHART && renderChart();
-}, 300)
+watch(() => appStore.themeInfo, (value) => {
+  console.log('主题发生变化，触发重新渲染，并等待tree加载完成之后，再次渲染图表')
+  spinning.value = true;
+  initChartConfigData();
+});
 
 watch(() => [props.rangeTime, props.category], () => {
-  /** 【重置】缓存的设置项 */
-  chartLineSettingConfigRef.value = {
-    configList: [], canLoad: false
-  };
-  /** 【重置】【设置组件】辅助线、辅助线配置 */
-  chartSettingStore.updateAllSetting({
-    ...chartSettingStore.chartSetting,
-    chartLineValue: [],
-    chartLineConfigList: [],
-  });
-
+  console.log('【rangeTime】【category】发生变化')
+  initChartConfigData();
   debounceReloadData();
 });
 
@@ -402,7 +428,7 @@ const loadData = async () => {
   /** 【重置】要隐藏的年 */
   hiddenYearList.value = [];
   /** 【重置】【设置组件】排序年份、默认接口排序 */
-  chartSettingStore.updateAllSetting({
+  chartSettingStore.updateAllSettingByLocalStorage({
     ...chartSettingStore.chartSetting,
     citySortByYear: undefined,
     citySort: 'default'

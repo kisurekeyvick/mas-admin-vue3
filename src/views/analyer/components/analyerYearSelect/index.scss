@@ -5,7 +5,6 @@
     border: 1px solid #dcdfe6;
     padding: 6px 8px;
     border-radius: 4px;
-    cursor: pointer;
     width: 100%;
 
     &.small {
@@ -15,7 +14,8 @@
     .yearSelectInput {
         display: grid;
         grid-template-columns: 20px 1fr 20px;
-        align-items: center;   
+        align-items: center;
+        cursor: pointer;   
 
         &-calendar {
             margin: 3px 8px 0 0;

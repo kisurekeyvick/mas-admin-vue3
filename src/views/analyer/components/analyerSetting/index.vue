@@ -258,7 +258,9 @@ import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './confi
 import type { IChartSetting, IChartSettingRule } from './config';
 import { cloneDeep } from 'lodash';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
-import type { ComponentSize, FormInstance, FormRules } from 'element-plus'
+import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
+import { StorageListEnum } from '@/utils/enums/storage';
+import { localStorage } from '@/utils/storage/index';
 
 /**
  中位线，重点我跟你说下，就是可以选择范围，全局的指的是所有，近x年，应该是你选择控件实现。
@@ -499,7 +501,7 @@ const updateFormDataCityList = () => {
   /** 更新设置缓存 */
   const nextChartSetting = chartSettingStore.chartSetting;
   nextChartSetting.cityList = appStore.appChartData.map(i => i.entityName);
-  chartSettingStore.updateAllSetting(nextChartSetting);
+  chartSettingStore.updateAllSettingByLocalStorage(nextChartSetting);
 }
 
 watch(() => appStore.appChartData, () => {

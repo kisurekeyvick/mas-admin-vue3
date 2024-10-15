@@ -142,7 +142,8 @@ import { defaultYearsCount } from '@/views/analyer/components/analyerChart/confi
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import dayjs from 'dayjs';
 import { debug } from 'console';
-import { buildYearsValue } from './config';
+import { buildYearsValue, getDefaultYearList } from './config';
+import type { IYearList } from './config';
 
 /** app Store */
 const chartSettingStore = useChartSettingStore();
@@ -172,13 +173,7 @@ console.log('query', query)
 
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
-const yearList = ref<{
-  source: IDateTimeItem[],
-  actualValue: number[]
-}>({
-  source: [{ value: [new Date()], type: 'date' }],
-  actualValue: [Number(dayjs().format('YYYY'))]
-});
+const yearList = ref<IYearList>(getDefaultYearList());
 
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
@@ -204,6 +199,11 @@ const analyerTreeVisible = ref<boolean>(true);
 const handleSearchChange = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
+  } else if (resData.action === 'topMenu') {
+    const { menu } = resData.payload;
+    /** 【重置】快速查询，选择的category */
+    searchCategory.value = null;
+    yearList.value = getDefaultYearList();
   }
 }
 

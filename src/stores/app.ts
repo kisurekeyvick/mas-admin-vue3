@@ -156,7 +156,12 @@ export const useAppStore = defineStore('app', () => {
 
     /** Metric信息 */
     const appMetricInfo = ref<IMetricInfo | null>(null)
-    function updateAppMetricInfo(metricInfo: IMetricInfo) {
+    function updateAppMetricInfo(metricInfo: IMetricInfo | null) {
+        if (!metricInfo) {
+            appMetricInfo.value = metricInfo;
+            return;
+        }
+
         const { metricName, unit } = metricInfo || {};
         appMetricInfo.value = {
             ...metricInfo,

@@ -1,4 +1,5 @@
 import dayjs from "dayjs"
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 
 /**
  * @function
@@ -11,4 +12,16 @@ export const buildYearsValue = (count: number = 0) => {
     const result = [start, end];
     
     return result;
+}
+
+export interface IYearList {
+    source: IDateTimeItem[],
+    actualValue: number[]
+}
+
+export const getDefaultYearList = (): IYearList => {
+    return {
+        source: [{ value: [new Date()], type: 'date' }],
+        actualValue: [Number(dayjs().format('YYYY'))]
+    }
 }

@@ -542,9 +542,13 @@ watch(() => appStore.selectedTreeNodeInfo, (selectedTreeNodeInfo) => {
   }
 })
 
-onMounted(() => {
+watch(() => props.theme, () => {
   loadMcsCategoryList();
-})
+}, { immediate: true });
+
+// onMounted(() => {
+//   loadMcsCategoryList();
+// })
 </script>
 <script lang="ts">
 export default { name: 'AnalyerTree' };

@@ -336,7 +336,6 @@ export const getAnalyerChartOption = ({
         hueRange: 30
     });
 
-    console.log('colorList', colorList)
     const seriesList = finalSeriesList.map((item, index) => {
         const { data } = item;
         return {
@@ -400,9 +399,6 @@ export const getAnalyerChartOption = ({
             },
         }
     })
-
-    console.log('optionSeriesObj', optionSeriesObj)
-    console.log('finalSeriesList', seriesList)
 
     /** 年份图例信息 */
     const yearLegendList = Object.keys(optionSeriesObj).map((year, index) => {
