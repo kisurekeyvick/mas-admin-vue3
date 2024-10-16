@@ -6,6 +6,9 @@ export interface ICategoryItem {
     metricCode: string
     metricName: string
     select?: boolean
+    isFinancial: boolean
+    isDerived: boolean
+    isLine: boolean
 }
 
 export interface TreeNode {

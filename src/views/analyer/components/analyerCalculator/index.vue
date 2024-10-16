@@ -96,6 +96,7 @@ const props = defineProps<{
     id?: string
     width?: string
     yearList: string
+    PPPMetric: string
 }>();
 
 const dialogFormVisible = ref<boolean>(true);
@@ -206,22 +207,18 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
  */
 const loadListMultiMetricsData = () => {
     loading.value = true;
-    const yearList= props.yearList.length === 0 ? buildYearsValue(5) : props.yearList;
+    const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5);
     console.log('yearList', yearList)
     console.log('appStore.appChartData', appStore.appChartData)
     const metricIdList = appStore.appChartData.map(item => item.metricId);
     apis.getListMultiMetricsData({
         yearList, metricIdList
     }).then(res => {
-        console.log('数据信息', res)
+        console.log('查询多个指标数据(用于计算器)', res)
     }).finally(() => {
         loading.value = false;
     });
 }
-
-watch(() => appStore.appChartData, () => {
-    loadListMultiMetricsData()
-}, { immediate: true })
 
 /**
  * @function
@@ -245,6 +242,7 @@ const renderCalculator = () => {
 }
 
 onMounted(() => {
+    loadListMultiMetricsData();
 });
 </script>
 <script lang="ts">

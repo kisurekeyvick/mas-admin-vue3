@@ -50,6 +50,7 @@
               </div>
               <AnalyerSetting 
                 :theme="themeInfo.theme"
+                :PPPMetricList="PPPMetricList"
                 @change="handleSettingChange"
               />
             </div>
@@ -113,6 +114,7 @@
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
+            :PPPMetric="selectedPPPMetric"
             :theme="themeInfo.theme"
             :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
@@ -140,6 +142,7 @@ import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
 import dayjs from 'dayjs';
 import { debug } from 'console';
 import { buildYearsValue, getDefaultYearList } from './config';
@@ -174,6 +177,12 @@ console.log('query', query)
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
 const yearList = ref<IYearList>(getDefaultYearList());
+
+/** ppp货币转换信息列表 */
+const PPPMetricList = ref<Array<{
+  label: string; value: string; info: IPPPMetricListItem
+}>>([])
+const selectedPPPMetric = ref<string>('');
 
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
@@ -299,13 +308,18 @@ const handleHideAnalyerTree = () => {
 
 /**
  * @function
- * @desc 图标设置发生变化
+ * @desc 全局设置发生变化回调
  */
 const handleSettingChange = (data: any) => {
   const { action, payload } = data;
-  if (action === 'chartViewChange') {
-    /** 图表视图发生变化 */
+  // if (action === 'chartViewChange') {
+  //   /** 图表视图发生变化 */
+  //   console.log('payload', payload)
+  // } else   
+  if (action === 'submit') {
     console.log('payload', payload)
+    const { PPPMetric } = payload;
+    selectedPPPMetric.value = PPPMetric;
   }
 }
 
@@ -348,11 +362,33 @@ const handleWikiSearch = () => {
 
 }
 
+/**
+ * @function
+ * 查出所有货币购买力平价参数指标信息(COMET ONLY!)
+ * @desc 加载PPP数据
+ */
+const loadPPPMetrics = () => {
+  apis.getListPPPMetrics().then(res => {
+    if (res.code === 0) {
+      PPPMetricList.value = res.data.map(item => {
+        return {
+          label: item.metricName,
+          value: item.metricCode,
+          info: item
+        };
+      });
+
+      console.log('PPPMetricList.value', PPPMetricList.value)
+    }
+  });
+}
+
 watch(() =>appStore.themeInfo, (info) => {
   themeInfo.value = info;
 });
 
 onMounted(() => {
+  loadPPPMetrics();
 });
 </script>
 <script lang="ts">

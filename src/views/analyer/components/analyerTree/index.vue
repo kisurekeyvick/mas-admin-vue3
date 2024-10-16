@@ -464,6 +464,7 @@ const loadMcsCategoryList = () => {
         };
         
         treeList.value = list;
+        console.log('list-tree', list)
 
         /** 默认选中 */
         selectTargetIndicator(list[0]);

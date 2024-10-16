@@ -212,6 +212,23 @@
                   </div>
                 </template>
               </div>
+
+              <el-divider content-position="left">其他</el-divider>
+              <template v-if="showCurrencyConfig">
+                <el-form-item label="货币换算:">
+                  <el-select
+                    v-model="settingFormData.PPPMetric" 
+                    :clearable="true"
+                  >
+                    <el-option
+                      v-for="item in PPPMetricList"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+                </el-form-item>
+              </template>
             </el-form>
           </div>
 
@@ -255,7 +272,7 @@ import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './config';
-import type { IChartSetting, IChartSettingRule } from './config';
+import type { IChartSetting, IChartSettingRule, IPPPMetricListItem } from './config';
 import { cloneDeep } from 'lodash';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
@@ -270,6 +287,7 @@ import { localStorage } from '@/utils/storage/index';
 /** 传递的参数 */
 const props = defineProps<{
   theme: topMenuEnum
+  PPPMetricList: Array<{ label: string; value: string; info: IPPPMetricListItem }>
 }>();
 
 /** 配置图表线条选项 */
@@ -312,6 +330,24 @@ const deleteDialog = ref<{
   show: false, config: null, configIndex: 0
 });
 
+/**
+ * @desc 只有COMET，并且isFinancial为true情况下，才会展示货币配置
+ */
+const showCurrencyConfig = computed(() => {
+  return true;
+  
+  // if (props.theme !== topMenuEnum.COMET) {
+  //   return false;
+  // }
+
+  // if (!appStore.appMetricInfo) {
+  //   return false;
+  // }
+
+  // const { isFinancial } = appStore.appMetricInfo;
+  // return isFinancial || false;
+});
+
 /** emit事件 */
 const emit = defineEmits(['change']);
 
@@ -324,11 +360,10 @@ const handleChangeChatView = () => {
     chatViewTypeEnum.TABLE : chatViewTypeEnum.CHART;
   appStore.updateChatViewType(nextChatViewType);
   chatViewType.value = nextChatViewType;
-
-  emit('change', {
-      action: 'chartViewChange',
-      payload: chatViewType
-  });
+  // emit('change', {
+  //     action: 'chartViewChange',
+  //     payload: chatViewType
+  // });
 }
 
 /**
@@ -385,6 +420,11 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
       handleCloseSettingModal();
       console.log('settingFormData.value????', settingFormData.value)
       chartSettingStore.updateAllSetting(settingFormData.value);
+
+      emit('change', {
+        action: 'submit',
+        payload: cloneDeep(settingFormData.value)
+      });
     }
   });
 }

@@ -92,7 +92,14 @@ const apis = {
       data: data,
     })
   },
-
+  /** 【analyer】查出所有货币购买力平价参数指标信息(COMET ONLY!) */
+  getListPPPMetrics: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/listPPPMetrics`,
+      method: 'get',
+      params: query,
+    })
+  },
 
 
 

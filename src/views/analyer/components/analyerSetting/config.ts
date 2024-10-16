@@ -43,6 +43,7 @@ export interface IChartSetting {
     chartLineConfigList: Array<IChartLineConfig>
     cityList: string[]
     tofixNum?: number
+    PPPMetric?: string
     [key: string]: any
 }
 
@@ -81,5 +82,24 @@ export const getDefaultSetting = ():IChartSetting => {
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: [],
+        PPPMetric: ''
     }
 };
+
+export interface IPPPMetricListItem {
+    categoryId: string
+    categoryName: any
+    defaultDecimalPlaces: any
+    id: string
+    isDerived: boolean
+    isFinancial: boolean
+    isLine: string
+    metricCode: string
+    metricName: string
+    relatedTermId: any
+    relatedTermName: any
+    sortOrder: number
+    source: 'COMET' | 'CAMET' | 'SHARE'
+    unit: string
+    [key: string]: any
+}
