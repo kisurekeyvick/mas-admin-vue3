@@ -88,6 +88,8 @@ import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
 import type { IIndicator, ICalculatorRefValue } from './config.ts';
+import dayjs from 'dayjs';
+import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 const appStore = useAppStore();
 
 /** 传递的参数 */
@@ -95,8 +97,7 @@ const props = defineProps<{
     theme: topMenuEnum
     id?: string
     width?: string
-    yearList: string
-    PPPMetric: string
+    yearList: FieldStringOutlinedIconType
 }>();
 
 const dialogFormVisible = ref<boolean>(true);
@@ -207,10 +208,10 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
  */
 const loadListMultiMetricsData = () => {
     loading.value = true;
-    const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5);
+    const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
     console.log('yearList', yearList)
     console.log('appStore.appChartData', appStore.appChartData)
-    const metricIdList = appStore.appChartData.map(item => item.metricId);
+    const metricIdList = Array.from(new Set(appStore.appChartData.map(item => item.metricId)));
     apis.getListMultiMetricsData({
         yearList, metricIdList
     }).then(res => {

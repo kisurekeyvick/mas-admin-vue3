@@ -85,8 +85,9 @@ import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
-  IReferenceMarkLine
+  IReferenceMarkLine, DataConvertPipe
 } from './config';
+import type { IYearList } from '@/views/analyer/config.ts';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
@@ -99,6 +100,7 @@ const props = defineProps<{
   category: ISearchItem | null
   treeVisible: boolean
   theme: topMenuEnum
+  yearList: IYearList['actualValue']
 }>();
 
 /** Store数据 */
@@ -129,6 +131,7 @@ const chartLineSettingConfigRef = ref<{
   configList: [],
   canLoad: false
 });
+const PPPMetricsDataList = ref<IMetricsData[]>([])
 
 const listenWhenWindowSizeChange = debounce(() => {
   chrtRef?.value && chrtRef!.value!.resize();
@@ -293,61 +296,170 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
 
 /**
  * @function
+ * @desc 基于PPP加载对应的图表数据
+ */
+const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]> => {
+  return new Promise((resolve) => {
+    apis.getListMultiMetricsData({
+        yearList: props.yearList, 
+        metricIdList: [PPPMetric]
+    }).then(res => {
+        if (res.code === 0) {
+          const result = res?.data?.[PPPMetric] || [];
+          PPPMetricsDataList.value = cloneDeep(result);
+          resolve(result);
+        }
+    });
+  });
+}
+
+/**
+ * @function
  * @desc 根据设置，更新chat图表或者table
  */
-const settingChangeForChartOrTable = () => {
-  console.log('【chartSetting】', 'chartSetting发生变化')
-  const { 
-    citySort, citySortByYear, tofixNum,
-    chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+ const settingChangeForChartOrTable = async () => {
+    const { 
+      citySort, citySortByYear, tofixNum, PPPMetric,
+      chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
+
+    chartLineSettingConfigRef.value = {
+      canLoad: true,
+      configList: cloneDeep(chartLineConfigList)
+    };
+
+    const dataConvertPipe: DataConvertPipe = new DataConvertPipe(appStore.appChartData);
+    if (PPPMetric) {
+      /** 如果PPP存在 */
+      await dataConvertPipe.pipe(async (nextRenderData) => {
+        const PPPData = await loadPPPListMultiMetricsData(PPPMetric);
+        console.log('PPPData', PPPData)
+
+        return nextRenderData.map(item => {
+          const pppTarget = PPPData.find(ppp => ppp.entityName === item.entityName);
+          if (pppTarget) {
+            item.yearDataList = item.yearDataList.map((yearDataItem) => {
+              const pppYearDataTarget = pppTarget.yearDataList.find(ppp => ppp.year === yearDataItem.year);
+              if (pppYearDataTarget) {
+                yearDataItem.decimal_value = yearDataItem.decimal_value * pppYearDataTarget.decimal_value;
+              }
+              return yearDataItem;
+            });
+
+            return item;
+          } else {
+            return item;
+          }
+        });
+      });
+    } else {
+      /** 如果没有PPP，则重置缓存的PPP图表数据 */
+      PPPMetricsDataList.value = [];
+    }
+
+    if (typeof tofixNum === 'number') {
+      /** 存在小数位 */
+      await dataConvertPipe.pipe((nextRenderData) => {
+        return nextRenderData.map(item => {
+          return {
+            ...item,
+            yearDataList: item.yearDataList.map(year => ({
+              ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
+            }))
+          }
+        });
+      });
+    }
+
+    if (citySort === 'default') {
+      
+    } else if (citySort === 'highToLow') {
+      await dataConvertPipe.pipe((nextRenderData) => {
+        return nextRenderData.sort((pre, cur) => {
+          const preYearInfo = pre.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
+          const curYearInfo = cur.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
+
+          return curYearInfo.decimal_value - preYearInfo.decimal_value;
+        })
+      });
+    }
+
+    if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+      /**
+       * @desc 如果是echart视图，每次重新需渲染，需要调用clear
+       */
+      chrtRef?.value && chrtRef?.value?.clear();
+    }
+
+    const nextRenderData = dataConvertPipe.getData();
+    const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
+    /** table数据结构 */
+    elTableColumnsRef.value = elTableColumns;
+    elTableDataRef.value = elTableData;
+
+    /** 图表数据结构 */
+    chartDataRef.value = chartData;
+
+    /** 更新图表 */
+    viewTypeChangeForChartOrTable();
+ }
+
+/**
+ * @function
+ * @desc 根据设置，更新chat图表或者table
+ */
+// const settingChangeForChartOrTable = async () => {
+//   console.log('【chartSetting】', 'chartSetting发生变化')
+//   const { 
+//     citySort, citySortByYear, tofixNum, PPPMetric,
+//     chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
   
-  chartLineSettingConfigRef.value = {
-    canLoad: true,
-    configList: cloneDeep(chartLineConfigList)
-  };
+//   chartLineSettingConfigRef.value = {
+//     canLoad: true,
+//     configList: cloneDeep(chartLineConfigList)
+//   };
     
-  let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
-  if (typeof tofixNum === 'number') {
-    /** 存在小数位 */
-    nextRenderData = nextRenderData.map(item => {
-      return {
-        ...item,
-        yearDataList: item.yearDataList.map(year => ({
-          ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
-        }))
-      }
-    });
-  }
+//   let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
+//   if (typeof tofixNum === 'number') {
+//     /** 存在小数位 */
+//     nextRenderData = nextRenderData.map(item => {
+//       return {
+//         ...item,
+//         yearDataList: item.yearDataList.map(year => ({
+//           ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
+//         }))
+//       }
+//     });
+//   }
 
-  if (citySort === 'default') {
+//   if (citySort === 'default') {
     
-  } else if (citySort === 'highToLow') {
-    nextRenderData = nextRenderData.sort((pre, cur) => {
-      const preYearInfo = pre.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
-      const curYearInfo = cur.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
+//   } else if (citySort === 'highToLow') {
+//     nextRenderData = nextRenderData.sort((pre, cur) => {
+//       const preYearInfo = pre.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
+//       const curYearInfo = cur.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
 
-      return curYearInfo.decimal_value - preYearInfo.decimal_value;
-    });
-  }
+//       return curYearInfo.decimal_value - preYearInfo.decimal_value;
+//     });
+//   }
 
-  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
-    /**
-     * @desc 如果是echart视图，每次重新需渲染，需要调用clear
-     */
-    chrtRef?.value && chrtRef?.value?.clear();
-  }
+//   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+//     /**
+//      * @desc 如果是echart视图，每次重新需渲染，需要调用clear
+//      */
+//     chrtRef?.value && chrtRef?.value?.clear();
+//   }
 
-  const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
-  /** table数据结构 */
-  elTableColumnsRef.value = elTableColumns;
-  elTableDataRef.value = elTableData;
+//   const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
+//   /** table数据结构 */
+//   elTableColumnsRef.value = elTableColumns;
+//   elTableDataRef.value = elTableData;
 
-  /** 图表数据结构 */
-  chartDataRef.value = chartData;
+//   /** 图表数据结构 */
+//   chartDataRef.value = chartData;
 
-  /** 更新图表 */
-  viewTypeChangeForChartOrTable();
-}
+//   /** 更新图表 */
+//   viewTypeChangeForChartOrTable();
+// }
 
 
 const debounceReloadData = debounce(() => {

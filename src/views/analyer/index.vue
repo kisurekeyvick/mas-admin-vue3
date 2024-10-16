@@ -58,6 +58,7 @@
               :theme="themeInfo.theme"
               :category="searchCategory"
               :rangeTime="yearList.actualValue"
+              :yearList="yearList.actualValue"
               :treeVisible="analyerTreeVisible"
             />
           </div>
@@ -114,7 +115,6 @@
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
-            :PPPMetric="selectedPPPMetric"
             :theme="themeInfo.theme"
             :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
@@ -182,7 +182,6 @@ const yearList = ref<IYearList>(getDefaultYearList());
 const PPPMetricList = ref<Array<{
   label: string; value: string; info: IPPPMetricListItem
 }>>([])
-const selectedPPPMetric = ref<string>('');
 
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
@@ -318,8 +317,8 @@ const handleSettingChange = (data: any) => {
   // } else   
   if (action === 'submit') {
     console.log('payload', payload)
-    const { PPPMetric } = payload;
-    selectedPPPMetric.value = PPPMetric;
+    // const { PPPMetric } = payload;
+    // selectedPPPMetric.value = PPPMetric;
   }
 }
 
@@ -373,7 +372,7 @@ const loadPPPMetrics = () => {
       PPPMetricList.value = res.data.map(item => {
         return {
           label: item.metricName,
-          value: item.metricCode,
+          value: item.id,
           info: item
         };
       });

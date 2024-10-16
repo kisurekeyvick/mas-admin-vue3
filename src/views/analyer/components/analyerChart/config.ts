@@ -564,3 +564,34 @@ export const filerChartDataByHideYear = ({
 
     return finalData;
 }
+
+export const dataConvertPipe = (source: IMetricsData[]) => {
+    let backUpTemplateData = cloneDeep(source);
+    const templateFunc = (callBack: (data: IMetricsData[]) => any) => {
+        const nextData = callBack(backUpTemplateData);
+        return dataConvertPipe(nextData);
+    }
+
+    return {
+        result: cloneDeep(backUpTemplateData),
+        pipeFunc: templateFunc
+    }
+}
+
+export class DataConvertPipe {
+    private backUpTemplateData: IMetricsData[] = [];
+
+    constructor(source: IMetricsData[]) {
+        this.backUpTemplateData = cloneDeep(source);
+    }
+
+    async pipe(callBack: (data: IMetricsData[]) => any) {
+        const nextData = await callBack(this.backUpTemplateData);
+        this.backUpTemplateData = cloneDeep(nextData);
+        return this;
+    }
+
+    getData() {
+        return cloneDeep(this.backUpTemplateData);
+    }
+}
