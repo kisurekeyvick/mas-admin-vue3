@@ -109,7 +109,7 @@ export class Calculator {
    */
   onInsert({ label, value, info }) {
     const key = {
-      formula: label,
+      formula: "Metric:"+value,
       name: label,
       symbol: label,
     };
@@ -123,6 +123,8 @@ export class Calculator {
    * @returns 
    */
   getExperssionInfo() {
+    debugger
+    console.log(this.data)
     return this.data;
   }
 
