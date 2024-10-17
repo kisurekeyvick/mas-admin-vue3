@@ -123,6 +123,9 @@ const yearList = ref<IYearList>(getDefaultYearList());
 /** 是否展示tree */
 const calculatorTreeVisible = ref<boolean>(true);
 
+/** 计算公式列表 */
+const expressList = ref<string[]>([])
+
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
 

@@ -6,6 +6,8 @@ import type { IMetricsData } from '@/views/analyer/components/analyerChart/confi
 import type { IMetricInfo } from '@/stores/app.ts';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import type { IYearList } from '@/views/analyer/config';
+import { localStorage } from '@/utils/storage/index';
+import { StorageListEnum } from '@/utils/enums/storage';
 
 export interface ICalculatorConfig {
     calModalShow: boolean
@@ -13,6 +15,20 @@ export interface ICalculatorConfig {
     appMetricInfo: IMetricInfo | null
     yearList: IYearList | null
     [key: string]: any
+}
+
+const getCalModalRecord = (): ICalculatorConfig => {
+    const historySetting = localStorage.get(StorageListEnum.CHARTSETTING);
+    if (historySetting && historySetting.value) {
+        return historySetting.value
+    }
+
+    return {
+        calModalShow: false,
+        searchCategory: null,
+        appMetricInfo: null,
+        yearList: null
+    };
 }
 
 export const useCalculatorStore = defineStore('calculator', () => {
@@ -35,17 +51,15 @@ export const useCalculatorStore = defineStore('calculator', () => {
     }
 
     /** 计算器弹窗配置信息 */
-    const calculatorConfig = ref<ICalculatorConfig>({
-        calModalShow: false,
-        searchCategory: null,
-        appMetricInfo: null,
-        yearList: null
-    })
+    const calculatorConfig = ref<ICalculatorConfig>(getCalModalRecord())
     function updateCalModalConfig(config: ICalculatorConfig) {
         calculatorConfig.value = {
             ...calculatorConfig.value,
             ...config
         };
+
+        /** 直接缓存 */
+        localStorage.set(StorageListEnum.CHARTSETTING, cloneDeep(calculatorConfig.value));
     }
 
     return {
