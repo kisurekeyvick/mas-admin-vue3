@@ -38,7 +38,12 @@
             </div>
 
             <div class="calculator-center_tree">
-
+                <div class="calculator-hide">
+                    <AnalyerTree 
+                        :theme="themeInfo.theme"
+                        @indicatorLoaded="handleIndicatorLoaded"
+                    />
+                </div>
             </div>
 
             <div 
@@ -78,6 +83,7 @@
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
             :theme="themeInfo.theme"
+            :indicatorOptions="indicatorOptions"
             :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
           />
@@ -94,6 +100,7 @@ import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
+import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import type { IThemeInfo, IMetricInfo } from '@/stores/app.ts';
@@ -102,6 +109,7 @@ import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { buildYearsValue, getDefaultYearList } from '@/views/analyer/config';
 import type { IYearList } from '@/views/analyer/config';
+import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
 import dayjs from 'dayjs';
 
@@ -126,6 +134,7 @@ const calculatorTreeVisible = ref<boolean>(true);
 
 /** 计算公式列表 */
 const expressList = ref<string[]>([])
+const indicatorOptions = ref<Array<IIndicatorOption>>([])
 
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
@@ -177,6 +186,30 @@ const toggleExpandTree = () => {
 
 const handleHideAnalyerTree = () => {
     calculatorTreeVisible.value = false;
+}
+
+/**
+ * @function
+ * @desc 指标加载完成
+ */
+const handleIndicatorLoaded = (event) => {
+    const { payload } = event;
+    indicatorOptions.value = payload.reduce((pre, cur) => {
+        const { data } = cur;
+        if (Array.isArray(data) && data.length > 0) {
+            const formatList = data.map(item => {
+                return {
+                    label: item.metricName,
+                    value: item.id,
+                    info: item
+                }
+            });
+
+            pre = pre.concat(formatList);
+        }
+
+        return pre;
+    }, []);
 }
 
 /**

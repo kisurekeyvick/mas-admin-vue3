@@ -3,6 +3,10 @@
 
 .calculator {
     height: 100vh;
+
+    &-hide {
+        display: none;
+    }
     
     &-search {
         height: 75px;

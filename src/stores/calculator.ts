@@ -98,6 +98,7 @@ export const useCalculatorStore = defineStore('calculator', () => {
         updateCalModalConfigByStorage,
 
 
+        /** 此部分的计算器store，不要使用！！！！！ */
         appChatViewType: __DONT__USE__appChatViewType,
         updateChatViewType: __DONT__USE__updateChatViewType,
         appChartData: __DONT__USE__appChartData,

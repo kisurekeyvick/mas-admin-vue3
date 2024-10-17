@@ -23,6 +23,7 @@
                 style="width: 400px"
                 clearable
                 multiple
+                filterable
                 :disabled="indicatorProps.isComplete"
             >
                 <el-option
@@ -87,9 +88,10 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
-import type { IIndicator, ICalculatorRefValue } from './config.ts';
+import type { IIndicator, ICalculatorRefValue, IIndicatorOption } from './config.ts';
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
+import { cloneDeep } from 'lodash-es';
 const appStore = useAppStore();
 
 /** 传递的参数 */
@@ -98,6 +100,7 @@ const props = defineProps<{
     id?: string
     width?: string
     yearList: FieldStringOutlinedIconType
+    indicatorOptions: Array<IIndicatorOption>
 }>();
 
 const dialogFormVisible = ref<boolean>(true);
@@ -110,16 +113,13 @@ const loading = ref<boolean>(true);
 const indicatorProps = ref<{
     isComplete: boolean
     value: string[]
-    options: Array<IIndicator>
+    options: Array<IIndicatorOption>
 }>({
     isComplete: false,
     value: [],
-    options: [
-        { label: '指标1', value: '1' },
-        { label: '指标2', value: '2' },
-    ]
+    options: []
 });
-const indicatorList = ref<Array<IIndicator>>([])
+const indicatorList = ref<Array<IIndicatorOption>>([])
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
@@ -206,19 +206,23 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
  * @function
  * @desc 加载计算器所需要的指标
  */
-const loadListMultiMetricsData = () => {
-    loading.value = true;
-    const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
-    console.log('yearList', yearList)
-    console.log('appStore.appChartData', appStore.appChartData)
-    const metricIdList = Array.from(new Set(appStore.appChartData.map(item => item.metricId)));
-    apis.getListMultiMetricsData({
-        yearList, metricIdList
-    }).then(res => {
-        console.log('查询多个指标数据(用于计算器)', res)
-    }).finally(() => {
-        loading.value = false;
-    });
+// const loadListMultiMetricsData = () => {
+//     loading.value = true;
+//     const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
+//     console.log('yearList', yearList)
+//     console.log('appStore.appChartData', appStore.appChartData)
+//     const metricIdList = Array.from(new Set(appStore.appChartData.map(item => item.metricId)));
+//     apis.getListMultiMetricsData({
+//         yearList, metricIdList
+//     }).then(res => {
+//         console.log('查询多个指标数据(用于计算器)', res)
+//     }).finally(() => {
+//         loading.value = false;
+//     });
+// }
+
+const handleIndicatorSearch = () => {
+
 }
 
 /**
@@ -241,6 +245,10 @@ const renderCalculator = () => {
         }, 1000);
     });
 }
+
+watch(() => props.indicatorOptions, (options = []) => {
+    indicatorProps.value.options = cloneDeep(options);
+}, { immediate: true })
 
 onMounted(() => {
     // loadListMultiMetricsData();

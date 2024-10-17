@@ -203,7 +203,7 @@ const props = defineProps<{
 }>();
 
 /** emit事件 */
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'indicatorLoaded']);
 
 /** app Store */
 const appStore = useAppStore();
@@ -368,6 +368,12 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
     const promiseAll = idList.map(categoryId => loadMcsCategoryItemList(categoryId));
     Promise.all(promiseAll).then(res => {
       const categoryItemList = res;
+
+      emit('indicatorLoaded', {
+        action: '',
+        payload: cloneDeep(categoryItemList)
+      });
+
       if (Array.isArray(categoryItemList) && categoryItemList.length > 0) {
           const { children, id, categoryList } = rootNode;
           const curCategoryList = categoryItemList.find(i => i.categoryId === id);
