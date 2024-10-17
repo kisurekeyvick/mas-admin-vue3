@@ -4,9 +4,14 @@ import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/conf
 import { cloneDeep } from 'lodash-es';
 import type { IMetricsData } from '@/views/analyer/components/analyerChart/config';
 import type { IMetricInfo } from '@/stores/app.ts';
+import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
+import type { IYearList } from '@/views/analyer/config';
 
-export interface ICalculatorModalConfig {
-    show: boolean
+export interface ICalculatorConfig {
+    calModalShow: boolean
+    searchCategory: ISearchItem | null
+    appMetricInfo: IMetricInfo | null
+    yearList: IYearList | null
     [key: string]: any
 }
 
@@ -29,27 +34,16 @@ export const useCalculatorStore = defineStore('calculator', () => {
         calChartData.value = cloneDeep(chartData);
     }
 
-    /** Metric信息 */
-    const calMetricInfo = ref<IMetricInfo | null>(null)
-    function updatecalMetricInfo(metricInfo: IMetricInfo | null) {
-        if (!metricInfo) {
-            calMetricInfo.value = metricInfo;
-            return;
-        }
-
-        const { metricName, unit } = metricInfo || {};
-        calMetricInfo.value = {
-            ...metricInfo,
-            calChartTitle: `${metricName}(${unit})指标对比图`
-        };
-    }
-
-    const calculatorModalConfig = ref<ICalculatorModalConfig>({
-        show: false
+    /** 计算器弹窗配置信息 */
+    const calculatorConfig = ref<ICalculatorConfig>({
+        calModalShow: false,
+        searchCategory: null,
+        appMetricInfo: null,
+        yearList: null
     })
-    function updateCalModalConfig(config: ICalculatorModalConfig) {
-        calculatorModalConfig.value = {
-            ...calculatorModalConfig.value,
+    function updateCalModalConfig(config: ICalculatorConfig) {
+        calculatorConfig.value = {
+            ...calculatorConfig.value,
             ...config
         };
     }
@@ -61,9 +55,7 @@ export const useCalculatorStore = defineStore('calculator', () => {
         updateChatViewType,
         calChartData,
         updatecalChartData,
-        calMetricInfo,
-        updatecalMetricInfo,
-        calculatorModalConfig,
+        calculatorConfig,
         updateCalModalConfig
     }
 })

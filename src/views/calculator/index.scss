@@ -13,6 +13,19 @@
         z-index: 100;
         animation: bounceInDown 1s ease-in-out;
         min-width: 1200px;
+
+        &_title {
+            font-size: 30px;
+            color: #000;
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: YouShe;
+            padding: 0px 24px;
+            border-radius: 48px;
+            letter-spacing: 4px;
+        }
     }
 
     &-center {
@@ -152,6 +165,10 @@
             }
         }
 
+        .calculator-search_title {
+            background-color: $rgbaCometColor;
+        }
+
         .fixed-expand {
             color: $cometColor;
         }
@@ -169,6 +186,10 @@
             }
         }
 
+        .calculator-search_title {
+            background-color: $rgbaCometColor;
+        }
+
         .fixed-expand {
             color: $cametColor;
         }
@@ -184,6 +205,10 @@
             &_tree {
                 background-color: $lightRgbaShareColor;
             }
+        }
+
+        .calculator-search_title {
+            background-color: $rgbaShareColor;
         }
 
         .fixed-expand {

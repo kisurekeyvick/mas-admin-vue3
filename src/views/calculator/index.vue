@@ -1,11 +1,13 @@
 <template>
     <div class="calculator" :class="[themeInfo.theme]">
         <div class="calculator-search">
-          <AnalyerHead 
-            :reRirecturl="'/analyer'"
-            :hideMenu="true"
-            @change="handleSearchChange"
-          />
+            <AnalyerHead 
+                :reRirecturl="'/analyer'"
+                :hideMenu="true"
+                @change="handleSearchChange"
+            >
+                <p class="calculator-search_title">计算器</p>
+            </AnalyerHead>
         </div>
         <div 
           class="calculator-center"
@@ -21,7 +23,7 @@
 
                     <div class="appChartTitle">
                         <span class="appChartTitle-txt">
-                            {{ calculatorStore?.calMetricInfo?.calChartTitle || '' }}
+                            {{ calMetricInfo?.appChartTitle || '' }}
                         </span>
                     </div>
                 </div>
@@ -92,15 +94,15 @@ import type { ISearchItem } from '@/views/analyer/components/analyerHead/config'
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
-import apis from '@/api';
-import type { IThemeInfo } from '@/stores/app.ts';
+import { useAppStore } from '@/stores/app.ts';
+import type { IThemeInfo, IMetricInfo } from '@/stores/app.ts';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
-import dayjs from 'dayjs';
-import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { buildYearsValue, getDefaultYearList } from '@/views/analyer/config';
 import type { IYearList } from '@/views/analyer/config';
+import apis from '@/api';
+import dayjs from 'dayjs';
 
 /** app Store */
 const appStore = useAppStore();
@@ -111,6 +113,9 @@ const router = useRouter();
 /** 获取查询参数 */
 const { query } = router.currentRoute.value;
 console.log('query', query)
+
+/** Metric信息 */
+const calMetricInfo = ref<IMetricInfo | null>(null);
 
 /** 时间范围 */
 const yearList = ref<IYearList>(getDefaultYearList());
@@ -191,10 +196,22 @@ const handleCloseCalculator = () => {
   Object.assign(calculatorProps, { show: false });
 }
 
-watch(() => calculatorStore.calculatorModalConfig, (config) => {
-    const { show } = config;
-    calculatorProps.show = show;
+watch(() => calculatorStore.calculatorConfig, (config) => {
+    const { 
+        calModalShow, yearList: yearListVal, 
+        searchCategory: searchCategoryVal, appMetricInfo: appMetricInfoVal 
+    } = config;
+
+    /** 更新 */
+    calculatorProps.show = calModalShow;
+    searchCategory.value = searchCategoryVal;
+    calMetricInfo.value = appMetricInfoVal;
+    yearListVal && (yearList.value = yearListVal);
 }, { immediate: true })
+
+onMounted(() => {
+    
+})
 </script>
 <script lang="ts">
 export default { name: 'Calculator' };

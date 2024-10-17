@@ -116,6 +116,9 @@
                     </p>
                 </template>
             </template>
+            <template v-else>
+                <slot></slot>
+            </template>
         </div>
 
         <div class="switch-account">

@@ -148,6 +148,7 @@ import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetti
 import dayjs from 'dayjs';
 import { buildYearsValue, getDefaultYearList } from './config';
 import type { IYearList } from './config';
+import { cloneDeep } from 'lodash-es';
 
 /** app Store */
 const chartSettingStore = useChartSettingStore();
@@ -340,12 +341,20 @@ const handleMoveend = () => {
  */
 const handleShowCalculator = (event) => {
   event.stopPropagation();
+  
+  /** 进入计算器之前，需要缓存记录 */
   calculatorStore.updateCalModalConfig({
-    show: true
+    calModalShow: true,
+    searchCategory: cloneDeep(searchCategory),
+    appMetricInfo: cloneDeep(appStore.appMetricInfo),
+    yearList: cloneDeep(yearList.value)
   });
+
   nextTick().then(() => {
     router.push('/calculator');
   });
+
+  /** 直接弹窗功能，暂时注释，改为跳转url */
   // if (!calculatorProps.isMoving) {
   //   console.log('设置为打开计算器');
   //   Object.assign(calculatorProps, { show: true });
