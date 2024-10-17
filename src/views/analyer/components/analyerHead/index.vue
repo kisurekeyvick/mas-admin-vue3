@@ -4,7 +4,7 @@
             暂时注释
             <div class="search-input" :class="[ activeMenuKey ]" />
          -->
-        <div class="search-input">
+        <div class="search-input" @click="handleClickSearchControl">
             <div 
                 class="inline-search"
                 :class="[
@@ -97,22 +97,24 @@
         </div>
 
         <div class="search-menu">
-            <template
-                v-for="menu in topMenuList"
-                :key="menu.key"
-            >
-                <p 
-                    class="search-menu_item"
-                    :class="[
-                        menu.key,
-                        // menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
-                        menu.key === activeMenuKey ? 'active' : '',
-                    ]"
-                    @click="handleSwitchTopMenu(menu)"
+            <template v-if="!hideMenu">
+                <template
+                    v-for="menu in topMenuList"
+                    :key="menu.key"
                 >
-                    <IconFont class="icon-font" :type="menu.icon" />
-                    {{ menu.title }}
-                </p>
+                    <p 
+                        class="search-menu_item"
+                        :class="[
+                            menu.key,
+                            // menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
+                            menu.key === activeMenuKey ? 'active' : '',
+                        ]"
+                        @click="handleSwitchTopMenu(menu)"
+                    >
+                        <IconFont class="icon-font" :type="menu.icon" />
+                        {{ menu.title }}
+                    </p>
+                </template>
             </template>
         </div>
 
@@ -156,6 +158,8 @@ const emit = defineEmits(['change']);
 /** 传递的参数 */
 const props = defineProps<{
     searchType?: string
+    reRirecturl?: string
+    hideMenu?: boolean
 }>();
 
 const appNavitageQueryInfo = appStore.appNavitageQueryInfo;
@@ -223,12 +227,22 @@ const handleSwitchTopMenu = (menu: IMenu) => {
  * @function
  * @desc 聚集焦点
  */
- const handleInputFocus = () => {
+const handleInputFocus = () => {
     if (!searchInfo.keywords) {
         searchResultList.value = [];
         canShowSearchResultList.value = false;
     } else {
         canShowSearchResultList.value = true;
+    }
+}
+
+/**
+ * @function
+ * @desc 如果配置了跳转链接
+ */
+const handleClickSearchControl = () => {
+    if (props.reRirecturl) {
+        router.push(props.reRirecturl);
     }
 }
 

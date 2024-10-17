@@ -1,0 +1,193 @@
+@import '@/assets/style/animate.scss';
+@import '@/assets/style/analyerTheme.scss';
+
+.calculator {
+    height: 100vh;
+    
+    &-search {
+        height: 75px;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        animation: bounceInDown 1s ease-in-out;
+        min-width: 1200px;
+    }
+
+    &-center {
+        width: $chartWidth;
+        display: grid;
+        margin: 0 auto;
+        margin-top: 100px;
+        position: relative;
+        height: calc(100vh - 120px);
+        display: grid;
+        position: relative;
+        
+        &.tree-show {
+            grid-template-columns: 1124px 276px;
+        }
+
+        &.tree-hide {
+            grid-template-columns: $chartWidth;
+
+            .analyer-center_tree {
+                width: 0;
+                height: 0;
+                animation: fadeOut 1s ease-in-out;
+            }
+        } 
+
+        &_content {
+            display: grid;
+            grid-template-rows: 75px 1fr;
+            background-color: #fff;
+            padding: 12px;
+            animation: bounceInLeft 1s ease-in-out;
+
+            .content-config {
+                text-align: center;
+                display: grid;
+                grid-template-columns: 1fr 3fr 1fr;
+                align-items: center;
+                justify-content: center;
+                border-bottom: 1px solid #f0f0f0;
+                padding-bottom: 12px;
+                margin-bottom: 12px;
+            }
+
+            .appChartTitle {
+                color: $yellowColor;
+                font-size: 22px;
+                font-weight: 600;
+                text-align: center;
+                cursor: pointer;
+
+                &-txt {
+                    position: relative;
+
+                    &_link {
+                        position: absolute;
+                        top: -10px;
+                        right: -24px;
+                        font-size: 18px;
+                    }
+                }             
+            }
+        }       
+
+        &_tree {
+            margin-left: 12px;
+            animation: bounceInUp 0.7s ease-in-out;
+        }
+
+        .fixed-expand {
+            position: absolute;
+            top: 0px;
+            right: -28px;
+            cursor: pointer;
+            width: 25px;
+            text-align: center;
+            font-size: 20px;
+            border-radius: 0 4px 4px 0;
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            justify-content: center;
+            background-color: #fff;
+            display: flex;
+            flex-direction: column;
+
+            &_icon {
+                transition: 0.4s ease-in-out;
+                margin-top: -5px;
+
+                &.flod {
+                    transform: rotate(0);
+                }
+
+                &.expand {
+                    transform: rotate(180deg);
+                }
+            }
+
+            &_title {
+                width: 25px;
+                font-size: 14px;
+                margin: 0;
+            }
+        }
+    }
+
+    &-bottom {
+
+    }
+
+    .calculatorBox {
+        font-size: 40px;
+        padding-left: 2px;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px -4px #00000029, 0 6px 12px #0000001f, 0 10px 24px 8px #00000017;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* 主题配置 */
+.calculator {
+    &.COMET {
+        .appChartTitle,
+        .calculatorBox {
+            color: $cometColor;
+        }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaCometColor;
+            }
+        }
+
+        .fixed-expand {
+            color: $cometColor;
+        }
+    }
+
+    &.CAMET {
+        .appChartTitle,
+        .calculatorBox {
+            color: $cametColor;
+        }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaCametColor;
+            }
+        }
+
+        .fixed-expand {
+            color: $cametColor;
+        }
+    }
+
+    &.SHARE {
+        .appChartTitle,
+        .calculatorBox {
+            color: $shareColor;
+        }
+
+        .analyer-center {
+            &_tree {
+                background-color: $lightRgbaShareColor;
+            }
+        }
+
+        .fixed-expand {
+            color: $shareColor;
+        }
+    }
+}

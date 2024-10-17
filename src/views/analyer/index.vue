@@ -101,7 +101,7 @@
           @moveing="handleMoving"
           @moveend="handleMoveend"
         >
-          <div class="calculator"
+          <div class="calculatorBox"
             @click="handleShowCalculator"
           >
             <el-tooltip effect="dark" placement="left">
@@ -125,7 +125,8 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch,
+  nextTick
 } from 'vue';
 import { useRouter } from 'vue-router';
 import DragBox from '@/components/dragBox/index.vue';
@@ -137,6 +138,7 @@ import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
@@ -144,7 +146,6 @@ import { defaultYearsCount } from '@/views/analyer/components/analyerChart/confi
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
 import dayjs from 'dayjs';
-import { debug } from 'console';
 import { buildYearsValue, getDefaultYearList } from './config';
 import type { IYearList } from './config';
 
@@ -152,6 +153,7 @@ import type { IYearList } from './config';
 const chartSettingStore = useChartSettingStore();
 const appStore = useAppStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
+const calculatorStore = useCalculatorStore();
 
 /** 时间选择器【快捷选项】 */
 const shortcuts = [
@@ -338,11 +340,16 @@ const handleMoveend = () => {
  */
 const handleShowCalculator = (event) => {
   event.stopPropagation();
-
-  if (!calculatorProps.isMoving) {
-    console.log('设置为打开计算器');
-    Object.assign(calculatorProps, { show: true });
-  }
+  calculatorStore.updateCalModalConfig({
+    show: true
+  });
+  nextTick().then(() => {
+    router.push('/calculator');
+  });
+  // if (!calculatorProps.isMoving) {
+  //   console.log('设置为打开计算器');
+  //   Object.assign(calculatorProps, { show: true });
+  // }
 }
 
 /**

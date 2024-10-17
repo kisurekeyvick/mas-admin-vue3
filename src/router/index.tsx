@@ -5,6 +5,7 @@ import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
 import type { RouteLocationNormalized, NavigationGuardNext } from 'vue-router'
 import Analyer from '@/views/analyer/index.vue';
+import Calculator from '@/views/calculator/index.vue';
 
 /**
  * @desc 配置路由的参数解释
@@ -38,6 +39,13 @@ const router = createRouter({
       name: 'analyer',
       meta: { title: 'COMET分析工具', pageType: PageTypeEnum.WIKISEARCHPAGE },
       component: Analyer,
+    },
+    {
+      
+      path: '/calculator',
+      name: 'calculator',
+      meta: { title: '计算器', pageType: PageTypeEnum.WIKISEARCHPAGE },
+      component: Calculator,
     },
   ]
 })

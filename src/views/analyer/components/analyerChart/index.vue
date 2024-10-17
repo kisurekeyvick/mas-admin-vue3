@@ -70,7 +70,8 @@
 <script lang="ts" setup>
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch, h,
-  markRaw
+  markRaw,
+  onUnmounted
 } from 'vue';
 import { debounce } from 'lodash';
 import * as echarts from 'echarts';
@@ -300,16 +301,6 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
  */
 const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]> => {
   return new Promise((resolve) => {
-    // apis.getListMultiMetricsData({
-    //     yearList: props.yearList, 
-    //     metricIdList: [PPPMetric]
-    // }).then(res => {
-    //     if (res.code === 0) {
-    //       const result = res?.data?.[PPPMetric] || [];
-    //       PPPMetricsDataList.value = cloneDeep(result);
-    //       resolve(result);
-    //     }
-    // });
     const metricId = props?.category?.id;
     apis.getMscTableListData({
         metricId,
@@ -345,7 +336,11 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     };
 
     const dataConvertPipe: DataConvertPipe = new DataConvertPipe(appStore.appChartData);
-    if (PPPMetric && PPPMetric !== 'default') {
+    if (
+      PPPMetric && 
+      PPPMetric !== 'default' &&
+      props.category.isFinancial
+    ) {
       /** 如果PPP存在 */
       await dataConvertPipe.pipe(async (nextRenderData) => {
         const PPPData = await loadPPPListMultiMetricsData(PPPMetric);
@@ -532,6 +527,7 @@ watch(() => props.treeVisible, () => {
 })
 
 watch(() => chartSettingStore.chartSetting, () => {
+  console.log('chartSetting发生变化')
   settingChangeForChartOrTable();
 });
 

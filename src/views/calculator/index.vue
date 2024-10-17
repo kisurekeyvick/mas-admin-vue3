@@ -1,0 +1,204 @@
+<template>
+    <div class="calculator" :class="[themeInfo.theme]">
+        <div class="calculator-search">
+          <AnalyerHead 
+            :reRirecturl="'/analyer'"
+            :hideMenu="true"
+            @change="handleSearchChange"
+          />
+        </div>
+        <div 
+          class="calculator-center"
+          :class="[calculatorTreeVisible ? 'tree-show' : 'tree-hide']"
+        >
+            <div class="calculator-center_content" @click="handleHideAnalyerTree">
+                <div class="content-config">
+                    <AnalyerYearSelect 
+                        :data="yearList.source"
+                        :theme="themeInfo.theme"
+                        @change="handleAnalyerYearSelectChange"
+                    />
+
+                    <div class="appChartTitle">
+                        <span class="appChartTitle-txt">
+                            {{ calculatorStore?.calMetricInfo?.calChartTitle || '' }}
+                        </span>
+                    </div>
+                </div>
+                <AnalyerChart 
+                    :theme="themeInfo.theme"
+                    :category="searchCategory"
+                    :rangeTime="yearList.actualValue"
+                    :yearList="yearList.actualValue"
+                    :treeVisible="calculatorTreeVisible"
+                />
+            </div>
+
+            <div class="calculator-center_tree">
+
+            </div>
+
+            <div 
+                class="fixed-expand"
+                @click="toggleExpandTree"
+            >
+                <div class="fixed-expand_icon" :class="[calculatorTreeVisible ? 'flod' : 'expand']">
+                    <el-icon><Fold /></el-icon>
+                </div>
+                
+                <p class="fixed-expand_title">计算公式</p>
+            </div>
+        </div>
+
+        <DragBox
+          :position="{ 
+            right: '24px',
+            bottom: '100px'
+          }"
+          :zIndex="1000"
+          id="ANALYER-CALCULATOR"
+          @moveing="handleMoving"
+          @moveend="handleMoveend"
+        >
+          <div class="calculatorBox"
+            @click="handleShowCalculator"
+          >
+            <el-tooltip effect="dark" placement="left">
+              <template #content>
+                <span>配置公式</span>
+              </template>
+              <IconFont type="icon-calculator" />
+            </el-tooltip>
+          </div>
+        </DragBox>
+
+        <template v-if="calculatorProps.show">
+          <AnalyerCalculator 
+            :theme="themeInfo.theme"
+            :yearList="yearList.actualValue"
+            @close="handleCloseCalculator"
+          />
+        </template>
+    </div>
+</template>
+<script lang="ts" setup>
+import {
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+} from 'vue';
+import { useRouter } from 'vue-router';
+import DragBox from '@/components/dragBox/index.vue';
+import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
+import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
+import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
+import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
+import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
+import apis from '@/api';
+import type { IThemeInfo } from '@/stores/app.ts';
+import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+import dayjs from 'dayjs';
+import { useAppStore } from '@/stores/app.ts';
+import { useCalculatorStore } from '@/stores/calculator.ts';
+import { buildYearsValue, getDefaultYearList } from '@/views/analyer/config';
+import type { IYearList } from '@/views/analyer/config';
+
+/** app Store */
+const appStore = useAppStore();
+const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
+const calculatorStore = useCalculatorStore();
+
+const router = useRouter();
+/** 获取查询参数 */
+const { query } = router.currentRoute.value;
+console.log('query', query)
+
+/** 时间范围 */
+const yearList = ref<IYearList>(getDefaultYearList());
+
+/** 是否展示tree */
+const calculatorTreeVisible = ref<boolean>(true);
+
+/** 快速查询，选择的category  */
+const searchCategory = ref<ISearchItem | null>(null);
+
+/** 计算器弹窗信息 */
+const calculatorProps = reactive<{
+  show: boolean
+  isMoving: boolean
+  [key: string]: any
+}>({
+  show: false,
+  isMoving: false
+});
+
+/**
+ * @function
+ * @desc 年份选择发生变化
+ */
+const handleAnalyerYearSelectChange = (event) => {
+  const { action, payload } = event;
+  if (action === 'yearChange') {
+    yearList.value = {
+      source: payload.source,
+      actualValue: payload.actualValue
+    };
+
+    /** 【重置】排序年份、默认接口排序 */
+    // chartSettingStore.updateAllSetting({
+    //   ...chartSettingStore.chartSetting,
+    //   citySortByYear: undefined,
+    //   citySort: 'default'
+    // });
+  }
+}
+
+const handleMoving= () => {
+  calculatorProps.isMoving = true;
+}
+
+const handleMoveend = () => {
+  setTimeout(() => {
+    calculatorProps.isMoving = false;
+  }, 100);
+}
+
+const toggleExpandTree = () => {
+    calculatorTreeVisible.value = !calculatorTreeVisible.value
+}
+
+const handleHideAnalyerTree = () => {
+    calculatorTreeVisible.value = false;
+}
+
+/**
+ * @function
+ * @desc 打开计算器弹窗
+ */
+const handleShowCalculator = (event) => {
+  event.stopPropagation();
+
+  if (!calculatorProps.isMoving) {
+    console.log('设置为打开计算器');
+    Object.assign(calculatorProps, { show: true });
+  }
+}
+
+/**
+ * @function
+ * @desc 关闭计算器弹窗
+ */
+const handleCloseCalculator = () => {
+  Object.assign(calculatorProps, { show: false });
+}
+
+watch(() => calculatorStore.calculatorModalConfig, (config) => {
+    const { show } = config;
+    calculatorProps.show = show;
+}, { immediate: true })
+</script>
+<script lang="ts">
+export default { name: 'Calculator' };
+</script>
+<style lang="scss" scoped>
+@import './index.scss';
+</style>

@@ -124,7 +124,7 @@
 
     }
 
-    .calculator {
+    .calculatorBox {
         font-size: 40px;
         padding-left: 2px;
         width: 60px;
@@ -142,7 +142,7 @@
 .analyer {
     &.COMET {
         .appChartTitle,
-        .calculator {
+        .calculatorBox {
             color: $cometColor;
         }
 
@@ -159,7 +159,7 @@
 
     &.CAMET {
         .appChartTitle,
-        .calculator {
+        .calculatorBox {
             color: $cametColor;
         }
 
@@ -176,7 +176,7 @@
 
     &.SHARE {
         .appChartTitle,
-        .calculator {
+        .calculatorBox {
             color: $shareColor;
         }
 

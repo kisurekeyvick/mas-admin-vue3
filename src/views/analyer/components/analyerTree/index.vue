@@ -84,7 +84,7 @@
                             })"
                         >
                             <IconFont class="icon-font" type="icon-indicator" />
-                            <div class="title">{{ indicator.metricName }}</div>
+                            <div class="title">{{ indicator.isFinancial }}{{ indicator.metricName }}</div>
                         </div>
                     </div>
                   </template>
@@ -171,7 +171,7 @@
                                 })"
                             >
                                 <IconFont class="icon-font" type="icon-indicator" />
-                                <div class="title">{{ indicator.metricName }}</div>
+                                <div class="title">{{ indicator.isFinancial }}{{ indicator.metricName }}</div>
                             </div>
                           </div>
                         </template>
