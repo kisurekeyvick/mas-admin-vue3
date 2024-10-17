@@ -14,11 +14,12 @@ export interface ICalculatorConfig {
     searchCategory: ISearchItem | null
     appMetricInfo: IMetricInfo | null
     yearList: IYearList | null
+    appChatViewType: string
     [key: string]: any
 }
 
 const getCalModalRecord = (): ICalculatorConfig => {
-    const historySetting = localStorage.get(StorageListEnum.CHARTSETTING);
+    const historySetting = localStorage.get(StorageListEnum.CALCULATORCONFIG);
     if (historySetting && historySetting.value) {
         return historySetting.value
     }
@@ -27,7 +28,8 @@ const getCalModalRecord = (): ICalculatorConfig => {
         calModalShow: false,
         searchCategory: null,
         appMetricInfo: null,
-        yearList: null
+        yearList: null,
+        appChatViewType: chatViewTypeEnum.CHART
     };
 }
 
@@ -39,15 +41,30 @@ export const useCalculatorStore = defineStore('calculator', () => {
     }
 
     /** 图表的展示类型 */
-    const calChatViewType = ref<string>(chatViewTypeEnum.CHART);
-    function updateChatViewType(viewType: string) {
-        calChatViewType.value = viewType;
+    const __DONT__USE__appChatViewType = ref<string>(chatViewTypeEnum.CHART);
+    function __DONT__USE__updateChatViewType(viewType: string) {
+        __DONT__USE__appChatViewType.value = viewType;
     }
 
     /** 图表数据 */
-    const calChartData = ref<IMetricsData[]>([])
-    function updatecalChartData(chartData: IMetricsData[]) {
-        calChartData.value = cloneDeep(chartData);
+    const __DONT__USE__appChartData = ref<IMetricsData[]>([])
+    function __DONT__USE__updateAppChartData(chartData: IMetricsData[]) {
+        __DONT__USE__appChartData.value = cloneDeep(chartData);
+    }
+
+    /** Metric信息 */
+    const __DONT__USE__appMetricInfo = ref<IMetricInfo | null>(null)
+    function __DONT__USE__updateAppMetricInfo(metricInfo: IMetricInfo | null) {
+        if (!metricInfo) {
+            __DONT__USE__appMetricInfo.value = metricInfo;
+            return;
+        }
+
+        const { metricName, unit } = metricInfo || {};
+        __DONT__USE__appMetricInfo.value = {
+            ...metricInfo,
+            appChartTitle: `${metricName}(${unit})指标对比图`
+        };
     }
 
     /** 计算器弹窗配置信息 */
@@ -58,18 +75,34 @@ export const useCalculatorStore = defineStore('calculator', () => {
             ...config
         };
 
+        __DONT__USE__appChatViewType.value = config.appChatViewType;
+
         /** 直接缓存 */
-        localStorage.set(StorageListEnum.CHARTSETTING, cloneDeep(calculatorConfig.value));
+        localStorage.set(StorageListEnum.CALCULATORCONFIG, cloneDeep(calculatorConfig.value));
+    }
+    function updateCalModalConfigByStorage(config: ICalculatorConfig) {
+        const nextData = {
+            ...calculatorConfig.value,
+            ...config
+        };
+        
+        /** 直接缓存 */
+        localStorage.set(StorageListEnum.CALCULATORCONFIG, cloneDeep(nextData));
     }
 
     return {
         calChartTitle,
         updateChartTitle,
-        calChatViewType,
-        updateChatViewType,
-        calChartData,
-        updatecalChartData,
         calculatorConfig,
-        updateCalModalConfig
+        updateCalModalConfig,
+        updateCalModalConfigByStorage,
+
+
+        appChatViewType: __DONT__USE__appChatViewType,
+        updateChatViewType: __DONT__USE__updateChatViewType,
+        appChartData: __DONT__USE__appChartData,
+        updateAppChartData: __DONT__USE__updateAppChartData,
+        appMetricInfo: __DONT__USE__appMetricInfo,
+        updateAppMetricInfo: __DONT__USE__updateAppMetricInfo,
     }
 })

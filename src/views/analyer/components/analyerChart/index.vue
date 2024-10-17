@@ -9,7 +9,7 @@
       <a-skeleton active />
     </template>
 
-    <template v-if="appStore.appChatViewType === chatViewTypeEnum.CHART && !spinning">
+    <template v-if="useStore().appChatViewType === chatViewTypeEnum.CHART && !spinning">
       <div class="chart-legend">
         <template v-for="(legend, index) in chartDataYearLegend" :key="index">
           <!-- <span 
@@ -41,7 +41,7 @@
         </div>
       </template>
     </template>
-    <template v-else-if="appStore.appChatViewType === chatViewTypeEnum.TABLE && !spinning">
+    <template v-else-if="useStore().appChatViewType === chatViewTypeEnum.TABLE && !spinning">
       <el-table
         :data="elTableDataRef"
         style="width: 100%" 
@@ -84,6 +84,7 @@ import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/conf
 import type { IChartLineConfig } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useCalculatorStore } from '@/stores/calculator.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
   IReferenceMarkLine, DataConvertPipe
@@ -102,11 +103,24 @@ const props = defineProps<{
   treeVisible: boolean
   theme: topMenuEnum
   yearList: IYearList['actualValue']
+  useStoreName: 'app' | 'calculator'
 }>();
 
 /** Store数据 */
 const appStore = useAppStore();
+const calculatorStore = useCalculatorStore();
 const chartSettingStore = useChartSettingStore();
+
+/**
+ * @desc 使用状态库
+ */
+const useStore = () => {
+  if (props.useStoreName === 'app') {
+    return appStore;
+  } else {
+    return calculatorStore;
+  }
+}
 
 /** spin数据 */
 const indicator = h(LoadingOutlined, {
@@ -193,7 +207,7 @@ const renderChart = async () => {
     }),
     themeInfo: appStore.themeInfo,
     localCityName: 'SH',
-    unit: appStore?.appMetricInfo?.unit || '',
+    unit: useStore()?.appMetricInfo?.unit || '',
     markLineData
   });
 
@@ -220,8 +234,10 @@ const renderChart = async () => {
  */
 const viewTypeChangeForChartOrTable = () => {
   spinning.value = true;
+  const val = useStore().appChatViewType;
+  console.log('视图====', val)
 
-  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+  if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
     window.addEventListener('resize', listenWhenWindowSizeChange);
     setTimeout(() => { renderChart(); }, 500);
   } else {
@@ -300,6 +316,7 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
  * @desc 基于PPP加载对应的图表数据
  */
 const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]> => {
+  
   return new Promise((resolve) => {
     const metricId = props?.category?.id;
     apis.getMscTableListData({
@@ -314,7 +331,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     }).then(res => {
       if (res.code === 0) {
         /** 将图表数据存储到全局 */
-        appStore.updateAppChartData(res.data);
+        useStore().updateAppChartData(res.data);
         resolve(cloneDeep(res.data));
       }
     });
@@ -335,7 +352,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
       configList: cloneDeep(chartLineConfigList)
     };
 
-    const dataConvertPipe: DataConvertPipe = new DataConvertPipe(appStore.appChartData);
+    const dataConvertPipe: DataConvertPipe = new DataConvertPipe(useStore().appChartData);
     if (
       PPPMetric && 
       PPPMetric !== 'default' &&
@@ -395,7 +412,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
       });
     }
 
-    if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+    if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
       /**
        * @desc 如果是echart视图，每次重新需渲染，需要调用clear
        */
@@ -477,7 +494,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 const debounceReloadData = debounce(() => {
   loadData();
   /** 如果是图表类型，则重新渲染图表 */
-  appStore.appChatViewType === chatViewTypeEnum.CHART && renderChart();
+  useStore().appChatViewType === chatViewTypeEnum.CHART && renderChart();
 }, 300)
 
 /**
@@ -488,7 +505,7 @@ const initChartConfigData = () => {
   /** 【重置】年份图例 */
   chartDataYearLegend.value = [];
   /** 【重置】指标标题信息(unit、appChartTitle等参数信息) */
-  appStore.updateAppMetricInfo(null);
+  useStore().updateAppMetricInfo(null);
   /** 【重置】缓存的设置项 */
   chartLineSettingConfigRef.value = {
     configList: [], canLoad: false
@@ -508,7 +525,7 @@ const initChartConfigData = () => {
 /**
  * @desc 监听图表视图展示类型发生变化
  */
- watch(() => appStore.appChatViewType, (value) => {
+ watch(() => useStore().appChatViewType, (value) => {
   viewTypeChangeForChartOrTable();
 });
 
@@ -519,7 +536,7 @@ const initChartConfigData = () => {
 // })
 
 watch(() => props.treeVisible, () => {
-  if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
+  if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
     setTimeout(() => {
       chrtRef?.value && chrtRef!.value!.resize();
     }, 50)
@@ -564,10 +581,10 @@ const loadData = async () => {
     }).then(res => {
       if (res.code === 0) {
         /** 更新记录metric信息 */
-        appStore.updateAppMetricInfo(res.data);
+        useStore().updateAppMetricInfo(res.data);
       }
     });
-
+    
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
@@ -577,7 +594,7 @@ const loadData = async () => {
     }).then(res => {
         if (res.code === 0) {
           /** 将图表数据存储到全局 */
-          appStore.updateAppChartData(res.data);
+          useStore().updateAppChartData(res.data);
           const resData = res.data as IMetricsData[];
           const { elTableColumns, chartData, elTableData } = formatMetricsData(resData);
           

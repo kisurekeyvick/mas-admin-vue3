@@ -243,7 +243,7 @@ const renderCalculator = () => {
 }
 
 onMounted(() => {
-    loadListMultiMetricsData();
+    // loadListMultiMetricsData();
 });
 </script>
 <script lang="ts">

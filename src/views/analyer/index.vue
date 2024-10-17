@@ -55,6 +55,7 @@
               />
             </div>
             <AnalyerChart 
+              useStoreName="app"
               :theme="themeInfo.theme"
               :category="searchCategory"
               :rangeTime="yearList.actualValue"
@@ -347,12 +348,15 @@ const handleShowCalculator = (event) => {
     calModalShow: true,
     searchCategory: cloneDeep(searchCategory),
     appMetricInfo: cloneDeep(appStore.appMetricInfo),
-    yearList: cloneDeep(yearList.value)
+    yearList: cloneDeep(yearList.value),
+    appChatViewType: cloneDeep(appStore.appChatViewType)
   });
 
-  nextTick().then(() => {
-    router.push('/calculator');
-  });
+  setTimeout(() => {
+    nextTick().then(() => {
+      router.push('/calculator');
+    });
+  }, 20);
 
   /** 直接弹窗功能，暂时注释，改为跳转url */
   // if (!calculatorProps.isMoving) {

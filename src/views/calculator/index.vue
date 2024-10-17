@@ -27,7 +27,8 @@
                         </span>
                     </div>
                 </div>
-                <AnalyerChart 
+                <AnalyerChart
+                    useStoreName="calculator" 
                     :theme="themeInfo.theme"
                     :category="searchCategory"
                     :rangeTime="yearList.actualValue"
@@ -210,6 +211,11 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal;
     yearListVal && (yearList.value = yearListVal);
+
+    /** 更新计算器缓存 */
+    calculatorStore.updateCalModalConfigByStorage({
+        calModalShow: false
+    });
 }, { immediate: true })
 
 onMounted(() => {
