@@ -377,6 +377,12 @@ const loadPPPMetrics = () => {
         };
       });
 
+      PPPMetricList.value.unshift({
+        label: '本地货币',
+        value: 'default', 
+        info: null
+      });
+
       console.log('PPPMetricList.value', PPPMetricList.value)
     }
   });

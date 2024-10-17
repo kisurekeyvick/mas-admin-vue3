@@ -337,6 +337,9 @@ const loadMcsCategoryItemList = async (categoryId: string): Promise<{
       categoryId
     }).then(res => {
       if (res.code === 0) {
+        const canData = res.data.filter(i => i.isFinancial)
+        console.log('canData=====', canData)
+
         resolve({
           categoryId,
           data: res.data

@@ -334,18 +334,16 @@ const deleteDialog = ref<{
  * @desc 只有COMET，并且isFinancial为true情况下，才会展示货币配置
  */
 const showCurrencyConfig = computed(() => {
-  return true;
-  
-  // if (props.theme !== topMenuEnum.COMET) {
-  //   return false;
-  // }
+  if (props.theme !== topMenuEnum.COMET) {
+    return false;
+  }
 
-  // if (!appStore.appMetricInfo) {
-  //   return false;
-  // }
+  if (!appStore.appMetricInfo) {
+    return false;
+  }
 
-  // const { isFinancial } = appStore.appMetricInfo;
-  // return isFinancial || false;
+  const { isFinancial } = appStore.appMetricInfo;
+  return isFinancial || false;
 });
 
 /** emit事件 */

@@ -202,18 +202,16 @@ export const generateGradientColors = ({
   const step = n > 0 ? (minOpacity / n) : 0;
   const [r, g, b] = rgbColor.split(',');
   let [h, s, l] = rgbToHsl(Number(r), Number(g), Number(b));
-  const gradientColors = [];
-
+  
   // 如果只有1个颜色，直接返回目标颜色
   if (n === 1) {
-    gradientColors.push(rgbColor);
-    return gradientColors;
+    return [`rgba(${rgbColor}, 0.6)`];
   }
 
+  // 反转遍历顺序
+  const gradientColors = [];
   const lightnessStep = brightnessRange / (n - 1); // 控制亮度变化范围
   const hueStep = (hueRange / 360) / (n - 1); // 控制色相变化范围
-  
-  // 反转遍历顺序
   for (let i = n - 1; i >= 0; i--) {
       const newLightness = Math.max(0, Math.min(1, l - lightnessStep * i)); // 亮度递减
       const newHue = (h + hueStep * i) % 1; // 色相递增

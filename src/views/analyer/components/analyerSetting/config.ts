@@ -82,7 +82,7 @@ export const getDefaultSetting = ():IChartSetting => {
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: [],
-        PPPMetric: ''
+        PPPMetric: 'default'
     }
 };
 

@@ -300,15 +300,32 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
  */
 const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]> => {
   return new Promise((resolve) => {
-    apis.getListMultiMetricsData({
-        yearList: props.yearList, 
-        metricIdList: [PPPMetric]
-    }).then(res => {
-        if (res.code === 0) {
-          const result = res?.data?.[PPPMetric] || [];
-          PPPMetricsDataList.value = cloneDeep(result);
-          resolve(result);
+    // apis.getListMultiMetricsData({
+    //     yearList: props.yearList, 
+    //     metricIdList: [PPPMetric]
+    // }).then(res => {
+    //     if (res.code === 0) {
+    //       const result = res?.data?.[PPPMetric] || [];
+    //       PPPMetricsDataList.value = cloneDeep(result);
+    //       resolve(result);
+    //     }
+    // });
+    const metricId = props?.category?.id;
+    apis.getMscTableListData({
+        metricId,
+        yearList: buildYearList({
+          rangeTime: props?.rangeTime,
+          defaultYearsCount
+        }),
+        ...(PPPMetric !== 'default' || !PPPMetric) && {
+          pppId: PPPMetric
         }
+    }).then(res => {
+      if (res.code === 0) {
+        /** 将图表数据存储到全局 */
+        appStore.updateAppChartData(res.data);
+        resolve(cloneDeep(res.data));
+      }
     });
   });
 }
@@ -328,28 +345,28 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     };
 
     const dataConvertPipe: DataConvertPipe = new DataConvertPipe(appStore.appChartData);
-    if (PPPMetric) {
+    if (PPPMetric && PPPMetric !== 'default') {
       /** 如果PPP存在 */
       await dataConvertPipe.pipe(async (nextRenderData) => {
         const PPPData = await loadPPPListMultiMetricsData(PPPMetric);
         console.log('PPPData', PPPData)
+        return PPPData;
+        // return nextRenderData.map(item => {
+        //   const pppTarget = PPPData.find(ppp => ppp.entityName === item.entityName);
+        //   if (pppTarget) {
+        //     item.yearDataList = item.yearDataList.map((yearDataItem) => {
+        //       const pppYearDataTarget = pppTarget.yearDataList.find(ppp => ppp.year === yearDataItem.year);
+        //       if (pppYearDataTarget) {
+        //         yearDataItem.decimal_value = yearDataItem.decimal_value * pppYearDataTarget.decimal_value;
+        //       }
+        //       return yearDataItem;
+        //     });
 
-        return nextRenderData.map(item => {
-          const pppTarget = PPPData.find(ppp => ppp.entityName === item.entityName);
-          if (pppTarget) {
-            item.yearDataList = item.yearDataList.map((yearDataItem) => {
-              const pppYearDataTarget = pppTarget.yearDataList.find(ppp => ppp.year === yearDataItem.year);
-              if (pppYearDataTarget) {
-                yearDataItem.decimal_value = yearDataItem.decimal_value * pppYearDataTarget.decimal_value;
-              }
-              return yearDataItem;
-            });
-
-            return item;
-          } else {
-            return item;
-          }
-        });
+        //     return item;
+        //   } else {
+        //     return item;
+        //   }
+        // });
       });
     } else {
       /** 如果没有PPP，则重置缓存的PPP图表数据 */

@@ -335,7 +335,7 @@ export const getAnalyerChartOption = ({
         brightnessRange: 0.05,
         hueRange: 30
     });
-
+    
     const seriesList = finalSeriesList.map((item, index) => {
         const { data } = item;
         return {
