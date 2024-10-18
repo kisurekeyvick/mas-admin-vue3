@@ -89,7 +89,7 @@
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
                 <template v-if="setpActive > 1">
-                    <el-button @click="preStep(0)">上一步</el-button>
+                    <el-button @click="preStep(1)">上一步</el-button>
                     <el-button type="primary" @click="submit()">提交</el-button>
                 </template>
             </div>
@@ -181,7 +181,7 @@ const cancel = () => {
  * @desc 上一步
  */
 const preStep = (num: number) => {
-    if (num === 0) {
+    if (num === 1) {
         handleReSelectIndicator();
     }
 
