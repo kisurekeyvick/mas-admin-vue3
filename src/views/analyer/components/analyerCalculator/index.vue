@@ -202,8 +202,28 @@ const submit = () => {
         const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
         const expressionInfo = refValue.getExperssionInfo();
         console.log('expressionInfo', expressionInfo)
+
         const { formula, operation } = expressionInfo;
-        
+        // 如果并没有试算成功
+        if (formula.length == 0) {
+            ElMessage({
+                message: '请先完成试算,如有错误,请检查',
+                type: 'error',
+            })
+            return;
+        }
+
+        // 如果公式里没有至少包括1个指标，就不让提交！
+        const hasMetric = formula.some(item => typeof item === 'string' && item.startsWith("Metric:"));
+        if (!hasMetric) {
+
+            ElMessage({
+                message: '公式中至少需要包含1个指标,请检查。',
+                type: 'error',
+            });
+            return;
+        }
+
         saveLoading.value = true;
         const payload = {
             source: 'COMET',

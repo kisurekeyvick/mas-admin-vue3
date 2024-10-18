@@ -140,7 +140,6 @@ export class Calculator {
    * @returns 
    */
   getExperssionInfo() {
-    // TODO:如果公式里没有至少包括1个指标，就不让提交！
     return this.validedFormulaData;
   }
 
