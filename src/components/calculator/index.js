@@ -3,6 +3,8 @@ import { h } from './element.js';
 
 import ContainerCalc from './container-calc.js';
 import ContainerHistory from './container-history.js';
+
+import TestVal from './keyboard/test-val.js';
 //
 import RadDeg from './keyboard/rad-deg.js';
 import Factorial from './keyboard/factorial.js';
@@ -79,8 +81,15 @@ export class Calculator {
       operation: [],
       formula: [],
     };
+    
+    this.validedFormulaData = {
+      operation: [],
+      formula: [],
+    };
+
     this.ans = 0;
     this.isRad = true;
+    this.test_val = 0 ;
   }
 
   /**
@@ -99,8 +108,16 @@ export class Calculator {
       operation: [],
       formula: [],
     };
+
+    this.validedFormulaData = {
+      operation: [],
+      formula: [],
+    };
+    
     this.ans = 0;
     this.isRad = true;
+    this.test_val = 0;
+    
   }
 
   /**
@@ -123,7 +140,8 @@ export class Calculator {
    * @returns 
    */
   getExperssionInfo() {
-    return this.data;
+    // TODO:如果公式里没有至少包括1个指标，就不让提交！
+    return this.validedFormulaData;
   }
 
   build() {
@@ -181,6 +199,8 @@ export class Calculator {
       h('div', 'block'),
     );
 
+    this.testVal = new TestVal();
+
     this.radDeg = new RadDeg();
     this.factorial = new Factorial();
     //
@@ -235,7 +255,7 @@ export class Calculator {
     this.plus = new Plus();
 
     [
-      'radDeg',
+      'testVal',
       'factorial',
       'sine',
       'arcsine',
@@ -313,7 +333,7 @@ export class Calculator {
     ).child(
       h('tbody').children(
         h('tr').children(
-          h('td').attr('colspan', 2).child(this.radDeg.el),
+          h('td').attr('colspan', 2).child(this.testVal.el),
           h('td').child(this.factorial.el),
         ),
         h('tr').children(
@@ -335,7 +355,7 @@ export class Calculator {
           // h('td').children(this.answer.el, this.random.el.hide()),
           h('td').child(this.exponential.el),
           h('td').children(this.xPowY.el, this.xRootY.el.hide()),
-          h('td').child(  this.square.el),
+          h('td').child(this.square.el),
         ),
       ),
     );
@@ -370,10 +390,10 @@ export class Calculator {
           h('td').child(this.minus.el),
         ),
         h('tr').children(
-          h('td').attr('colspan', 2).child(this.zero.el),
+          h('td').child(this.zero.el),
           h('td').child(this.point.el),
-          // h('td').child(this.equals.el),
           h('td').child(this.plus.el),
+          h('td').child(this.equals.el),
         ),
       ),
     );
@@ -455,52 +475,49 @@ export class Calculator {
       this.isRad = !this.isRad;
       return;
     }
+    else if (button.name == 'testVal') {
+      this.test_val = 1 - this.test_val;
+      return;
+    }
+
 
     //
     if (button.name == 'equals') {
-      if (this.data.formula.includes('Ans')) {
-        this.data.formula = this.data.formula.map((item) => {
-          if (item == 'Ans') {
-            return this.ans;
-          }
+      
+      // 移除了Ans功能，因为批量计算无法使用
+      // 移除了自动处理功能，因为批量计算的时候难以实现
+   
+      // 代入用户选择的测试值
+      let expression = this.data.formula.map(item => {
+        if (typeof item === 'string' && item.startsWith("Metric:")) {
+          return this.test_val;
+        } else {
           return item;
-        });
-      }
-      let expressions = this.data.formula.join('');
+        }
+      }).join(' ');
+    
+      console.log(expression)
 
-      if (expressions.at(-1) === 'E') {
-        expressions += '0';
-      }
-
-      let found = expressions.match(
-        /\d+(?=\(|sin|cos|tan|arcsin|arccos|arctan)/g,
-      );
-      // Add previous expression found inside parentheses. This will allow transform '5(2)' to '5*(2)' and '5cos' into '5*cos'
-      expressions = expressions.replace(
-        /\d+(?=\(|sin|cos|tan|arcsin|arccos|arctan)/g,
-        `(${found})*`,
-      );
-      expressions = expressions.replace(/\)(?=\d+)/g, ')*'); // Every parentheses before a digit will transform for example: ')3' into ')*3).
-      expressions = expressions.replace(/\)\(/g, ')*('); // Replace every encounter of ')(' with ')*(';
-
-      expressions = this.countParenthesesAndFix(expressions);
-
+      // 进行试算
       try {
-        const radDeg = this.isRad ? 'rad' : 'deg';
-        const result = evaluate(expressions, {
-          sin: (x) => sin(unit(x, radDeg)),
-          cos: (x) => cos(unit(x, radDeg)),
-          tan: (x) => tan(unit(x, radDeg)),
-          sqrt,
-        });
+        const result = evaluate(expression);
         this.ans = result;
+       
+        // 试算成功的话保存原始公式
+        this.validedFormulaData.operation = this.data.operation;
+        this.validedFormulaData.formula = this.data.formula ;
+
+        // 写入结果以备用户要再次利用
         this.data.operation = [result];
         this.data.formula = [result];
-
+    
         this.updateOutputResult(result);
       } catch (error) {
+        // 试算不成功的话清空
         this.data.operation = [];
         this.data.formula = [];
+        this.validedFormulaData.operation = [];
+        this.validedFormulaData.formula = [];
         this.updateOutputResult('Error');
       }
 
