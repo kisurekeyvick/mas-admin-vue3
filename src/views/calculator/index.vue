@@ -86,6 +86,7 @@
             :indicatorOptions="indicatorOptions"
             :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
+            @submit="handleFormulaSubmit"
           />
         </template>
     </div>
@@ -231,6 +232,15 @@ const handleShowCalculator = (event) => {
  */
 const handleCloseCalculator = () => {
   Object.assign(calculatorProps, { show: false });
+}
+
+/**
+ * @function
+ * @desc 完成公式配置
+ */
+const handleFormulaSubmit = (expressionInfo) => {
+    handleCloseCalculator();
+    debugger
 }
 
 watch(() => calculatorStore.calculatorConfig, (config) => {

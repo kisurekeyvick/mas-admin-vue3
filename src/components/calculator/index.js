@@ -123,8 +123,6 @@ export class Calculator {
    * @returns 
    */
   getExperssionInfo() {
-    debugger
-    console.log(this.data)
     return this.data;
   }
 

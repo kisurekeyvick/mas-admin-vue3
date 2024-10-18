@@ -19,7 +19,7 @@
     }
     
     &-indicator {
-        margin-top: 12px;
+        margin-bottom: 12px;
 
         .indicatorList {
             display: flex;
@@ -38,6 +38,18 @@
                 }
             }
         }
+    }
+
+    #calculatorRef {
+        margin-top: 24px;
+        margin-bottom: 48px;
+    }
+    
+}
+
+::v-deep {
+    .el-select__input-wrapper {
+        min-width: 100%;
     }
 }
 

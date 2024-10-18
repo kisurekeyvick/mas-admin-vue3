@@ -100,7 +100,14 @@ const apis = {
       params: query,
     })
   },
-
+  /** 【calaulator】保存计算公式 */
+  saveFormula: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/calculator/saveFormula`,
+      method: 'post',
+      data: data,
+    })
+  },
 
 
 

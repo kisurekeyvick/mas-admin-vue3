@@ -2,7 +2,7 @@
     <el-dialog 
         v-model="dialogFormVisible"
         :width="width || '1100px'" 
-        title="计算器" 
+        title="计算公式配置" 
         @cancel="cancel"
         :show-close="false"
         :close-on-click-modal="false"
@@ -39,7 +39,26 @@
 
         <div class="calculator-control stepTwo" v-if="setpActive === 1"
             :class="[props.theme]"
+            v-loading="saveLoading"
         >
+            <el-form
+                class="calculatorForm"
+                ref="calFormRef"
+                :model="calFormData"
+                :rules="calFormRules"
+            >
+                <el-form-item label="公式名称:" prop="formulaName">
+                    <el-input 
+                        v-model="calFormData.formulaName"
+                        placeholder="请定义公式名称"
+                        clearable
+                        style="width: 400px"
+                        maxlength="100"
+                        show-word-limit
+                    />
+                </el-form-item>
+            </el-form>
+
             <div id="calculatorRef" />
 
             <template v-if="calculatorRef.isRendering">
@@ -92,6 +111,9 @@ import type { IIndicator, ICalculatorRefValue, IIndicatorOption } from './config
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
+import { ElMessage } from 'element-plus';
+import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
+
 const appStore = useAppStore();
 
 /** 传递的参数 */
@@ -120,6 +142,18 @@ const indicatorProps = ref<{
     options: []
 });
 const indicatorList = ref<Array<IIndicatorOption>>([])
+
+/** 保存公式中 */
+const saveLoading = ref<boolean>(false);
+
+/** 计算公式表单 */
+const calFormRef = ref<FormInstance>()
+const calFormData = ref<{ formulaName: string }>({
+    formulaName: ''
+});
+const calFormRules = reactive<FormRules<any>>({
+  formulaName: [{  required: true, message: '请定义公式名称', trigger: 'blur' }]
+});
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
@@ -159,9 +193,36 @@ const preStep = (num: number) => {
  * @desc 提交
  */
 const submit = () => {
-    const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-    const expressionInfo = refValue.getExperssionInfo();
-    console.log('expressionInfo', expressionInfo)
+    calFormRef.value.validate((valid, fields) => {
+        if (!valid) {
+            return;
+        }
+
+        const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+        const expressionInfo = refValue.getExperssionInfo();
+        console.log('expressionInfo', expressionInfo)
+        const { formula, operation } = expressionInfo;
+        
+        saveLoading.value = true;
+        const payload = {
+            source: props.theme,
+            formula_name: calFormData.value.formulaName,
+            formula: formula.join(','),
+            operation: operation.join(',')
+        };
+        apis.saveFormula(payload).then(res => {
+            if (res.code === 0) {
+                ElMessage({
+                    message: '保存成功',
+                    type: 'success',
+                });
+
+                emit('submit', expressionInfo);
+            }
+        }).finally(() => {
+            saveLoading.value = false;
+        });
+    });
 }
 
 /**

@@ -47,7 +47,7 @@ class ContainerCalc extends Element {
   constructor() {
     super(
       'div',
-      'm-auto box-border h-[72px] w-[98.5%] rounded-lg border border-solid border-[#dadce0] pb-0 pl-2.5 pr-3.5 pt-2.5 dark:border-[#3c4043]',
+      'm-auto calc-view box-border h-[72px] w-[98.5%] rounded-lg border border-solid border-[#dadce0] pb-0 pl-2.5 pr-3.5 pt-2.5 dark:border-[#3c4043]',
     );
 
     this.iconHistory = new IconHistory();
