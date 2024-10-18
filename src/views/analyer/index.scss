@@ -1,6 +1,8 @@
 @import '@/assets/style/animate.scss';
 @import '@/assets/style/analyerTheme.scss';
 
+$contentHeight: calc(100vh - 120px);
+
 .analyer {
     height: 100vh;
     
@@ -21,7 +23,7 @@
         margin: 0 auto;
         margin-top: 100px;
         position: relative;
-        height: calc(100vh - 120px);
+        height: $contentHeight;
         display: grid;
         position: relative;
         
@@ -80,6 +82,7 @@
         &_tree {
             margin-left: 12px;
             animation: bounceInUp 0.7s ease-in-out;
+            height: $contentHeight;
         }
 
         .fixed-expand {
