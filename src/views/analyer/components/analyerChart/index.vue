@@ -523,6 +523,34 @@ const initChartConfigData = () => {
 }
 
 /**
+ * @function
+ * @desc 强制更新界面
+ */
+const forceReRender = (nextRenderData: IMetricsData[]) => {
+  if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
+    /**
+     * @desc 如果是echart视图，每次重新需渲染，需要调用clear
+     */
+    chrtRef?.value && chrtRef?.value?.clear();
+  }
+
+  const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
+  /** table数据结构 */
+  elTableColumnsRef.value = elTableColumns;
+  elTableDataRef.value = elTableData;
+
+  /** 图表数据结构 */
+  chartDataRef.value = chartData;
+
+  /** 更新图表 */
+  viewTypeChangeForChartOrTable();
+}
+
+defineExpose({
+  'forceRender': forceReRender
+})
+
+/**
  * @desc 监听图表视图展示类型发生变化
  */
  watch(() => useStore().appChatViewType, (value) => {

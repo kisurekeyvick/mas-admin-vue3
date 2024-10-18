@@ -28,6 +28,7 @@
                     </div>
                 </div>
                 <AnalyerChart
+                    ref="AnalyerChartRef"
                     useStoreName="calculator" 
                     :theme="themeInfo.theme"
                     :category="searchCategory"
@@ -187,6 +188,8 @@ const indicatorOptions = ref<Array<IIndicatorOption>>([])
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
 
+const AnalyerChartRef = ref(null)
+
 /** 计算器弹窗信息 */
 const calculatorProps = reactive<{
   show: boolean
@@ -275,8 +278,18 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
  * @function
  * @desc 选择计算公式
  */
-const handleSelectFormular = (formula: IFormulaItem) => {
-    selectedFormula.value = cloneDeep(formula);
+const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
+    selectedFormula.value = cloneDeep(expressionInfo);
+
+    const { formula, formula_name } = expressionInfo;
+    const metricsDataList = await calculateMetricsFormula({
+        expressionInfo: {
+            formula_name: formula_name,
+            formula: formula.split(',')
+        },
+        yearList: yearList.value.actualValue
+    });
+    AnalyerChartRef?.value?.forceRender(metricsDataList);
 }
 
 /**
@@ -343,7 +356,7 @@ const handleCloseCalculator = () => {
         yearList: yearList.value.actualValue
     });
 
-    calculatorStore.updateAppChartData(metricsDataList);
+    AnalyerChartRef?.value?.forceRender(metricsDataList);
     console.log('metricsDataList', metricsDataList);
 }
 
