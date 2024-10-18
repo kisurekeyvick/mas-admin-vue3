@@ -162,7 +162,50 @@ const submit = () => {
     const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
     const expressionInfo = refValue.getExperssionInfo();
     console.log('expressionInfo', expressionInfo)
+
+    let formula = [...expressionInfo.formula];  // 展开成普通数组
+
+    console.log('formula', formula)
+
+      // 开始处理公式，先提取出公式中用到哪些指标ID
+let metricIds:any = [];
+
+formula.forEach(item => {
+    if (typeof item === 'string' && item.startsWith("Metric:")) {
+        let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
+        metricIds.push(metricId);           // 将 MetricId 添加到列表中
+    }
+});
+
+console.log(metricIds);  // 输出 ["1837925009937448967"]
+
+
+      // 调用 loadListMultiMetricsData 并传入 metricIds
+      loadListMultiMetricsData(metricIds);
 }
+
+/**
+ * @function
+ * @desc 加载计算器所需要的指标
+ * @param {Array} metricIds - 提取到的指标ID数组
+ */
+const loadListMultiMetricsData = (metricIds:Array<String>) => {
+    loading.value = true;
+
+    const yearList = Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
+    console.log('yearList', yearList);
+    console.log('appStore.appChartData', appStore.appChartData);
+    
+    apis.getListMultiMetricsData({
+        yearList,
+        metricIdList:metricIds
+    }).then(res => {
+        console.log('查询多个指标数据(用于计算器)', res);
+    }).finally(() => {
+        loading.value = false;
+    });
+}
+
 
 /**
  * @function
@@ -202,24 +245,7 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
     }
 }
 
-/**
- * @function
- * @desc 加载计算器所需要的指标
- */
-// const loadListMultiMetricsData = () => {
-//     loading.value = true;
-//     const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
-//     console.log('yearList', yearList)
-//     console.log('appStore.appChartData', appStore.appChartData)
-//     const metricIdList = Array.from(new Set(appStore.appChartData.map(item => item.metricId)));
-//     apis.getListMultiMetricsData({
-//         yearList, metricIdList
-//     }).then(res => {
-//         console.log('查询多个指标数据(用于计算器)', res)
-//     }).finally(() => {
-//         loading.value = false;
-//     });
-// }
+
 
 const handleIndicatorSearch = () => {
 
