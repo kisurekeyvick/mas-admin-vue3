@@ -263,24 +263,7 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
     }
 }
 
-/**
- * @function
- * @desc 加载计算器所需要的指标
- */
-// const loadListMultiMetricsData = () => {
-//     loading.value = true;
-//     const yearList= Array.isArray(props.yearList) && props.yearList.length > 0 ? props.yearList : buildYearsValue(5).map(item => Number(dayjs(item).format('YYYY')));
-//     console.log('yearList', yearList)
-//     console.log('appStore.appChartData', appStore.appChartData)
-//     const metricIdList = Array.from(new Set(appStore.appChartData.map(item => item.metricId)));
-//     apis.getListMultiMetricsData({
-//         yearList, metricIdList
-//     }).then(res => {
-//         console.log('查询多个指标数据(用于计算器)', res)
-//     }).finally(() => {
-//         loading.value = false;
-//     });
-// }
+
 
 const handleIndicatorSearch = () => {
 

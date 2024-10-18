@@ -236,11 +236,42 @@ const handleCloseCalculator = () => {
 
 /**
  * @function
+ * @desc 加载指标对应的数据
+ * @param {Array} metricIds - 提取到的指标ID数组
+ */
+ const loadListMultiMetricsData = (metricIds:Array<String>) => {
+    console.log('appStore.appChartData', appStore.appChartData);
+    
+    apis.getListMultiMetricsData({
+        yearList: yearList.value.actualValue,
+        metricIdList:metricIds
+    }).then(res => {
+        console.log('查询多个指标数据(用于计算器)', res);
+    }).finally(() => {
+    });
+}
+
+/**
+ * @function
  * @desc 完成公式配置
  */
 const handleFormulaSubmit = (expressionInfo) => {
     handleCloseCalculator();
     debugger
+    const formula = [...expressionInfo.formula];  // 展开成普通数组
+    console.log('formula', formula)
+
+    // 开始处理公式，先提取出公式中用到哪些指标ID
+    let metricIds:any = [];
+
+    formula.forEach(item => {
+        if (typeof item === 'string' && item.startsWith("Metric:")) {
+            let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
+            metricIds.push(metricId);           // 将 MetricId 添加到列表中
+        }
+    });
+    console.log(metricIds);
+    loadListMultiMetricsData(metricIds);
 }
 
 watch(() => calculatorStore.calculatorConfig, (config) => {
