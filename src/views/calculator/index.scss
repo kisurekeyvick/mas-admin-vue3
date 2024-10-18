@@ -56,6 +56,10 @@ $contentHeight: calc(100vh - 120px);
                 height: 0;
                 animation: fadeOut 1s ease-in-out;
             }
+
+            .formula-search {
+                display: none;
+            }
         } 
 
         &_content {

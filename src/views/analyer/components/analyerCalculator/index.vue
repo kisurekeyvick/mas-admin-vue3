@@ -15,7 +15,7 @@
             </el-steps>
         </div>
 
-        <div class="calculator-select stepOne" v-if="setpActive === 0">
+        <div class="calculator-select stepOne" v-if="setpActive === 1">
             <span>指标：</span>
             <el-select
                 v-model="indicatorProps.value"
@@ -37,7 +37,7 @@
             <el-button @click="handleReSelect()">重选</el-button>
         </div>
 
-        <div class="calculator-control stepTwo" v-if="setpActive === 1"
+        <div class="calculator-control stepTwo" v-if="setpActive === 2"
             :class="[props.theme]"
             v-loading="saveLoading"
         >
@@ -88,7 +88,7 @@
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
-                <template v-if="setpActive !== 0">
+                <template v-if="setpActive > 1">
                     <el-button @click="preStep(0)">上一步</el-button>
                     <el-button type="primary" @click="submit()">提交</el-button>
                 </template>
@@ -128,7 +128,7 @@ const props = defineProps<{
 const dialogFormVisible = ref<boolean>(true);
 
 /** 步骤值 */
-const setpActive = ref<number>(0);
+const setpActive = ref<number>(1);
 
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
@@ -267,7 +267,7 @@ const handleCompleteSelectIndicator = () => {
     indicatorProps.value.isComplete = true;
 
     /** 下一步 */
-    setpActive.value = 1;
+    setpActive.value = 2;
 
     /** 开始渲染计算器 */
     renderCalculator();
