@@ -160,6 +160,10 @@ console.log('query', query)
 /** Metric信息 */
 const calMetricInfo = ref<IMetricInfo | null>(null);
 
+// 存储指标数据
+let metricsDataMap = {};
+
+
 /** 时间范围 */
 const yearList = ref<IYearList>(getDefaultYearList());
 
@@ -324,42 +328,465 @@ const handleCloseCalculator = () => {
  * @function
  * @desc 加载指标对应的数据
  * @param {Array} metricIds - 提取到的指标ID数组
+ * @returns {Promise} 返回一个 Promise，表示数据加载完成
  */
  const loadListMultiMetricsData = (metricIds:Array<String>) => {
     console.log('appStore.appChartData', appStore.appChartData);
     
-    apis.getListMultiMetricsData({
-        yearList: yearList.value.actualValue,
-        metricIdList:metricIds
-    }).then(res => {
-        console.log('查询多个指标数据(用于计算器)', res);
-    }).finally(() => {
+    return new Promise((resolve, reject) => {
+        apis.getListMultiMetricsData({
+            yearList: yearList.value.actualValue,
+            metricIdList: metricIds
+        }).then(res => {
+
+            // 将 res.data 保存到全局变量 metricsDataMap
+            metricsDataMap = res.data;
+            console.log('查询多个指标数据(用于计算器)', res);
+
+            resolve(); // 数据加载完成后调用 resolve
+        }).catch(error => {
+            console.error('加载指标数据出错:', error);
+            reject(error); // 如果出现错误，调用 reject
+        }).finally(() => {
+            // 可在此处处理任何最终操作，比如停止加载动画
+        });
     });
 }
+
+
+
+
+
+
+/**
+ * 计算每个指标的 decimal_value 按照 formula 进行操作
+ * @param {Array} formula - 计算公式数组
+ * @param {Object} metricsDataMap - 保存各个 metricId 的数据对象
+ * @returns {Array} 计算后的结果数组，每个元素对应一个实体的数据
+ */
+ const calculateMetricsFormula = (formula, metricsDataMap) => {
+    // 初始化结果数组
+    let results = [];
+
+    // 获取公式中涉及的所有 metricIds
+    const metricIdsInFormula = formula
+        .filter(item => item.startsWith("Metric:"))
+        .map(item => item.split(":")[1]);
+
+    // 获取所有的实体列表，例如公司列表
+    // 假设所有 metricId 的实体列表是相同的，我们以第一个 metricId 的实体列表为基准
+    const firstMetricId = metricIdsInFormula[0];
+    const entities = metricsDataMap[firstMetricId];
+
+    if (!entities || !Array.isArray(entities)) {
+        return [];
+    }
+
+    // 对于每个实体（如公司）
+    entities.forEach((entity, entityIndex) => {
+        // 初始化一个对象来保存计算结果，结构与原数据类似
+        let resultEntity = {
+            entityType: entity.entityType,
+            entityName: entity.entityName,
+            sortOrder: entity.sortOrder,
+            metricId: "calculated_metric",
+            metricName: "计算结果",
+            source: "calculated",
+            yearDataList: []
+        };
+
+        // 获取年份列表长度
+        const yearDataLength = entity.yearDataList.length;
+
+        // 对每个年份的数据进行计算
+        for (let i = 0; i < yearDataLength; i++) {
+            // 对于当前实体和年份，构建表达式
+            let expression = formula.map(item => {
+                if (item.startsWith("Metric:")) {
+                    const metricId = item.split(":")[1]; // 提取 metricId
+                    const metricEntities = metricsDataMap[metricId];
+                    if (metricEntities && metricEntities[entityIndex]) {
+                        const decimalValue = metricEntities[entityIndex].yearDataList[i]?.decimal_value;
+                        return decimalValue !== null && decimalValue !== undefined ? decimalValue : 0;
+                    } else {
+                        return 0;
+                    }
+                } else {
+                    return item;
+                }
+            }).join(' ');
+
+            console.log(`实体: ${entity.entityName}, 年份索引: ${i}, 生成的表达式: ${expression}`);
+
+            // 计算表达式
+            try {
+                const calculatedValue = eval(expression);
+                // 将结果加入 yearDataList
+                resultEntity.yearDataList.push({
+                    year: entity.yearDataList[i].year,
+                    decimal_value: calculatedValue,
+                    decimal_precision: 2 // 假设精度为2
+                });
+            } catch (error) {
+                console.error('公式计算错误:', error);
+                resultEntity.yearDataList.push({
+                    year: entity.yearDataList[i].year,
+                    decimal_value: null,
+                    decimal_precision: null
+                });
+            }
+        }
+
+        // 将计算结果的实体加入结果数组
+        results.push(resultEntity);
+    });
+
+    return results;
+}
+
+
+
 
 /**
  * @function
  * @desc 完成公式配置
  */
-const handleFormulaSubmit = (expressionInfo) => {
-    handleCloseCalculator();
-    loadFormulaList();
-    debugger
-    const formula = [...expressionInfo.formula];  // 展开成普通数组
-    console.log('formula', formula)
+ const handleFormulaSubmit = async (expressionInfo:any) => {
 
-    // 开始处理公式，先提取出公式中用到哪些指标ID
-    let metricIds:any = [];
+console.log("ddddddd");
 
-    formula.forEach(item => {
-        if (typeof item === 'string' && item.startsWith("Metric:")) {
-            let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
-            metricIds.push(metricId);           // 将 MetricId 添加到列表中
-        }
-    });
-    console.log(metricIds);
-    loadListMultiMetricsData(metricIds);
+handleCloseCalculator();
+loadFormulaList();
+
+const formula = [...expressionInfo.formula];  // 展开成普通数组
+console.log('formula', formula);
+
+// 开始处理公式，先提取出公式中用到哪些指标ID
+let metricIds:any = [];
+
+formula.forEach(item => {
+    if (typeof item === 'string' && item.startsWith("Metric:")) {
+        let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
+        metricIds.push(metricId);           // 将 MetricId 添加到列表中
+    }
+});
+console.log(metricIds);
+
+// 使用 await 等待指标数据加载完成
+await loadListMultiMetricsData(metricIds);
+
+const calculatedResults = calculateMetricsFormula(formula, metricsDataMap);
+console.log('计算结果TODO:(刷新图表和表格）', calculatedResults);
+
+/**
+ *  calculatedResults 例子！！
+ * [
+    {
+        "entityType": "company",
+        "entityName": "莫斯科地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 860.8,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "纽约地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 561.78,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "巴黎地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 260.74,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "伦敦地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 595.76,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "巴黎RER",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 115.73,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "墨西哥城地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 374.69,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "圣地亚哥地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 148.3,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "首尔地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 359.34,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "新加坡SMRT",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 144.18,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "上海地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 560.06,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "圣保罗地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 112.08,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "深圳地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 250.32,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "北京地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 531.53,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "东京地下铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 291.69,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "台北捷运",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 127.23,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "广州地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 336.34,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "香港地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 309.74,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "柏林",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 125.32,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "德里地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 292.99,
+                "decimal_precision": 2
+            }
+        ]
+    },
+    {
+        "entityType": "company",
+        "entityName": "马德里地铁",
+        "sortOrder": 100,
+        "metricId": "calculated_metric",
+        "metricName": "计算结果",
+        "source": "calculated",
+        "yearDataList": [
+            {
+                "year": 2018,
+                "decimal_value": 190.02,
+                "decimal_precision": 2
+            }
+        ]
+    }
+]
+ * 
+ */
 }
+
+
 
 watch(() => calculatorStore.calculatorConfig, (config) => {
     const { 
