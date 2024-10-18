@@ -285,6 +285,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
             formula_name: formula_name,
+            precision:2, //TODO:此处也要从calFormData获得结果精度
             formula: formula.split(',')
         },
         yearList: yearList.value.actualValue

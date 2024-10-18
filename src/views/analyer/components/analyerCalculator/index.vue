@@ -50,10 +50,43 @@
                 <el-form-item label="公式名称:" prop="formulaName">
                     <el-input 
                         v-model="calFormData.formulaName"
-                        placeholder="请定义公式名称"
+                        placeholder="请定义名称"
                         clearable
                         style="width: 400px"
                         maxlength="100"
+                        show-word-limit
+                    />
+                </el-form-item>
+                
+
+                   <el-form-item label="来源:" prop="source">
+                    <el-input 
+                        v-model="calFormData.source"
+                        placeholder="请选择来源"
+                        clearable
+                        style="width: 400px"
+                        maxlength="30"
+                        show-word-limit
+                    />
+                </el-form-item>
+                <el-form-item label="数学单位:" prop="unit">
+                    <el-input 
+                        v-model="calFormData.unit"
+                        placeholder="请定义数学单位"
+                        clearable
+                        style="width: 400px"
+                        maxlength="30"
+                        show-word-limit
+                    />
+                </el-form-item>
+
+                <el-form-item label="结果精度:" prop="precision">
+                    <el-input 
+                        v-model="calFormData.precision"
+                        placeholder="计算结果的精度"
+                        clearable
+                        style="width: 400px"
+                        maxlength="30"
                         show-word-limit
                     />
                 </el-form-item>
@@ -147,13 +180,30 @@ const indicatorList = ref<Array<IIndicatorOption>>([])
 const saveLoading = ref<boolean>(false);
 
 /** 计算公式表单 */
-const calFormRef = ref<FormInstance>()
-const calFormData = ref<{ formulaName: string }>({
-    formulaName: ''
+const calFormRef = ref<FormInstance>();
+
+const calFormData = ref<{ 
+  formulaName: string, 
+  source: string, 
+  unit: string, 
+  precision: number 
+}>({
+  formulaName: '',  // 公式名称
+  source:'COMET',    //来源
+  unit: '',         // 数学单位
+  precision: 2      // 精度，默认 2
 });
+
 const calFormRules = reactive<FormRules<any>>({
-  formulaName: [{  required: true, message: '请定义公式名称', trigger: 'blur' }]
+  formulaName: [{ required: true, message: '请定义公式名称', trigger: 'blur' }],
+  source: [{ required: true, message: '请选择来源', trigger: 'change' }],
+  unit: [{ required: true, message: '请输入数学单位', trigger: 'change' }],
+  precision: [
+    { required: true, message: '请设定精度', trigger: 'blur' },
+    { type: 'number', min: 0, max: 12, message: '精度范围为0到12位', trigger: 'blur' }
+  ]
 });
+
 
 /** emit事件 */
 const emit = defineEmits(['close', 'submit']);
@@ -226,8 +276,10 @@ const submit = () => {
 
         saveLoading.value = true;
         const payload = {
-            source: 'COMET',
+            source: calFormData.value.source, //TODO:第一步就要决定是COMET还是CAMET了 
             formula_name: calFormData.value.formulaName,
+            unit: calFormData.value.unit,
+            defaultDecimalPlaces: calFormData.value.precision,
             formula: formula.join(','),
             operation: operation.join(',')
         };

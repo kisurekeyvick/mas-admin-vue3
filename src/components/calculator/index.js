@@ -502,7 +502,7 @@ export class Calculator {
         let result = evaluate(expression);
 
         // 修正精度
-        result = parseFloat(result.toPrecision(12));
+        result = parseFloat(result.toPrecision(12)); //TODO:此处也要从calFormData获得结果精度
 
         this.ans = result;
        
