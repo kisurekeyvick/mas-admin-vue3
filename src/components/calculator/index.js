@@ -296,8 +296,8 @@ export class Calculator {
         'tenPowX',
         'tangent',
         'arctangent',
-        'squareRoot',
-        'square',
+        // 'squareRoot',
+        // 'square',
         'answer',
         'random',
         'xPowY',
@@ -329,12 +329,13 @@ export class Calculator {
         h('tr').children(
           h('td').child(this.euler.el),
           h('td').children(this.tangent.el, this.arctangent.el.hide()),
-          h('td').children(this.squareRoot.el, this.square.el.hide()),
+          h('td').child(this.squareRoot.el),
         ),
         h('tr').children(
-          h('td').children(this.answer.el, this.random.el.hide()),
+          // h('td').children(this.answer.el, this.random.el.hide()),
           h('td').child(this.exponential.el),
           h('td').children(this.xPowY.el, this.xRootY.el.hide()),
+          h('td').child(  this.square.el),
         ),
       ),
     );
@@ -369,7 +370,7 @@ export class Calculator {
           h('td').child(this.minus.el),
         ),
         h('tr').children(
-          h('td').child(this.zero.el),
+          h('td').attr('colspan', 2).child(this.zero.el),
           h('td').child(this.point.el),
           // h('td').child(this.equals.el),
           h('td').child(this.plus.el),

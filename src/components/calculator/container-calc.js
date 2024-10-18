@@ -53,8 +53,8 @@ class ContainerCalc extends Element {
     this.iconHistory = new IconHistory();
     this.prev = new Prev();
     this.current = new Current();
-
-    this.children(this.iconHistory.el, this.prev.el, this.current.el);
+    // 移除掉历史计算结果功能
+    this.children( this.prev.el, this.current.el);
   }
 
   updateOutputOperation(value) {
