@@ -205,7 +205,7 @@ const submit = () => {
         
         saveLoading.value = true;
         const payload = {
-            source: props.theme,
+            source: 'COMET',
             formula_name: calFormData.value.formulaName,
             formula: formula.join(','),
             operation: operation.join(',')

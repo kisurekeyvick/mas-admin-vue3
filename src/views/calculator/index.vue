@@ -38,6 +38,25 @@
             </div>
 
             <div class="calculator-center_tree">
+                <template v-if="formulaLoading">
+                    <a-skeleton active />
+                    <a-skeleton active />
+                    <a-skeleton active />
+                </template>
+                <template v-else>
+                    <div class="formulaList">
+                        <template v-for="(formula) in formulaList" :key="formula.id">
+                            <div 
+                                class="formulaList-item" 
+                                :class="[selectedFormula?.id === formula.id ? 'select' : '']"
+                                @click="handleSelectFormular(formula)"
+                            >
+                                {{ formula.formula_name }}
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
                 <div class="calculator-hide">
                     <AnalyerTree 
                         :theme="themeInfo.theme"
@@ -113,6 +132,8 @@ import type { IYearList } from '@/views/analyer/config';
 import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
 import dayjs from 'dayjs';
+import type { IFormulaItem } from './config';
+import { cloneDeep } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
@@ -134,7 +155,9 @@ const yearList = ref<IYearList>(getDefaultYearList());
 const calculatorTreeVisible = ref<boolean>(true);
 
 /** 计算公式列表 */
-const expressList = ref<string[]>([])
+const formulaList = ref<IFormulaItem[]>([]);
+const selectedFormula = ref<IFormulaItem | null>(null);
+const formulaLoading = ref<boolean>(false);
 const indicatorOptions = ref<Array<IIndicatorOption>>([])
 
 /** 快速查询，选择的category  */
@@ -194,7 +217,23 @@ const handleHideAnalyerTree = () => {
  * @desc 加载计算公式列表
  */
 const loadFormulaList = () => {
+    formulaLoading.value = true;
+    const payload = { source: 'COMET' };
+    apis.getFormulaList(payload).then((res) => {
+        if (res.code === 0) {
+            formulaList.value = res.data;
+        }
+    }).finally(() => {
+        formulaLoading.value = false;
+    });
+}
 
+/**
+ * @function
+ * @desc 选择计算公式
+ */
+const handleSelectFormular = (formula: IFormulaItem) => {
+    selectedFormula.value = cloneDeep(formula);
 }
 
 /**
