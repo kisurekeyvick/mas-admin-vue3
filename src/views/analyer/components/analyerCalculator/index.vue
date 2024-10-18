@@ -193,6 +193,7 @@ const preStep = (num: number) => {
  * @desc 提交
  */
 const submit = () => {
+
     calFormRef.value.validate((valid, fields) => {
         if (!valid) {
             return;
