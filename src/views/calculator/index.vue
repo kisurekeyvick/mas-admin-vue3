@@ -191,6 +191,14 @@ const handleHideAnalyerTree = () => {
 
 /**
  * @function
+ * @desc 加载计算公式列表
+ */
+const loadFormulaList = () => {
+
+}
+
+/**
+ * @function
  * @desc 指标加载完成
  */
 const handleIndicatorLoaded = (event) => {
@@ -257,6 +265,7 @@ const handleCloseCalculator = () => {
  */
 const handleFormulaSubmit = (expressionInfo) => {
     handleCloseCalculator();
+    loadFormulaList();
     debugger
     const formula = [...expressionInfo.formula];  // 展开成普通数组
     console.log('formula', formula)
@@ -293,7 +302,7 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
 }, { immediate: true })
 
 onMounted(() => {
-    
+    loadFormulaList();
 })
 </script>
 <script lang="ts">

@@ -108,6 +108,14 @@ const apis = {
       data: data,
     })
   },
+  /** 【calaulator】获取保存过的计算公式 */
+  getFormulaList: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/calculator/listByUsername`,
+      method: 'get',
+      params: query,
+    })
+  },
 
 
 
