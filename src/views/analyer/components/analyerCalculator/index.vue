@@ -218,7 +218,7 @@ const submit = () => {
                     type: 'success',
                 });
 
-                emit('submit', expressionInfo);
+                emit('submit', { formula, formula_name:calFormData.value.formulaName });
             }
         }).finally(() => {
             saveLoading.value = false;

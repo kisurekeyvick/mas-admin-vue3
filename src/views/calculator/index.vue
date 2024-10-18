@@ -146,6 +146,9 @@ import apis from '@/api';
 import dayjs from 'dayjs';
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
+import { evaluate } from 'mathjs';
+
+
 
 /** app Store */
 const appStore = useAppStore();
@@ -360,11 +363,12 @@ const handleCloseCalculator = () => {
 
 /**
  * 计算每个指标的 decimal_value 按照 formula 进行操作
+ * @param {String} formula_name - 计算指标名称
  * @param {Array} formula - 计算公式数组
  * @param {Object} metricsDataMap - 保存各个 metricId 的数据对象
  * @returns {Array} 计算后的结果数组，每个元素对应一个实体的数据
  */
- const calculateMetricsFormula = (formula, metricsDataMap) => {
+ const calculateMetricsFormula = (formula_name,formula,precision, metricsDataMap) => {
     // 初始化结果数组
     let results = [];
 
@@ -374,7 +378,7 @@ const handleCloseCalculator = () => {
         .map(item => item.split(":")[1]);
 
     // 获取所有的实体列表，例如公司列表
-    // 假设所有 metricId 的实体列表是相同的，我们以第一个 metricId 的实体列表为基准
+    // 所有 metricId 的实体列表是相同的，以第一个 metricId 的实体列表为基准
     const firstMetricId = metricIdsInFormula[0];
     const entities = metricsDataMap[firstMetricId];
 
@@ -382,16 +386,16 @@ const handleCloseCalculator = () => {
         return [];
     }
 
-    // 对于每个实体（如公司）
+    // 遍历实体
     entities.forEach((entity, entityIndex) => {
-        // 初始化一个对象来保存计算结果，结构与原数据类似
+        // 保存计算结果的对象
         let resultEntity = {
             entityType: entity.entityType,
             entityName: entity.entityName,
             sortOrder: entity.sortOrder,
-            metricId: "calculated_metric",
-            metricName: "计算结果",
-            source: "calculated",
+            metricId: "user_calculated_metric",//TODO:是否应该定义为null?
+            metricName: formula_name,
+            source: "CALCULATED",
             yearDataList: []
         };
 
@@ -420,12 +424,12 @@ const handleCloseCalculator = () => {
 
             // 计算表达式
             try {
-                const calculatedValue = eval(expression);
+              const calculatedValue = evaluate(expression);
                 // 将结果加入 yearDataList
                 resultEntity.yearDataList.push({
                     year: entity.yearDataList[i].year,
                     decimal_value: calculatedValue,
-                    decimal_precision: 2 // 假设精度为2
+                    decimal_precision: precision // 用户指定一个计算后的精度
                 });
             } catch (error) {
                 console.error('公式计算错误:', error);
@@ -437,7 +441,7 @@ const handleCloseCalculator = () => {
             }
         }
 
-        // 将计算结果的实体加入结果数组
+        // 保存结果
         results.push(resultEntity);
     });
 
@@ -453,13 +457,19 @@ const handleCloseCalculator = () => {
  */
  const handleFormulaSubmit = async (expressionInfo:any) => {
 
-console.log("ddddddd");
+  const {formula_name}  = expressionInfo;
+
+console.log("用户定义的指标名称:"+formula_name);
 
 handleCloseCalculator();
 loadFormulaList();
 
 const formula = [...expressionInfo.formula];  // 展开成普通数组
-console.log('formula', formula);
+console.log('用户定义的formula:', formula);
+
+let precision = 2;//TODO:用户精度在此处被强行指定了
+console.log('用户定义的精度:', precision);
+
 
 // 开始处理公式，先提取出公式中用到哪些指标ID
 let metricIds:any = [];
@@ -475,7 +485,7 @@ console.log(metricIds);
 // 使用 await 等待指标数据加载完成
 await loadListMultiMetricsData(metricIds);
 
-const calculatedResults = calculateMetricsFormula(formula, metricsDataMap);
+const calculatedResults = calculateMetricsFormula(formula_name,formula,precision,metricsDataMap);
 console.log('计算结果TODO:(刷新图表和表格）', calculatedResults);
 
 /**
