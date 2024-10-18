@@ -100,7 +100,12 @@ $contentHeight: calc(100vh - 120px);
             margin-left: 12px;
             animation: bounceInUp 0.7s ease-in-out;
             height: $contentHeight;
-            
+
+            .formula-search {
+                padding: 6px 12px;
+                border-radius: 4px;
+            }
+
             .formulaList {
                 height: 100%;
                 overflow-y: auto;
@@ -112,7 +117,7 @@ $contentHeight: calc(100vh - 120px);
                     cursor: pointer;
                     transition: all 0.5s;
                     border-bottom: 1px solid #f5f5f5;
-                    margin-bottom: 6px;
+                    margin-top: 6px;
                     border-radius: 2px;
                     background-color: #fff;
                 }
@@ -183,6 +188,10 @@ $contentHeight: calc(100vh - 120px);
             color: $cometColor;
         }
 
+        .formula-search {
+            background-color: $rgbaCometColor;
+        }
+
         .calculator-center {
             &_tree {
                 background-color: $lightRgbaCometColor;
@@ -214,6 +223,10 @@ $contentHeight: calc(100vh - 120px);
             color: $cametColor;
         }
 
+        .formula-search {
+            background-color: $cametColor;
+        }
+
         .calculator-center {
             &_tree {
                 background-color: $lightRgbaCametColor;
@@ -233,6 +246,10 @@ $contentHeight: calc(100vh - 120px);
         .appChartTitle,
         .calculatorBox {
             color: $shareColor;
+        }
+
+        .formula-search {
+            background-color: $shareColor;
         }
 
         .calculator-center {

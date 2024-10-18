@@ -44,8 +44,19 @@
                     <a-skeleton active />
                 </template>
                 <template v-else>
+                    <div class="formula-search">
+                        <el-input 
+                            v-model="formulaProps.formulaKeywords"
+                            placeholder="请输入关键词"
+                            clearable
+                            @input="handleDebounceFormulaKeywordChange"
+                            :prefix-icon="Search"
+                            size="large"
+                        />
+                    </div>
+                    
                     <div class="formulaList">
-                        <template v-for="(formula) in formulaList" :key="formula.id">
+                        <template v-for="(formula) in formulaProps.filterFormulaList" :key="formula.id">
                             <div 
                                 class="formulaList-item" 
                                 :class="[selectedFormula?.id === formula.id ? 'select' : '']"
@@ -114,6 +125,7 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
+import { Search } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
 import DragBox from '@/components/dragBox/index.vue';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
@@ -133,7 +145,7 @@ import type { IIndicatorOption } from '@/views/analyer/components/analyerCalcula
 import apis from '@/api';
 import dayjs from 'dayjs';
 import type { IFormulaItem } from './config';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, debounce } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
@@ -155,7 +167,18 @@ const yearList = ref<IYearList>(getDefaultYearList());
 const calculatorTreeVisible = ref<boolean>(true);
 
 /** 计算公式列表 */
-const formulaList = ref<IFormulaItem[]>([]);
+const backUpformulaList = ref<IFormulaItem[]>([]);
+const formulaProps = ref<{
+    filterFormulaList: IFormulaItem[]
+    selectedFormula: IFormulaItem | null
+    loading: boolean
+    formulaKeywords: string
+}>({
+    filterFormulaList: [],
+    selectedFormula: null,
+    loading: false,
+    formulaKeywords: ''
+})
 const selectedFormula = ref<IFormulaItem | null>(null);
 const formulaLoading = ref<boolean>(false);
 const indicatorOptions = ref<Array<IIndicatorOption>>([])
@@ -221,12 +244,28 @@ const loadFormulaList = () => {
     const payload = { source: 'COMET' };
     apis.getFormulaList(payload).then((res) => {
         if (res.code === 0) {
-            formulaList.value = res.data;
+            backUpformulaList.value = res.data;
+            formulaProps.value.filterFormulaList = cloneDeep(res.data);
         }
     }).finally(() => {
         formulaLoading.value = false;
     });
 }
+
+/**
+ * @function
+ * @desc 输入关键词，过滤公式
+ */
+const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
+    const value = keywords.trim();
+    if (!value) {
+        formulaProps.value.filterFormulaList = cloneDeep(backUpformulaList.value);
+        return;
+    }
+
+    const validList = backUpformulaList.value.filter(item => item.formula_name.includes(value));
+    formulaProps.value.filterFormulaList = cloneDeep(validList);
+}, 200)
 
 /**
  * @function
