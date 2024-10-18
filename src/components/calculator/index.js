@@ -494,13 +494,17 @@ export class Calculator {
         } else {
           return item;
         }
-      }).join(' ');
+      }).join('');
     
       console.log(expression)
 
       // 进行试算
       try {
-        const result = evaluate(expression);
+        let result = evaluate(expression);
+
+        // 修正精度
+        result = parseFloat(result.toPrecision(12));
+
         this.ans = result;
        
         // 试算成功的话保存原始公式
@@ -510,9 +514,10 @@ export class Calculator {
         // 写入结果以备用户要再次利用
         this.data.operation = [result];
         this.data.formula = [result];
-    
+        
         this.updateOutputResult(result);
       } catch (error) {
+        console.log(error)
         // 试算不成功的话清空
         this.data.operation = [];
         this.data.formula = [];
