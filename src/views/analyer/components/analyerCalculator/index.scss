@@ -22,7 +22,8 @@
         margin-bottom: 12px;
 
         .indicatorList {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
 
             .indicatorList-item {
                 border-radius: 4px;
