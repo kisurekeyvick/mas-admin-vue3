@@ -306,16 +306,20 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
 const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     selectedFormula.value = cloneDeep(expressionInfo);
 
-    const { formula, formula_name } = expressionInfo;
+    const { formula, formula_name, defaultDecimalPlaces } = expressionInfo;
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
             formula_name: formula_name,
-            precision:2, //TODO:此处也要从calFormData获得结果精度
+            precision: defaultDecimalPlaces || 2,
             formula: formula.split(',')
         },
         yearList: yearList.value.actualValue
     });
-    AnalyerChartRef?.value?.forceRender(metricsDataList);
+    
+    AnalyerChartRef?.value?.forceReRender(metricsDataList, {
+        ...calculatorStore['__DONT__USE__appMetricInfo'],
+        unit: expressionInfo.unit || ''
+    });
 }
 
 /**

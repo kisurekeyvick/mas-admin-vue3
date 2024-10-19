@@ -93,6 +93,7 @@ import type { IYearList } from '@/views/analyer/config.ts';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
+import type { IMetricInfo } from '@/stores/app.ts';
 
 const defaultYearsCount: number = 10;
 
@@ -526,12 +527,16 @@ const initChartConfigData = () => {
  * @function
  * @desc 强制更新界面
  */
-const forceReRender = (nextRenderData: IMetricsData[]) => {
+const forceReRender = (nextRenderData: IMetricsData[], metricInfo: IMetricInfo | null = null) => {
   if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
     /**
      * @desc 如果是echart视图，每次重新需渲染，需要调用clear
      */
     chrtRef?.value && chrtRef?.value?.clear();
+  }
+
+  if (metricInfo) {
+    useStore().updateAppMetricInfo(metricInfo);
   }
 
   const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
@@ -547,7 +552,7 @@ const forceReRender = (nextRenderData: IMetricsData[]) => {
 }
 
 defineExpose({
-  'forceRender': forceReRender
+  'forceReRender': forceReRender
 })
 
 /**

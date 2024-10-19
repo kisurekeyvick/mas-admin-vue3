@@ -10,6 +10,7 @@ export interface IFormulaItem {
     id: string
     username: string
     unit: string
+    defaultDecimalPlaces?: number
 }
 
 
