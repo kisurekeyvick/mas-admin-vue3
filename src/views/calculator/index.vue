@@ -306,6 +306,9 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
 const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     selectedFormula.value = cloneDeep(expressionInfo);
 
+    const unit = expressionInfo.unit || '';
+    calMetricInfo.value.appChartTitle = `${expressionInfo.formula_name}${unit ? `(${unit})`: ''}指标对比图`;
+
     const { formula, formula_name, defaultDecimalPlaces } = expressionInfo;
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
@@ -318,7 +321,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     
     AnalyerChartRef?.value?.forceReRender(metricsDataList, {
         ...calculatorStore['__DONT__USE__appMetricInfo'],
-        unit: expressionInfo.unit || ''
+        unit
     });
 }
 
