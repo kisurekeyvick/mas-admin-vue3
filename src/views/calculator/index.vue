@@ -165,6 +165,7 @@ import { useCalculatorStore } from '@/stores/calculator.ts';
 import { buildYearsValue, getDefaultYearList } from '@/views/analyer/config';
 import type { IYearList } from '@/views/analyer/config';
 import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
+import { judgeExpressIsValid } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
 import dayjs from 'dayjs';
 import { ElMessageBox, ElMessage } from 'element-plus'
@@ -237,6 +238,8 @@ const handleAnalyerYearSelectChange = (event) => {
       actualValue: payload.actualValue
     };
 
+    debugger
+
     /** 【重置】排序年份、默认接口排序 */
     // chartSettingStore.updateAllSetting({
     //   ...chartSettingStore.chartSetting,
@@ -305,6 +308,21 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
  */
 const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     selectedFormula.value = cloneDeep(expressionInfo);
+    const isExpressValid = judgeExpressIsValid({
+        formula: expressionInfo.formula.split(',')
+    });
+    
+    if (!isExpressValid) {
+        ElMessageBox.confirm(`${expressionInfo.formula_name}公式错误，是否前往重新编辑公式`, '警告', {
+            confirmButtonText: '确认',
+            cancelButtonText: '取消',
+            type: 'warning',
+        }).then(res => {
+            handleEditFormula(expressionInfo);
+        });
+
+        return;
+    }
 
     const unit = expressionInfo.unit || '';
     calMetricInfo.value.appChartTitle = `${expressionInfo.formula_name}${unit ? `(${unit})`: ''}指标对比图`;
@@ -342,7 +360,7 @@ const handleEditFormula = (expressionInfo: IFormulaItem) => {
  * 【TODO】
  */
 const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
-    ElMessageBox.confirm('', 'Warning', {
+    ElMessageBox.confirm(`确认删除${expressionInfo.formula_name}？`, 'Warning', {
         confirmButtonText: '确认',
         cancelButtonText: '取消',
         type: 'warning',

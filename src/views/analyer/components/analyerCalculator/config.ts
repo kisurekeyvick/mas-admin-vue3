@@ -1,6 +1,7 @@
 import type { IMetricInfo } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { useLanguage } from '@/utils/i18/index.ts';
+import { evaluate } from 'mathjs';
 
 export interface IIndicator {
     label: string; 
@@ -34,3 +35,30 @@ export const sourceOptions = [
     { label: useLanguage(['analyer', 'CAMET']), value: topMenuEnum.CAMET },
     { label: useLanguage(['analyer', 'SHARE']), value: topMenuEnum.SHARE },
 ]
+
+/**
+ * @function
+ * @desc 校验表达式是否有效
+ */
+export const judgeExpressIsValid = ({
+    formula,
+    testValue = 0
+}: {
+    formula: string[]
+    testValue: number
+}) => {
+    const expression = formula.map(item => {
+        if (typeof item === 'string' && item.startsWith("Metric:")) {
+            return testValue;
+        } else {
+            return item;
+        }
+    }).join('');
+
+    try {
+        const result = evaluate(expression);
+        return false;
+    } catch (error) {
+        return true;   
+    }
+}

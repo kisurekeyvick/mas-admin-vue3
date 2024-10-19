@@ -163,7 +163,7 @@ export const calculateMetricsFormula = async ({
     const calculatedResults = calculateCore({
         formula_name,
         formula,
-        precision,
+        precision: precision || 2,
         metricsDataMap
     });
 
