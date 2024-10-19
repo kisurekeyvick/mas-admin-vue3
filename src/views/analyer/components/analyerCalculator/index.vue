@@ -57,17 +57,20 @@
                         show-word-limit
                     />
                 </el-form-item>
-                
-
-                   <el-form-item label="来源:" prop="source">
-                    <el-input 
+                <el-form-item label="来源:" prop="source">
+                    <el-select
                         v-model="calFormData.source"
                         placeholder="请选择来源"
-                        clearable
                         style="width: 400px"
-                        maxlength="30"
-                        show-word-limit
-                    />
+                        clearable
+                    >
+                        <el-option
+                            v-for="source in sourceOptions"
+                            :key="source.value"
+                            :label="source.label"
+                            :value="source.value"
+                        />
+                    </el-select>
                 </el-form-item>
                 <el-form-item label="数学单位:" prop="unit">
                     <el-input 
@@ -79,16 +82,24 @@
                         show-word-limit
                     />
                 </el-form-item>
-
                 <el-form-item label="结果精度:" prop="precision">
-                    <el-input 
-                        v-model="calFormData.precision"
-                        placeholder="计算结果的精度"
-                        clearable
-                        style="width: 400px"
-                        maxlength="30"
-                        show-word-limit
-                    />
+                    <div class="precision-control">
+                        <el-slider 
+                            v-model="calFormData.precision" 
+                            :step="1" 
+                            show-stops 
+                            :min="0"
+                            :max="12"
+                        />
+
+                        <el-tag type="info">
+                            <span class="precision-control_value">
+                                精确到小数位后
+                                <span class="weight">{{ calFormData.precision }}</span>
+                                位
+                            </span>
+                        </el-tag>
+                    </div>
                 </el-form-item>
             </el-form>
 
@@ -140,12 +151,14 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { buildYearsValue } from '@/views/analyer/config.ts';
+import { sourceOptions } from './config';
 import type { IIndicator, ICalculatorRefValue, IIndicatorOption } from './config.ts';
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
+import type { IFormulaItem } from '@/views/calculator/config';
 
 const appStore = useAppStore();
 
@@ -156,6 +169,7 @@ const props = defineProps<{
     width?: string
     yearList: FieldStringOutlinedIconType
     indicatorOptions: Array<IIndicatorOption>
+    willEditFormula: IFormulaItem | null
 }>();
 
 const dialogFormVisible = ref<boolean>(true);
@@ -189,19 +203,15 @@ const calFormData = ref<{
   precision: number 
 }>({
   formulaName: '',  // 公式名称
-  source:'COMET',    //来源
+  source: topMenuEnum.COMET,    //来源
   unit: '',         // 数学单位
   precision: 2      // 精度，默认 2
 });
 
 const calFormRules = reactive<FormRules<any>>({
   formulaName: [{ required: true, message: '请定义公式名称', trigger: 'blur' }],
-  source: [{ required: true, message: '请选择来源', trigger: 'change' }],
-  unit: [{ required: true, message: '请输入数学单位', trigger: 'change' }],
-  precision: [
-    { required: true, message: '请设定精度', trigger: 'blur' },
-    { type: 'number', min: 0, max: 12, message: '精度范围为0到12位', trigger: 'blur' }
-  ]
+  source: [{ required: true, message: '请选择来源', trigger: 'blur' }],
+  unit: [{ required: true, message: '请输入数学单位', trigger: 'blur' }],
 });
 
 
@@ -243,7 +253,9 @@ const preStep = (num: number) => {
  * @desc 提交
  */
 const submit = () => {
-
+    /**
+     * TODO: 需要区分编辑和新增
+     */
     calFormRef.value.validate((valid, fields) => {
         if (!valid) {
             return;
@@ -363,8 +375,19 @@ const renderCalculator = () => {
     });
 }
 
-watch(() => props.indicatorOptions, (options = []) => {
+watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
+    const [ options = [], willEditFormula ] = info
     indicatorProps.value.options = cloneDeep(options);
+
+    if (willEditFormula) {
+        const { source, formula_name, formula, operation, unit = '', precision = 2 } = willEditFormula;
+        Object.assign(calFormData, {
+            source, formulaName: formula_name, precision, unit
+        });
+
+        const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
+        indicatorProps.value.value = metricList;
+    }
 }, { immediate: true })
 
 onMounted(() => {

@@ -41,6 +41,40 @@
         }
     }
 
+    .precision-control {
+        width: 450px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        ::v-deep {
+            .el-tag {
+                margin-left: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 28px;
+            }
+
+            .el-tag__content {
+                height: 100%;
+                align-items: center;
+                display: flex;
+            }
+        }
+
+        &_value {
+            display: flex;
+            align-items: center;
+
+            .weight {
+                font-weight: 600;
+                font-size: 22px;
+                margin: 0 2px;
+            }
+        }
+    }
+
     #calculatorRef {
         margin-top: 24px;
         margin-bottom: 48px;
@@ -49,6 +83,10 @@
 }
 
 ::v-deep {
+    .el-form-item__label {
+        width: 85px;
+    }
+
     .el-select__input-wrapper {
         min-width: 100%;
     }

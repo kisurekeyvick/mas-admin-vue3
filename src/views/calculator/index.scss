@@ -31,6 +31,7 @@ $contentHeight: calc(100vh - 120px);
             padding: 0px 24px;
             border-radius: 48px;
             letter-spacing: 4px;
+            width: 210px;
         }
     }
 
@@ -98,6 +99,17 @@ $contentHeight: calc(100vh - 120px);
                     }
                 }             
             }
+
+            .content-setting {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                
+                .anticon {
+                    font-size: 30px;
+                    cursor: pointer;
+                }
+            }
         }       
 
         &_tree {
@@ -124,6 +136,13 @@ $contentHeight: calc(100vh - 120px);
                     margin-top: 6px;
                     border-radius: 2px;
                     background-color: #fff;
+                    display: grid;
+                    grid-template-columns: 1fr 100px;
+
+                    &_operation {
+                        text-align: right;
+                        color: #ddd;
+                    }
                 }
             }
         }
@@ -188,7 +207,8 @@ $contentHeight: calc(100vh - 120px);
 .calculator {
     &.COMET {
         .appChartTitle,
-        .calculatorBox {
+        .calculatorBox,
+        .content-setting {
             color: $cometColor;
         }
 
@@ -212,6 +232,10 @@ $contentHeight: calc(100vh - 120px);
 
                 &:hover,  &.select {
                     background-color: $rgbaCometColor;
+
+                    .formulaList-item_operation {
+                        color: $cometColor;
+                    }
                 }
             }
         }
@@ -223,7 +247,8 @@ $contentHeight: calc(100vh - 120px);
 
     &.CAMET {
         .appChartTitle,
-        .calculatorBox {
+        .calculatorBox,
+        .content-setting {
             color: $cametColor;
         }
 
@@ -238,7 +263,21 @@ $contentHeight: calc(100vh - 120px);
         }
 
         .calculator-search_title {
-            background-color: $rgbaCometColor;
+            background-color: $rgbaCametColor;
+        }
+
+        .formulaList {        
+            .formulaList-item {
+                box-shadow:  0 1px 2px -2px $lightRgbaCametColor, 0 2px 3px 0 $lightRgbaCametColor, 0 2px 4px 3px $lightRgbaCametColor;
+
+                &:hover,  &.select {
+                    background-color: $rgbaCametColor;
+
+                    .formulaList-item_operation {
+                        color: $cametColor;
+                    }
+                }
+            }
         }
 
         .fixed-expand {
@@ -248,7 +287,8 @@ $contentHeight: calc(100vh - 120px);
 
     &.SHARE {
         .appChartTitle,
-        .calculatorBox {
+        .calculatorBox,
+        .content-setting {
             color: $shareColor;
         }
 
@@ -264,6 +304,20 @@ $contentHeight: calc(100vh - 120px);
 
         .calculator-search_title {
             background-color: $rgbaShareColor;
+        }
+
+        .formulaList {        
+            .formulaList-item {
+                box-shadow:  0 1px 2px -2px $lightRgbaShareColor, 0 2px 3px 0 $lightRgbaShareColor, 0 2px 4px 3px $lightRgbaShareColor;
+
+                &:hover,  &.select {
+                    background-color: $rgbaShareColor;
+
+                    .formulaList-item_operation {
+                        color: $shareColor;
+                    }
+                }
+            }
         }
 
         .fixed-expand {

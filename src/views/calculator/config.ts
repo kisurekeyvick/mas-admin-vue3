@@ -3,12 +3,13 @@ import { evaluate } from 'mathjs';
 import type { IMetricsData } from '@/views/analyer/components/analyerChart/config';
 
 export interface IFormulaItem {
-    source: 'COMET'
+    source: 'COMET' | 'CAMET' | 'SHARE'
     formula_name: string
     formula: string
     operation: string
     id: string
     username: string
+    unit: string
 }
 
 

@@ -6,7 +6,7 @@
                 :hideMenu="true"
                 @change="handleSearchChange"
             >
-                <p class="calculator-search_title">计算器</p>
+                <p class="calculator-search_title">指标计算器</p>
             </AnalyerHead>
         </div>
         <div 
@@ -25,6 +25,21 @@
                         <span class="appChartTitle-txt">
                             {{ calMetricInfo?.appChartTitle || '' }}
                         </span>
+                    </div>
+
+                    <div class="content-setting">
+                        <el-tooltip effect="dark" placement="top">
+                            <template #content>
+                                <span>配置公式</span>
+                            </template>
+                            <IconFont type="icon-calculator" @click="handleShowCalculator" />
+                        </el-tooltip>
+
+                        <el-divider direction="vertical" />
+
+                        <el-tooltip effect="dark" placement="top" content="返回主页">
+                            <IconFont type="icon-home" @click="handleBackHomePage"/>
+                        </el-tooltip>
                     </div>
                 </div>
                 <AnalyerChart
@@ -64,6 +79,12 @@
                                 @click="handleSelectFormular(formula)"
                             >
                                 {{ formula.formula_name }}
+
+                                <div class="formulaList-item_operation">
+                                    <IconFont type="icon-edit" @click.stop="handleEditFormula(formula)"/>
+                                    <el-divider direction="vertical" />
+                                    <IconFont type="icon-delete" @click.stop="handleDeleteFormula(formula)"/>
+                                </div>
                             </div>
                         </template>
                     </div>
@@ -89,7 +110,7 @@
             </div>
         </div>
 
-        <DragBox
+        <!-- <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -109,10 +130,11 @@
               <IconFont type="icon-calculator" />
             </el-tooltip>
           </div>
-        </DragBox>
+        </DragBox> -->
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
+            :willEditFormula="calculatorProps.willEditFormula"
             :theme="themeInfo.theme"
             :indicatorOptions="indicatorOptions"
             :yearList="yearList.actualValue"
@@ -145,6 +167,7 @@ import type { IYearList } from '@/views/analyer/config';
 import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
 import dayjs from 'dayjs';
+import { ElMessageBox, ElMessage } from 'element-plus'
 import { calculateMetricsFormula } from './config';
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
@@ -179,7 +202,7 @@ const formulaProps = ref<{
     filterFormulaList: [],
     selectedFormula: null,
     loading: false,
-    formulaKeywords: ''
+    formulaKeywords: '',
 })
 const selectedFormula = ref<IFormulaItem | null>(null);
 const formulaLoading = ref<boolean>(false);
@@ -194,10 +217,12 @@ const AnalyerChartRef = ref(null)
 const calculatorProps = reactive<{
   show: boolean
   isMoving: boolean
+  willEditFormula: IFormulaItem | null
   [key: string]: any
 }>({
   show: false,
-  isMoving: false
+  isMoving: false,
+  willEditFormula: null
 });
 
 /**
@@ -295,6 +320,53 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
 
 /**
  * @function
+ * @desc 编辑计算公式
+ */
+const handleEditFormula = (expressionInfo: IFormulaItem) => {
+    Object.assign(calculatorProps, { 
+        willEditFormula: cloneDeep(expressionInfo),
+        show: true
+    });
+}
+
+/**
+ * @function
+ * @desc 删除计算公式
+ * 【TODO】
+ */
+const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
+    ElMessageBox.confirm('', 'Warning', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning',
+    }).then(() => {
+        const payload = {}
+        if (selectedFormula?.value?.formula_name === expressionInfo.formula_name) {
+            /** 如果删除的正好是选中的计算公式 */
+            selectedFormula.value = null;
+        }
+
+        apis.deleteFormulaList(payload).then(res => {
+            if (res.code === 0) {
+                ElMessage({
+                    type: 'success',
+                    message: '删除成功',
+                });
+
+                loadFormulaList().then( async (res) => {
+                    if (!selectedFormula.value && backUpformulaList.value.length > 0) {
+                        /** 如果没有选中的计算公式，则加载默认第一个 */
+                        const [firstFormula] = backUpformulaList.value;
+                        handleSelectFormular(firstFormula);
+                    }
+                });
+            }
+        });
+    });
+}
+
+/**
+ * @function
  * @desc 指标加载完成
  */
 const handleIndicatorLoaded = (event) => {
@@ -319,6 +391,14 @@ const handleIndicatorLoaded = (event) => {
 
 /**
  * @function
+ * @desc 返回首页
+ */
+const handleBackHomePage = () => {
+    router.back();
+}
+
+/**
+ * @function
  * @desc 打开计算器弹窗
  */
 const handleShowCalculator = (event) => {
@@ -326,7 +406,7 @@ const handleShowCalculator = (event) => {
 
   if (!calculatorProps.isMoving) {
     console.log('设置为打开计算器');
-    Object.assign(calculatorProps, { show: true });
+    Object.assign(calculatorProps, { show: true, willEditFormula: null });
   }
 }
 
@@ -335,7 +415,7 @@ const handleShowCalculator = (event) => {
  * @desc 关闭计算器弹窗
  */
 const handleCloseCalculator = () => {
-  Object.assign(calculatorProps, { show: false });
+  Object.assign(calculatorProps, { show: false, willEditFormula: null });
 }
 
 /**
@@ -380,7 +460,13 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
 }, { immediate: true })
 
 onMounted(() => {
-    loadFormulaList();
+    loadFormulaList().then(() => {
+        if (!selectedFormula.value && backUpformulaList.value.length > 0) {
+            /** 如果没有选中的计算公式，则加载默认第一个 */
+            const [firstFormula] = backUpformulaList.value;
+            handleSelectFormular(firstFormula);
+        }
+    });
 })
 </script>
 <script lang="ts">
