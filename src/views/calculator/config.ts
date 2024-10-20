@@ -46,6 +46,14 @@ const loadListMultiMetricsData = ({ metricIds, yearList }: {
     });
 }
 
+const reFormatNum = (num: number): number => {
+    if (Math.floor(num) === num) {
+        return Number(`${num}.0`)
+    }
+
+    return num;
+}
+
 const calculateCore = ({
     formulaName,
     formula,
@@ -120,9 +128,10 @@ const calculateCore = ({
             } else {
                 try {
                     let result = evaluate(expression);
+                    const plusNum = result > 0 ? 1 : -1;
     
                     // 修正精度
-                    result = parseFloat(result.toPrecision(12)); // TODO:此处也要从calFormData获得结果精度
+                    result = parseFloat(Math.abs(result).toFixed(precision || 2)) * plusNum; // TODO:此处也要从calFormData获得结果精度
     
                     resultEntity.yearDataList.push({
                         year: entity.yearDataList[i].year,

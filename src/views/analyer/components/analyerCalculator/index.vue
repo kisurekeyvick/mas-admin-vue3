@@ -346,7 +346,7 @@ const submit = () => {
         saveLoading.value = true;
 
         const payload = {
-            source: calFormData.source, //TODO:第一步就要决定是COMET还是CAMET了 
+            source: calFormData.source,
             formulaName: calFormData.formulaName,
             unit: calFormData.unit,
             defaultDecimalPlaces: calFormData.precision,
