@@ -74,66 +74,72 @@ const calculateCore = ({
         return [];
     }
 
-    // 遍历实体
     entities.forEach((entity, entityIndex) => {
-        // 保存计算结果的对象
         let resultEntity: any = {
             entityType: entity.entityType,
             entityName: entity.entityName,
             sortOrder: entity.sortOrder,
-            metricId: "user_calculated_metric",//TODO:是否应该定义为null?
+            metricId: "user_calculated_metric", // TODO:是否应该定义为null?
             metricName: formula_name,
             source: "CALCULATED",
             yearDataList: []
         };
-
-        // 获取年份列表长度
+    
         const yearDataLength = entity.yearDataList.length;
-
-        // 对每个年份的数据进行计算
+    
         for (let i = 0; i < yearDataLength; i++) {
-            // 对于当前实体和年份，构建表达式
+            let hasNullValue = false; // 标记是否存在null值
             let expression = formula.map(item => {
                 if (item.startsWith("Metric:")) {
-                    const metricId = item.split(":")[1]; // 提取 metricId
+                    const metricId = item.split(":")[1];
                     const metricEntities = metricsDataMap[metricId];
                     if (metricEntities && metricEntities[entityIndex]) {
                         const decimalValue = metricEntities[entityIndex].yearDataList[i]?.decimal_value;
-                        return decimalValue !== null && decimalValue !== undefined ? decimalValue : 0;
+                        if (decimalValue === null || decimalValue === undefined) {
+                            hasNullValue = true; // 如果有null或undefined，标记
+                            return null;
+                        } else {
+                            return decimalValue;
+                        }
                     } else {
-                        return 0;
+                        hasNullValue = true; // 如果找不到metricEntities，标记为null
+                        return null;
                     }
                 } else {
                     return item;
                 }
-            }).join(' ');
-
-            console.log(`实体: ${entity.entityName}, 年份索引: ${i}, 生成的表达式: ${expression}`);
-
-            // 计算表达式
-            try {
-              let result = evaluate(expression);
-
-                // 修正精度
-                result = parseFloat(result.toPrecision(12)); //TODO:此处也要从calFormData获得结果精度
-
-                // 将结果加入 yearDataList
-                resultEntity.yearDataList.push({
-                    year: entity.yearDataList[i].year,
-                    decimal_value: result,
-                    decimal_precision: precision // 用户指定一个计算后的精度
-                });
-            } catch (error) {
-                console.error('公式计算错误:', error);
+            }).join('');
+    
+            if (hasNullValue) {
+                console.log(`实体: ${entity.entityName}, 年份索引: ${i}, 存在null值，跳过计算`);
                 resultEntity.yearDataList.push({
                     year: entity.yearDataList[i].year,
                     decimal_value: null,
                     decimal_precision: null
                 });
+            } else {
+                try {
+                    let result = evaluate(expression);
+    
+                    // 修正精度
+                    result = parseFloat(result.toPrecision(12)); // TODO:此处也要从calFormData获得结果精度
+    
+                    resultEntity.yearDataList.push({
+                        year: entity.yearDataList[i].year,
+                        decimal_value: result,
+                        decimal_precision: precision // 用户指定一个计算后的精度
+                    });
+                } catch (error) {
+                    console.error('公式计算错误:', error);
+                    resultEntity.yearDataList.push({
+                        year: entity.yearDataList[i].year,
+                        decimal_value: null,
+                        decimal_precision: null
+                    });
+                }
             }
         }
-
-        // 保存结果
+    
         results.push(resultEntity);
     });
 

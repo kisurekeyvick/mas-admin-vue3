@@ -121,7 +121,7 @@ const { value: loginInfo } = localStorage.get(StorageListEnum.LOGININFO) || {
 const videoUrL = computed(() => {
 //   const currentUrl = window.location.origin;
 //   return `${currentUrl}/smres/wiki/bgv.mp4`;
-  return new URL('../../../video/loginBgVideo.mp4', import.meta.url).href;
+  return new URL('/video/loginBgVideo.mp4', import.meta.url).href;
 });
 
 const videoRef = ref<HTMLVideoElement>()
