@@ -78,7 +78,7 @@
                                 :class="[selectedFormula?.id === formula.id ? 'select' : '']"
                                 @click="handleSelectFormular(formula)"
                             >
-                                {{ formula.formula_name }}
+                                {{ formula.formulaName }}
 
                                 <div class="formulaList-item_operation">
                                     <IconFont type="icon-edit" @click.stop="handleEditFormula(formula)"/>
@@ -303,7 +303,7 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
         return;
     }
 
-    const validList = backUpformulaList.value.filter(item => item.formula_name.includes(value));
+    const validList = backUpformulaList.value.filter(item => item.formulaName.includes(value));
     formulaProps.value.filterFormulaList = cloneDeep(validList);
 }, 200)
 
@@ -333,7 +333,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     // });
     
     // if (!isExpressValid) {
-    //     ElMessageBox.confirm(`“${expressionInfo.formula_name}” 公式错误，是否前往重新编辑公式`, '警告', {
+    //     ElMessageBox.confirm(`“${expressionInfo.formulaName}” 公式错误，是否前往重新编辑公式`, '警告', {
     //         confirmButtonText: '确认',
     //         cancelButtonText: '取消',
     //         type: 'warning',
@@ -345,12 +345,12 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     // }
 
     const unit = expressionInfo.unit || '';
-    calMetricInfo.value.appChartTitle = `${expressionInfo.formula_name}${unit ? `(${unit})`: ''}指标对比图`;
+    calMetricInfo.value.appChartTitle = `${expressionInfo.formulaName}${unit ? `(${unit})`: ''}指标对比图`;
 
-    const { formula, formula_name, defaultDecimalPlaces } = expressionInfo;
+    const { formula, formulaName, defaultDecimalPlaces } = expressionInfo;
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
-            formula_name: formula_name,
+            formulaName: formulaName,
             precision: defaultDecimalPlaces || 2,
             formula: formula.split(',')
         },
@@ -381,12 +381,12 @@ const handleEditFormula = (expressionInfo: IFormulaItem) => {
  * @desc 删除计算公式
  */
 const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
-    ElMessageBox.confirm(`是否确认删除 “${expressionInfo.formula_name}” ？`, '警告', {
+    ElMessageBox.confirm(`是否确认删除 “${expressionInfo.formulaName}” ？`, '警告', {
         confirmButtonText: '确认',
         cancelButtonText: '取消',
         type: 'warning',
     }).then(() => {
-        if (selectedFormula?.value?.formula_name === expressionInfo.formula_name) {
+        if (selectedFormula?.value?.formulaName === expressionInfo.formulaName) {
             /** 如果删除的正好是选中的计算公式 */
             selectedFormula.value = null;
         }
@@ -480,22 +480,25 @@ const handleCloseCalculator = () => {
  * @function
  * @desc 完成公式配置
  */
- const handleFormulaSubmit = async (expressionInfo:any) => {
+ const handleFormulaSubmit = async (expressionInfo: IFormulaItem) => {
     handleCloseCalculator();
     loadFormulaList().then(res => {
         /** 重新加载表达式列表，并选中 */
-        const target = backUpformulaList.value.find(item => item.formula_name === expressionInfo.formula_name);
+        const target = backUpformulaList.value.find(item => item.formulaName === expressionInfo.formulaName);
         formulaProps.value.selectedFormula = target || null;
         console.log('expressionInfo', expressionInfo)
         console.log('backUpformulaList.value', backUpformulaList.value)
     });
 
     const metricsDataList = await calculateMetricsFormula({
+        //@ts-ignore
         expressionInfo,
         yearList: yearList.value.actualValue
     });
 
-    AnalyerChartRef?.value?.forceReRender(metricsDataList);
+    AnalyerChartRef?.value?.forceReRender(metricsDataList, {
+        unit: expressionInfo.unit
+    });
     console.log('metricsDataList', metricsDataList);
 }
 

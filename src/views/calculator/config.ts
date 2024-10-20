@@ -4,7 +4,7 @@ import type { IMetricsData } from '@/views/analyer/components/analyerChart/confi
 
 export interface IFormulaItem {
     source: 'COMET' | 'CAMET' | 'SHARE'
-    formula_name: string
+    formulaName: string
     formula: string
     operation: string
     id: string
@@ -16,7 +16,7 @@ export interface IFormulaItem {
 
 interface ICalculateMetricsFormulaParams {
     expressionInfo: {
-        formula_name: string
+        formulaName: string
         formula: string[]
         [key: string]: any
     }
@@ -47,12 +47,12 @@ const loadListMultiMetricsData = ({ metricIds, yearList }: {
 }
 
 const calculateCore = ({
-    formula_name,
+    formulaName,
     formula,
     precision,
     metricsDataMap
 }: {
-    formula_name: string
+    formulaName: string
     formula: string[]
     precision: number
     metricsDataMap: any
@@ -80,7 +80,7 @@ const calculateCore = ({
             entityName: entity.entityName,
             sortOrder: entity.sortOrder,
             metricId: "user_calculated_metric", // TODO:是否应该定义为null?
-            metricName: formula_name,
+            metricName: formulaName,
             source: "CALCULATED",
             yearDataList: []
         };
@@ -153,7 +153,7 @@ export const calculateMetricsFormula = async ({
     /** 年份 */
     yearList
 }: ICalculateMetricsFormulaParams): Promise<IMetricsData[]> => {
-    const { formula_name, formula } = expressionInfo;
+    const { formulaName, formula } = expressionInfo;
     const metricIds: string[] = [];
     formula.forEach((item: any) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
@@ -167,7 +167,7 @@ export const calculateMetricsFormula = async ({
     });
 
     const calculatedResults = calculateCore({
-        formula_name,
+        formulaName,
         formula,
         precision: precision || 2,
         metricsDataMap

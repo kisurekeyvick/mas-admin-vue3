@@ -16,7 +16,46 @@
         </div>
 
         <div class="calculator-select stepOne" v-if="setpActive === 1">
-            <span>指标：</span>
+            <el-form
+                class="calculatorForm"
+            >
+                <el-form-item label="来源:">
+                    <el-select
+                        v-model="calFormData.source"
+                        placeholder="请选择来源"
+                        style="width: 400px"
+                        clearable
+                    >
+                        <el-option
+                            v-for="source in sourceOptions"
+                            :key="source.value"
+                            :label="source.label"
+                            :value="source.value"
+                        />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="指标:">
+                    <el-select
+                        v-model="indicatorProps.value"
+                        placeholder="请选择指标"
+                        style="width: 400px"
+                        clearable
+                        multiple
+                        filterable
+                        :disabled="indicatorProps.isComplete"
+                    >
+                        <el-option
+                            v-for="indicator in indicatorProps.options"
+                            :key="indicator.value"
+                            :label="indicator.label"
+                            :value="indicator.value"
+                        />
+                    </el-select>
+                    <!-- <el-button @click="handleReSelect()">重选</el-button> -->
+                </el-form-item>                
+            </el-form>
+
+            <!-- <span>指标：</span>
             <el-select
                 v-model="indicatorProps.value"
                 placeholder="请选择指标"
@@ -34,7 +73,7 @@
                 />
             </el-select>
             <el-button type="primary" :disabled="indicatorProps.value.length === 0" @click="handleCompleteSelectIndicator()">完成选择</el-button>
-            <el-button @click="handleReSelect()">重选</el-button>
+            <el-button @click="handleReSelect()">重选</el-button> -->
         </div>
 
         <div class="calculator-control stepTwo" v-if="setpActive === 2"
@@ -67,6 +106,7 @@
                                 placeholder="请选择来源"
                                 style="width: 400px"
                                 clearable
+                                disabled
                             >
                                 <el-option
                                     v-for="source in sourceOptions"
@@ -142,6 +182,15 @@
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
+                <template v-if="setpActive <= 1">
+                    <el-button 
+                        type="primary" 
+                        :disabled="indicatorProps.value.length === 0 || !calFormData.source" 
+                        @click="handleCompleteSelectIndicator()">
+                        下一步
+                    </el-button>
+                </template>
+                
                 <template v-if="setpActive > 1">
                     <el-button @click="preStep(1)">上一步</el-button>
                     <el-button type="primary" @click="submit()">提交</el-button>
@@ -264,9 +313,6 @@ const preStep = (num: number) => {
  * @desc 提交
  */
 const submit = () => {
-    /**
-     * TODO: 需要区分编辑和新增
-     */
     calFormRef.value.validate((valid, fields) => {
         if (!valid) {
             return;
@@ -301,7 +347,7 @@ const submit = () => {
 
         const payload = {
             source: calFormData.source, //TODO:第一步就要决定是COMET还是CAMET了 
-            formula_name: calFormData.formulaName,
+            formulaName: calFormData.formulaName,
             unit: calFormData.unit,
             defaultDecimalPlaces: calFormData.precision,
             formula: formula.join(','),
@@ -320,7 +366,7 @@ const submit = () => {
                     type: 'success',
                 });
 
-                emit('submit', { formula, formula_name:calFormData.formulaName });
+                emit('submit', { ...calFormData });
             }
         }).finally(() => {
             saveLoading.value = false;
@@ -375,14 +421,13 @@ const handleCompleteSelectIndicator = () => {
             });
             
             refValue.onInsertExpressList(list);
-
-            const willEditFormula = props.willEditFormula;
-            if (willEditFormula) {
-                const { source, formula_name, formula, operation, unit = '', precision = 2 } = willEditFormula;
-                Object.assign(calFormData, {
-                    source, formulaName: formula_name, precision, unit
-                });
-            }
+            // const willEditFormula = props.willEditFormula;
+            // if (willEditFormula) {
+            //     const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
+            //     Object.assign(calFormData, {
+            //         source, formulaName: formulaName, precision, unit
+            //     });
+            // }
         }
     });
 }
@@ -428,9 +473,13 @@ watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
     indicatorProps.value.options = cloneDeep(options);
 
     if (willEditFormula) {
-        const { source, formula_name, formula, operation, unit = '', precision = 2 } = willEditFormula;
+        const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
         const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
         indicatorProps.value.value = metricList;
+
+        Object.assign(calFormData, {
+            source, formulaName: formulaName, precision, unit
+        });
     }
 }, { immediate: true })
 
