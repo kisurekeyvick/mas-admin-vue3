@@ -245,7 +245,7 @@ const handleAnalyerYearSelectChange = async (event) => {
     };
 
     const selectedFormulaValue = selectedFormula.value || backUpformulaList.value[0] || null;
-    if (selectedFormulaValue) {
+    if (selectedFormulaValue && Array.isArray(payload.actualValue) && payload.actualValue.length > 0) {
         await handleSelectFormular(selectedFormulaValue);
     }
     

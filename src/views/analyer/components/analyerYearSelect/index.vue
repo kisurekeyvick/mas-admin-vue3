@@ -49,7 +49,6 @@
                                         v-model="dateTime.value"
                                         type="years"
                                         placeholder="请选择年份"
-                                        @change="handleYearListChange"
                                     />
                                 </template>
                                 <template v-else>
@@ -59,7 +58,6 @@
                                         start-placeholder="起始年份"
                                         end-placeholder="结束年份"
                                         :shortcuts="shortcuts"
-                                        @change="handleYearListChange"
                                     />
                                 </template>
                             </div>
@@ -90,7 +88,7 @@
 
             <template #footer>
                 <el-button @click="handleCloseDateTime">取消</el-button>
-                <el-button type="primary" v-loading="loading" @click="handleSubmitDateTime">提交</el-button>
+                <el-button type="primary" @click="handleSubmitDateTime">提交</el-button>
             </template>
         </el-dialog>
     </div>
