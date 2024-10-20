@@ -209,6 +209,10 @@ body {
 
   .el-button:hover {
     border-color: var(--el-button-hover-border-color) !important;
-    color: var(--el-button-hover-text-color) !important;
+    color: #fff !important;
+  }
+
+  .el-button.el-button--primary:hover {
+    background-color: var(--el-color-primary-light-9) !important;
   }
 </style>

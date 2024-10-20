@@ -184,6 +184,10 @@ const handleShowDateTime = () => {
     Object.assign(dateTimeModalProps.value, { show: true });
 }
 
+defineExpose({
+  'awakenTimeSearchControl': handleShowDateTime
+})
+
 /**
  * @function
  * @desc 关闭时间范围配置
@@ -277,7 +281,8 @@ const handleClearDateTime = () => {
     emit('change', {
         action: 'yearChange',
         payload: {
-            dateTimeList: []
+            source: [],
+            actualValue: []
         }
     });
 }

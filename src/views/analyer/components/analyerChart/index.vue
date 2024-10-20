@@ -86,6 +86,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
+import { ElMessage } from 'element-plus';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
   IReferenceMarkLine, DataConvertPipe
 } from './config';
@@ -95,6 +96,9 @@ import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import type { IMetricInfo } from '@/stores/app.ts';
 
+/** emit事件 */
+const emit = defineEmits(['needTime']);
+
 const defaultYearsCount: number = 10;
 
 /** 传递的参数 */
@@ -103,7 +107,6 @@ const props = defineProps<{
   category: ISearchItem | null
   treeVisible: boolean
   theme: topMenuEnum
-  yearList: IYearList['actualValue']
   useStoreName: 'app' | 'calculator'
 }>();
 
@@ -587,6 +590,15 @@ watch(() => appStore.themeInfo, (value) => {
 });
 
 watch(() => [props.rangeTime, props.category], () => {
+  if (props.rangeTime.length === 0) {
+    emit('needTime')
+    // ElMessage({
+    //     message: '只有选择了时间，才能加载相关图表数据',
+    //     type: 'warning',
+    // });
+    return;
+  }
+
   initChartConfigData();
   debounceReloadData();
 });

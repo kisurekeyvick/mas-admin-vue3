@@ -287,6 +287,7 @@ import { localStorage } from '@/utils/storage/index';
 /** 传递的参数 */
 const props = defineProps<{
   theme: topMenuEnum
+  rangeTime: number[]
   PPPMetricList: Array<{ label: string; value: string; info: IPPPMetricListItem }>
 }>();
 
@@ -347,7 +348,7 @@ const showCurrencyConfig = computed(() => {
 });
 
 /** emit事件 */
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'needTime']);
 
 /**
  * @function
@@ -392,6 +393,11 @@ const handleCloseSettingModal = () => {
  * @desc 点击展示设置弹窗
  */
 const handleShowSettingModal = () => {
+  if (props.rangeTime.length === 0) {
+    emit('needTime');
+    return;
+  }
+
   settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
   Object.assign(settingModalProps.value, { show: true });
 }

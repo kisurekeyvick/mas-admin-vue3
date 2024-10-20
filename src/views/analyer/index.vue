@@ -12,6 +12,7 @@
           <div class="analyer-center_content" @click="handleHideAnalyerTree">
             <div class="content-config">
               <AnalyerYearSelect 
+                ref="AnalyerYearSelectRef"
                 :data="yearList.source"
                 :theme="themeInfo.theme"
                 @change="handleAnalyerYearSelectChange"
@@ -49,9 +50,11 @@
                 </span>
               </div>
               <AnalyerSetting 
+                :rangeTime="yearList.actualValue"
                 :theme="themeInfo.theme"
                 :PPPMetricList="PPPMetricList"
                 @change="handleSettingChange"
+                @needTime="handleAskSelectTime('只有选择了时间，才能前往设置')"
               />
             </div>
             <AnalyerChart 
@@ -59,8 +62,8 @@
               :theme="themeInfo.theme"
               :category="searchCategory"
               :rangeTime="yearList.actualValue"
-              :yearList="yearList.actualValue"
               :treeVisible="analyerTreeVisible"
+              @needTime="handleAskSelectTime('只有选择了时间，才能加载相关图表数据')"
             />
           </div>
 
@@ -143,6 +146,7 @@ import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
+import { ElMessageBox, ElMessage } from 'element-plus'
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
@@ -177,6 +181,8 @@ const router = useRouter();
 /** 获取查询参数 */
 const { query } = router.currentRoute.value;
 console.log('query', query)
+
+const AnalyerYearSelectRef = ref(null);
 
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
@@ -308,6 +314,16 @@ const handleHideAnalyerTree = () => {
 //     return pre;
 //   }, []))).sort((x: number, y: number) => x -y);
 // }
+
+const handleAskSelectTime = (msg = '只有选择了时间，才能前往设置') => {
+  ElMessageBox.confirm(msg, '提示', {
+      confirmButtonText: '去选择时间',
+      cancelButtonText: '取消',
+      type: 'warning',
+  }).then(() => {
+      AnalyerYearSelectRef?.value?.awakenTimeSearchControl();
+  });
+}
 
 /**
  * @function

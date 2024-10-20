@@ -150,7 +150,6 @@ import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
-import { buildYearsValue } from '@/views/analyer/config.ts';
 import { sourceOptions } from './config';
 import type { IIndicator, ICalculatorRefValue, IIndicatorOption } from './config.ts';
 import dayjs from 'dayjs';

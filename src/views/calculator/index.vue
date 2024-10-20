@@ -16,6 +16,7 @@
             <div class="calculator-center_content" @click="handleHideAnalyerTree">
                 <div class="content-config">
                     <AnalyerYearSelect 
+                        ref="AnalyerYearSelectRef"
                         :data="yearList.source"
                         :theme="themeInfo.theme"
                         @change="handleAnalyerYearSelectChange"
@@ -48,7 +49,6 @@
                     :theme="themeInfo.theme"
                     :category="searchCategory"
                     :rangeTime="yearList.actualValue"
-                    :yearList="yearList.actualValue"
                     :treeVisible="calculatorTreeVisible"
                 />
             </div>
@@ -162,7 +162,7 @@ import type { IThemeInfo, IMetricInfo } from '@/stores/app.ts';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import { useCalculatorStore } from '@/stores/calculator.ts';
-import { buildYearsValue, getDefaultYearList } from '@/views/analyer/config';
+import { getDefaultYearList } from '@/views/analyer/config';
 import type { IYearList } from '@/views/analyer/config';
 import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
 import { judgeExpressIsValid } from '@/views/analyer/components/analyerCalculator/config.ts';
@@ -212,7 +212,8 @@ const indicatorOptions = ref<Array<IIndicatorOption>>([])
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
 
-const AnalyerChartRef = ref(null)
+const AnalyerChartRef = ref(null);
+const AnalyerYearSelectRef = ref(null);
 
 /** 计算器弹窗信息 */
 const calculatorProps = reactive<{
@@ -237,8 +238,6 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-
-    debugger
 
     /** 【重置】排序年份、默认接口排序 */
     // chartSettingStore.updateAllSetting({
@@ -302,11 +301,26 @@ const handleDebounceFormulaKeywordChange = debounce((keywords: string) => {
     formulaProps.value.filterFormulaList = cloneDeep(validList);
 }, 200)
 
+const askAwakenTimeSearchControl = () => {
+    ElMessageBox.confirm('只有选择了时间，才能加载相关图表数据', '提示', {
+        confirmButtonText: '去选择时间',
+        cancelButtonText: '取消',
+        type: 'warning',
+    }).then(() => {
+        AnalyerYearSelectRef?.value?.awakenTimeSearchControl();
+    });
+}
+
 /**
  * @function
  * @desc 选择计算公式
  */
 const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
+    if (yearList?.value?.actualValue?.length === 0) {
+        askAwakenTimeSearchControl();
+        return;
+    }
+
     selectedFormula.value = cloneDeep(expressionInfo);
     // const isExpressValid = judgeExpressIsValid({
     //     formula: expressionInfo.formula.split(',')
@@ -427,12 +441,17 @@ const handleBackHomePage = () => {
  * @desc 打开计算器弹窗
  */
 const handleShowCalculator = (event) => {
-  event.stopPropagation();
+    event.stopPropagation();
 
-  if (!calculatorProps.isMoving) {
-    console.log('设置为打开计算器');
-    Object.assign(calculatorProps, { show: true, willEditFormula: null });
-  }
+    if (yearList?.value?.actualValue?.length === 0) {
+        askAwakenTimeSearchControl();
+        return;
+    }
+
+    if (!calculatorProps.isMoving) {
+        console.log('设置为打开计算器');
+        Object.assign(calculatorProps, { show: true, willEditFormula: null });
+    }
 }
 
 /**
@@ -476,7 +495,7 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     calculatorProps.show = calModalShow;
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal;
-    yearListVal && (yearList.value = yearListVal);
+    yearList.value = yearListVal || getDefaultYearList();
 
     /** 更新计算器缓存 */
     calculatorStore.updateCalModalConfigByStorage({
