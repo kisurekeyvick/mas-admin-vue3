@@ -608,6 +608,10 @@ watch(() => [props.rangeTime, props.category], () => {
  * @desc 加载数据
  */
 const loadData = async () => {
+  if (props?.rangeTime.length == 0) {
+    return;
+  }
+
   /** 【重置】要隐藏的年 */
   hiddenYearList.value = [];
   /** 【重置】【设置组件】排序年份、默认接口排序 */

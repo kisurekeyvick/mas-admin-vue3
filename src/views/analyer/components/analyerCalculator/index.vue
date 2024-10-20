@@ -47,60 +47,70 @@
                 :model="calFormData"
                 :rules="calFormRules"
             >
-                <el-form-item label="公式名称:" prop="formulaName">
-                    <el-input 
-                        v-model="calFormData.formulaName"
-                        placeholder="请定义名称"
-                        clearable
-                        style="width: 400px"
-                        maxlength="100"
-                        show-word-limit
-                    />
-                </el-form-item>
-                <el-form-item label="来源:" prop="source">
-                    <el-select
-                        v-model="calFormData.source"
-                        placeholder="请选择来源"
-                        style="width: 400px"
-                        clearable
-                    >
-                        <el-option
-                            v-for="source in sourceOptions"
-                            :key="source.value"
-                            :label="source.label"
-                            :value="source.value"
-                        />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="数学单位:" prop="unit">
-                    <el-input 
-                        v-model="calFormData.unit"
-                        placeholder="请定义数学单位"
-                        clearable
-                        style="width: 400px"
-                        maxlength="30"
-                        show-word-limit
-                    />
-                </el-form-item>
-                <el-form-item label="结果精度:" prop="precision">
-                    <div class="precision-control">
-                        <el-slider 
-                            v-model="calFormData.precision" 
-                            :step="1" 
-                            show-stops 
-                            :min="0"
-                            :max="12"
-                        />
-
-                        <el-tag type="info">
-                            <span class="precision-control_value">
-                                精确到小数位后
-                                <span class="weight">{{ calFormData.precision }}</span>
-                                位
-                            </span>
-                        </el-tag>
+                <div class="row">
+                    <div class="row-item">
+                        <el-form-item label="公式名称:" prop="formulaName">
+                            <el-input 
+                                v-model="calFormData.formulaName"
+                                placeholder="请定义名称"
+                                clearable
+                                style="width: 400px"
+                                maxlength="100"
+                                show-word-limit
+                            />
+                        </el-form-item>
                     </div>
-                </el-form-item>
+                    <div class="row-item">
+                        <el-form-item label="来源:" prop="source">
+                            <el-select
+                                v-model="calFormData.source"
+                                placeholder="请选择来源"
+                                style="width: 400px"
+                                clearable
+                            >
+                                <el-option
+                                    v-for="source in sourceOptions"
+                                    :key="source.value"
+                                    :label="source.label"
+                                    :value="source.value"
+                                />
+                            </el-select>
+                        </el-form-item>
+                    </div>
+                    <div class="row-item">
+                        <el-form-item label="数学单位:" prop="unit">
+                            <el-input 
+                                v-model="calFormData.unit"
+                                placeholder="请定义数学单位"
+                                clearable
+                                style="width: 400px"
+                                maxlength="30"
+                                show-word-limit
+                            />
+                        </el-form-item>
+                    </div>
+                    <div class="row-item">
+                        <el-form-item label="结果精度:" prop="precision">
+                            <div class="precision-control">
+                                <el-slider 
+                                    v-model="calFormData.precision" 
+                                    :step="1" 
+                                    show-stops 
+                                    :min="0"
+                                    :max="12"
+                                />
+
+                                <el-tag type="info">
+                                    <span class="precision-control_value">
+                                        精确到小数位后
+                                        <span class="weight">{{ calFormData.precision }}</span>
+                                        位
+                                    </span>
+                                </el-tag>
+                            </div>
+                        </el-form-item>
+                    </div>
+                </div>
             </el-form>
 
             <div id="calculatorRef" />

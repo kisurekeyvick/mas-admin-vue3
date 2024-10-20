@@ -49,7 +49,7 @@
 
         ::v-deep {
             .el-tag {
-                margin-left: 8px;
+                margin: 0 8px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -80,6 +80,17 @@
         margin-bottom: 48px;
     }
     
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-row-gap: 12px;
+
+        &-item {
+            .el-form-item {
+                margin-bottom: 0;
+            }
+        }
+    }
 }
 
 ::v-deep {

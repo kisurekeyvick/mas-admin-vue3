@@ -119,8 +119,8 @@ const apis = {
   /** 【calaulator】删除保存过的计算公式  【TODO】*/
   deleteFormulaList: (query?: any) => {
     return service({
-      url: `/masapi/app-api/calculator/listByUsername`,
-      method: 'get',
+      url: `/masapi/app-api/calculator/delete`,
+      method: 'delete',
       params: query,
     })
   },

@@ -379,11 +379,14 @@ const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
         cancelButtonText: '取消',
         type: 'warning',
     }).then(() => {
-        const payload = {}
         if (selectedFormula?.value?.formula_name === expressionInfo.formula_name) {
             /** 如果删除的正好是选中的计算公式 */
             selectedFormula.value = null;
         }
+
+        const payload = {
+            id: expressionInfo.id
+        };
 
         apis.deleteFormulaList(payload).then(res => {
             if (res.code === 0) {
@@ -495,7 +498,7 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     calculatorProps.show = calModalShow;
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal;
-    yearList.value = yearListVal || getDefaultYearList();
+    yearList.value = getDefaultYearList();
 
     /** 更新计算器缓存 */
     calculatorStore.updateCalModalConfigByStorage({

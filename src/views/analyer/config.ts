@@ -23,5 +23,5 @@ export const getDefaultYearList = (): IYearList => {
     return {
         source: [{ value: [new Date()], type: 'date' }],
         actualValue: [Number(dayjs().format('YYYY'))]
-    }
+    };
 }
