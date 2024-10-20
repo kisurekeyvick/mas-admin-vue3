@@ -599,8 +599,10 @@ watch(() => [props.rangeTime, props.category], () => {
     return;
   }
 
-  initChartConfigData();
-  debounceReloadData();
+  if (props.useStoreName === 'app') {
+    initChartConfigData();
+    debounceReloadData();
+  }
 });
 
 /**

@@ -4,7 +4,6 @@
             <AnalyerHead 
                 :reRirecturl="'/analyer'"
                 :hideMenu="true"
-                @change="handleSearchChange"
             >
                 <p class="calculator-search_title">指标计算器</p>
             </AnalyerHead>
@@ -237,7 +236,7 @@ const calculatorProps = reactive<{
  * @function
  * @desc 年份选择发生变化
  */
-const handleAnalyerYearSelectChange = (event) => {
+const handleAnalyerYearSelectChange = async (event) => {
   const { action, payload } = event;
   if (action === 'yearChange') {
     yearList.value = {
@@ -245,6 +244,11 @@ const handleAnalyerYearSelectChange = (event) => {
       actualValue: payload.actualValue
     };
 
+    const selectedFormulaValue = selectedFormula.value || backUpformulaList.value[0] || null;
+    if (selectedFormulaValue) {
+        await handleSelectFormular(selectedFormulaValue);
+    }
+    
     /** 【重置】排序年份、默认接口排序 */
     // chartSettingStore.updateAllSetting({
     //   ...chartSettingStore.chartSetting,
@@ -357,8 +361,9 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
         yearList: yearList.value.actualValue
     });
     
+    const { appMetricInfo } = calculatorStore.calculatorConfig;
     AnalyerChartRef?.value?.forceReRender(metricsDataList, {
-        ...calculatorStore['__DONT__USE__appMetricInfo'],
+        ...(appMetricInfo || {}),
         unit
     });
 }

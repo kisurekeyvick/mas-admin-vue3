@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-yearSelect" :class="[props.theme, props.size]">
+    <div class="analyer-yearSelect" :class="[props.theme, props.size || '']">
         <div class="yearSelectInput" @click="handleShowDateTime">
             <span class="yearSelectInput-calendar">
                 <el-icon><Calendar /></el-icon>
@@ -111,8 +111,8 @@ import dayjs from 'dayjs';
 const props = defineProps<{
   theme: topMenuEnum
   data: IDateTimeItem[]
-  validYears: number[]
-  size: string
+  validYears?: number[]
+  size?: string
 }>();
 
 const yearTimeList = ref<number[]>([]);

@@ -215,4 +215,8 @@ body {
   .el-button.el-button--primary:hover {
     background-color: var(--el-color-primary-light-9) !important;
   }
+
+  .el-button.is-plain:hover {
+    color: var(--el-color-primary) !important;
+  }
 </style>
