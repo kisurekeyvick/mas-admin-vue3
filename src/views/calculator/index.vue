@@ -134,6 +134,8 @@
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
+            :title="calculatorProps.title"
+            :action="calculatorProps.action"
             :willEditFormula="calculatorProps.willEditFormula"
             :theme="themeInfo.theme"
             :indicatorOptions="indicatorOptions"
@@ -220,11 +222,15 @@ const calculatorProps = reactive<{
   show: boolean
   isMoving: boolean
   willEditFormula: IFormulaItem | null
+  title: string
+  action: 'add' | 'edit'
   [key: string]: any
 }>({
   show: false,
   isMoving: false,
-  willEditFormula: null
+  willEditFormula: null,
+  title: '新增计算公式',
+  action: 'add'
 });
 
 /**
@@ -363,6 +369,8 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
  */
 const handleEditFormula = (expressionInfo: IFormulaItem) => {
     Object.assign(calculatorProps, { 
+        title: '编辑计算公式',
+        action: 'edit',
         willEditFormula: cloneDeep(expressionInfo),
         show: true
     });
@@ -371,7 +379,6 @@ const handleEditFormula = (expressionInfo: IFormulaItem) => {
 /**
  * @function
  * @desc 删除计算公式
- * 【TODO】
  */
 const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
     ElMessageBox.confirm(`是否确认删除 “${expressionInfo.formula_name}” ？`, '警告', {
@@ -453,7 +460,11 @@ const handleShowCalculator = (event) => {
 
     if (!calculatorProps.isMoving) {
         console.log('设置为打开计算器');
-        Object.assign(calculatorProps, { show: true, willEditFormula: null });
+        Object.assign(calculatorProps, { 
+            show: true, willEditFormula: null,
+            title: '新增计算公式',
+            action: 'add'
+        });
     }
 }
 
@@ -484,7 +495,7 @@ const handleCloseCalculator = () => {
         yearList: yearList.value.actualValue
     });
 
-    AnalyerChartRef?.value?.forceRender(metricsDataList);
+    AnalyerChartRef?.value?.forceReRender(metricsDataList);
     console.log('metricsDataList', metricsDataList);
 }
 
@@ -495,7 +506,11 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     } = config;
 
     /** 更新 */
-    calculatorProps.show = calModalShow;
+    Object.assign(calculatorProps, { 
+        title: '编辑计算公式',
+        show: calModalShow,
+        action: 'edit'
+    });
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal;
     yearList.value = getDefaultYearList();

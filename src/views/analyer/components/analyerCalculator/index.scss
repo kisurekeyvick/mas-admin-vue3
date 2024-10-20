@@ -13,9 +13,9 @@
         padding-left: 6px;
         justify-content: center;
 
-       button {
-        margin-left: 12px;
-       } 
+        button {
+            margin-left: 12px;
+        } 
     }
     
     &-indicator {
@@ -87,7 +87,7 @@
 
         &-item {
             .el-form-item {
-                margin-bottom: 0;
+                margin-bottom: 12px;
             }
         }
     }

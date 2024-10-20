@@ -108,6 +108,14 @@ const apis = {
       data: data,
     })
   },
+  /** 【calaulator】更新计算公式 */
+  updateFormula: (data?: any) => {
+    return service({
+      url: `/masapi/app-api/calculator/updateFormula`,
+      method: 'post',
+      data: data,
+    })
+  },
   /** 【calaulator】获取保存过的计算公式 */
   getFormulaList: (query?: any) => {
     return service({
@@ -116,7 +124,7 @@ const apis = {
       params: query,
     })
   },
-  /** 【calaulator】删除保存过的计算公式  【TODO】*/
+  /** 【calaulator】删除保存过的计算公式 */
   deleteFormulaList: (query?: any) => {
     return service({
       url: `/masapi/app-api/calculator/delete`,

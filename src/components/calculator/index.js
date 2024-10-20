@@ -126,12 +126,23 @@ export class Calculator {
    */
   onInsert({ label, value, info }) {
     const key = {
-      formula: "Metric:"+value,
+      formula: info ? "Metric:"+value : value,
       name: label,
       symbol: label,
     };
 
     this.calculator(key);
+  }
+
+  /**
+   * @function
+   * @desc 一次性插入所有表达式
+   * @param {*} list 
+   */
+  onInsertExpressList(list = []) {
+    list.forEach(listItem => {
+      this.onInsert(listItem);
+    })
   }
   
   /**

@@ -2,7 +2,7 @@
     <el-dialog 
         v-model="dialogFormVisible"
         :width="width || '1100px'" 
-        title="计算公式配置" 
+        :title="title" 
         @cancel="cancel"
         :show-close="false"
         :close-on-click-modal="false"
@@ -179,6 +179,8 @@ const props = defineProps<{
     yearList: FieldStringOutlinedIconType
     indicatorOptions: Array<IIndicatorOption>
     willEditFormula: IFormulaItem | null
+    title: string
+    action?: 'add' | 'edit'
 }>();
 
 const dialogFormVisible = ref<boolean>(true);
@@ -205,7 +207,7 @@ const saveLoading = ref<boolean>(false);
 /** 计算公式表单 */
 const calFormRef = ref<FormInstance>();
 
-const calFormData = ref<{ 
+const calFormData = reactive<{ 
   formulaName: string, 
   source: string, 
   unit: string, 
@@ -296,22 +298,29 @@ const submit = () => {
         }
 
         saveLoading.value = true;
+
         const payload = {
-            source: calFormData.value.source, //TODO:第一步就要决定是COMET还是CAMET了 
-            formula_name: calFormData.value.formulaName,
-            unit: calFormData.value.unit,
-            defaultDecimalPlaces: calFormData.value.precision,
+            source: calFormData.source, //TODO:第一步就要决定是COMET还是CAMET了 
+            formula_name: calFormData.formulaName,
+            unit: calFormData.unit,
+            defaultDecimalPlaces: calFormData.precision,
             formula: formula.join(','),
             operation: operation.join(',')
         };
-        apis.saveFormula(payload).then(res => {
+        // props.willEditFormula
+        const useApiFunc = props.action === 'edit' ? apis.updateFormula({
+            ...payload,
+            id: props.willEditFormula?.id
+        }) : apis.saveFormula(payload);
+
+        useApiFunc.then(res => {
             if (res.code === 0) {
                 ElMessage({
                     message: '保存成功',
                     type: 'success',
                 });
 
-                emit('submit', { formula, formula_name:calFormData.value.formulaName });
+                emit('submit', { formula, formula_name:calFormData.formulaName });
             }
         }).finally(() => {
             saveLoading.value = false;
@@ -343,7 +352,39 @@ const handleCompleteSelectIndicator = () => {
     setpActive.value = 2;
 
     /** 开始渲染计算器 */
-    renderCalculator();
+    renderCalculator().then(() => {
+        if (props.action === 'edit') {
+            const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+            console.log('props.willEditFormula', props.willEditFormula)
+            const list = props.willEditFormula.formula.split(',').map(item => {
+                if (item.includes('Metric:')) {
+                    const metricId = item.replace('Metric:', '');
+                    const metricTarget = indicatorList.value.find(i => i.value === metricId);
+
+                    return {
+                        info: cloneDeep(metricTarget),
+                        label: metricTarget.label,
+                        value: metricId
+                    };
+                } else {
+                    return {
+                        label: item,
+                        value: item,
+                    };
+                }
+            });
+            
+            refValue.onInsertExpressList(list);
+
+            const willEditFormula = props.willEditFormula;
+            if (willEditFormula) {
+                const { source, formula_name, formula, operation, unit = '', precision = 2 } = willEditFormula;
+                Object.assign(calFormData, {
+                    source, formulaName: formula_name, precision, unit
+                });
+            }
+        }
+    });
 }
 
 /**
@@ -356,8 +397,6 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
         refValue.onInsert(indicator);
     }
 }
-
-
 
 const handleIndicatorSearch = () => {
 
@@ -390,10 +429,6 @@ watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
 
     if (willEditFormula) {
         const { source, formula_name, formula, operation, unit = '', precision = 2 } = willEditFormula;
-        Object.assign(calFormData, {
-            source, formulaName: formula_name, precision, unit
-        });
-
         const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
         indicatorProps.value.value = metricList;
     }
