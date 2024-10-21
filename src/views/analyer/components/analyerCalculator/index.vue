@@ -138,6 +138,7 @@
                                     show-stops 
                                     :min="0"
                                     :max="12"
+                                    @change="handlePrecisionChange"
                                 />
 
                                 <el-tag type="info">
@@ -384,6 +385,17 @@ const handleReSelectIndicator = () => {
         isComplete: false,
         value: []
     };
+}
+
+/**
+ * @function
+ * @desc 更新计算器精度
+ */
+const handlePrecisionChange = (value: number) => {
+    const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+    if (refValue?.updateCalPrecision) {
+        refValue.updateCalPrecision(value);
+    }
 }
 
 /**

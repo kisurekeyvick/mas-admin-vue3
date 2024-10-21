@@ -19,6 +19,7 @@ export interface IOnInsertParams {
 export interface ICalculatorRefValue {
     onInsert: (params: IOnInsertParams) => void
     onInsertExpressList: (params: IOnInsertParams[]) => void
+    updateCalPrecision: (precision: number) => void
     reRender: Function
     getExperssionInfo: () => any;
     [key: string]: any

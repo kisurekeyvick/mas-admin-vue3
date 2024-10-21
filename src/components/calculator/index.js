@@ -90,6 +90,18 @@ export class Calculator {
     this.ans = 0;
     this.isRad = true;
     this.test_val = 0 ;
+
+    /** 精度 */
+    this.precision = 2;
+  }
+
+  /**
+   * @function
+   * @desc 更新精度
+   * @param {*} precision 
+   */
+  updateCalPrecision(precision) {
+    this.precision = precision || 2;
   }
 
   /**
@@ -419,6 +431,7 @@ export class Calculator {
    * @returns
    */
   calculator(button) {
+    const precision = this.precision || 2;
     const lastOperation = this.data.operation.at(-1);
     const lastFormula = this.data.formula.at(-1);
 
@@ -511,20 +524,19 @@ export class Calculator {
       // 进行试算
       try {
         let result = evaluate(expression);
+        const plusNum = result > 0 ? 1 : -1;
 
         // 修正精度
-        result = parseFloat(result.toPrecision(12)); //TODO:此处也要从calFormData获得结果精度
-
-        this.ans = result;
+        result = result.toFixed(precision || 2); //TODO:此处也要从calFormData获得结果精度
+        this.ans = parseFloat(result);
        
         // 试算成功的话保存原始公式
         this.validedFormulaData.operation = this.data.operation;
         this.validedFormulaData.formula = this.data.formula ;
 
         // 写入结果以备用户要再次利用
-        this.data.operation = [result];
-        this.data.formula = [result];
-        
+        this.data.operation = [parseFloat(result)];
+        this.data.formula = [parseFloat(result)];
         this.updateOutputResult(result);
       } catch (error) {
         console.log(error)
