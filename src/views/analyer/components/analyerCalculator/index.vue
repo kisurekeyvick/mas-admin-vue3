@@ -7,6 +7,7 @@
         :show-close="false"
         :close-on-click-modal="false"
         :close-on-press-escape="false"
+        modal-class="ANALYER_CALCULATOR_DIALOG"
     >
         <div class="calculator-control"
             :class="[props.theme]"
@@ -555,6 +556,12 @@ export default { name: 'Calculator' };
 
     .INDICATOR_BOX {
         color: #4686f1 !important;
+    }
+}
+
+.ANALYER_CALCULATOR_DIALOG {
+    .el-dialog__body {
+        min-height: 85vh;
     }
 }
 </style>
