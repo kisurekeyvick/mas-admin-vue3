@@ -132,6 +132,14 @@ const apis = {
       params: query,
     })
   },
+  /** 【calaulator、analyer】查看我的关联公司 */
+  getMyUserCompany: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/MasEntity/listMyUserCompany`,
+      method: 'get',
+      params: query,
+    })
+  },
   /** TODO: 【calaulator】表达式试算 */
 
 

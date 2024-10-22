@@ -17,6 +17,44 @@
             margin-left: 12px;
         } 
     }
+
+    .content {
+        display: grid;
+        grid-template-columns: 500px 1fr;
+        grid-gap: 6px;
+        margin: 12px 0 24px;
+
+        .contentLeft {
+            overflow-y: auto;
+            max-height: 310px;
+
+            .indicatorList-item {
+                border-radius: 4px;
+                padding: 4px 12px;
+                cursor: pointer;
+                background-color: #f1f3f4;
+                margin: 6px;
+                color: #70757a;
+
+                &:hover {
+                    background-color: #dadce0;
+                    color: #333;
+                }
+            }
+        }
+
+        .contentRight {
+            .contentRightTop {
+
+            }
+        }
+    }
+
+    .indicatorChoose {
+        button {
+            margin-left: 12px;
+        }
+    }
     
     &-indicator {
         margin-bottom: 12px;
@@ -73,11 +111,6 @@
                 margin: 0 2px;
             }
         }
-    }
-
-    #calculatorRef {
-        margin-top: 24px;
-        margin-bottom: 48px;
     }
     
     .row {

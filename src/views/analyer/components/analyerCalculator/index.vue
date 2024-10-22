@@ -1,82 +1,14 @@
 <template>
     <el-dialog 
         v-model="dialogFormVisible"
-        :width="width || '1100px'" 
+        :width="width || '1300px'" 
         :title="title" 
         @cancel="cancel"
         :show-close="false"
         :close-on-click-modal="false"
         :close-on-press-escape="false"
     >
-        <div class="calculator-steps">
-            <el-steps style="max-width: 100%" :active="setpActive" align-center>
-                <el-step title="选择指标" description="" />
-                <el-step title="配置公式" description="" />
-            </el-steps>
-        </div>
-
-        <div class="calculator-select stepOne" v-if="setpActive === 1">
-            <el-form
-                class="calculatorForm"
-            >
-                <el-form-item label="来源:">
-                    <el-select
-                        v-model="calFormData.source"
-                        placeholder="请选择来源"
-                        style="width: 400px"
-                        clearable
-                    >
-                        <el-option
-                            v-for="source in sourceOptions"
-                            :key="source.value"
-                            :label="source.label"
-                            :value="source.value"
-                        />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="指标:">
-                    <el-select
-                        v-model="indicatorProps.value"
-                        placeholder="请选择指标"
-                        style="width: 400px"
-                        clearable
-                        multiple
-                        filterable
-                        :disabled="indicatorProps.isComplete"
-                    >
-                        <el-option
-                            v-for="indicator in indicatorProps.options"
-                            :key="indicator.value"
-                            :label="indicator.label"
-                            :value="indicator.value"
-                        />
-                    </el-select>
-                    <!-- <el-button @click="handleReSelect()">重选</el-button> -->
-                </el-form-item>                
-            </el-form>
-
-            <!-- <span>指标：</span>
-            <el-select
-                v-model="indicatorProps.value"
-                placeholder="请选择指标"
-                style="width: 400px"
-                clearable
-                multiple
-                filterable
-                :disabled="indicatorProps.isComplete"
-            >
-                <el-option
-                    v-for="indicator in indicatorProps.options"
-                    :key="indicator.value"
-                    :label="indicator.label"
-                    :value="indicator.value"
-                />
-            </el-select>
-            <el-button type="primary" :disabled="indicatorProps.value.length === 0" @click="handleCompleteSelectIndicator()">完成选择</el-button>
-            <el-button @click="handleReSelect()">重选</el-button> -->
-        </div>
-
-        <div class="calculator-control stepTwo" v-if="setpActive === 2"
+        <div class="calculator-control"
             :class="[props.theme]"
             v-loading="saveLoading"
         >
@@ -106,7 +38,6 @@
                                 placeholder="请选择来源"
                                 style="width: 400px"
                                 clearable
-                                disabled
                             >
                                 <el-option
                                     v-for="source in sourceOptions"
@@ -154,48 +85,77 @@
                 </div>
             </el-form>
 
-            <div id="calculatorRef" />
-
-            <template v-if="calculatorRef.isRendering">
-                <el-skeleton
-                    :loading="calculatorRef.isRendering"
-                    animated
-                    :rows="5"
-                >
-                </el-skeleton>
-            </template>
-
-            <div class="calculator-indicator" v-if="indicatorProps.isComplete">
-                <el-divider>指标选择</el-divider>
-
-                <div class="indicatorList">
+            <el-divider content-position="left">公式配置</el-divider>
+            <div class="content">
+                <div class="contentLeft">
                     <template v-for="(indicator, index) in indicatorList" :key="index">
                         <div 
                             class="indicatorList-item" 
                             @click="selectIndicatorToCalculator(indicator)">
-                            {{ indicator.label }}
+                            [{{ indicator.info.metricCode }}] {{ indicator.label }}
                         </div> 
                     </template>
+
+                    <template v-if="indicatorList.length === 0">
+                        <el-empty description="请预先选择底部的指标" />
+                    </template>
                 </div>
+                <div class="contentRight">
+                    <div id="calculatorRef" />
+
+                    <template v-if="calculatorRef.isRendering">
+                        <el-skeleton
+                            :loading="calculatorRef.isRendering"
+                            animated
+                            :rows="5"
+                        >
+                        </el-skeleton>
+                    </template>
+                </div>
+            </div>
+
+            <el-divider content-position="left">检索并预选指标</el-divider>
+            <div class="indicatorChoose">
+                <el-select
+                    v-model="indicatorProps.value"
+                    placeholder="请选择指标"
+                    style="width: 800px"
+                    clearable
+                    multiple
+                    filterable
+                    :disabled="indicatorProps.isComplete"
+                >
+                    <el-option
+                        v-for="indicator in indicatorProps.options"
+                        :key="indicator.value"
+                        :label="indicator.label"
+                        :value="indicator.value"
+                    />
+                </el-select>
+                <el-button @click="handleReSelectIndicator()">重选</el-button>
+                <template v-if="!indicatorProps.isComplete">
+                    <el-button @click="handleCompleteSelectIndicator()">完成选择</el-button>
+                </template>
             </div>
         </div>
 
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
-                <template v-if="setpActive <= 1">
+                <el-button type="primary" @click="submit()">提交</el-button>
+                <!-- <template v-if="setpActive <= 1">
                     <el-button 
                         type="primary" 
                         :disabled="indicatorProps.value.length === 0 || !calFormData.source" 
                         @click="handleCompleteSelectIndicator()">
                         下一步
                     </el-button>
-                </template>
+                </template> -->
                 
-                <template v-if="setpActive > 1">
+                <!-- <template v-if="setpActive > 1">
                     <el-button @click="preStep(1)">上一步</el-button>
                     <el-button type="primary" @click="submit()">提交</el-button>
-                </template>
+                </template> -->
             </div>
         </template>
     </el-dialog>
@@ -218,6 +178,8 @@ import { cloneDeep } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
 import type { IFormulaItem } from '@/views/calculator/config';
+
+const indicatorTagName = 'INDICATOR_BOX';
 
 const appStore = useAppStore();
 
@@ -301,13 +263,13 @@ const cancel = () => {
  * @function
  * @desc 上一步
  */
-const preStep = (num: number) => {
-    if (num === 1) {
-        handleReSelectIndicator();
-    }
+// const preStep = (num: number) => {
+//     if (num === 1) {
+//         handleReSelectIndicator();
+//     }
 
-    setpActive.value = num;
-}
+//     setpActive.value = num;
+// }
 
 /**
  * @function
@@ -385,6 +347,8 @@ const handleReSelectIndicator = () => {
         isComplete: false,
         value: []
     };
+
+    indicatorList.value = [];
 }
 
 /**
@@ -406,42 +370,6 @@ const handleCompleteSelectIndicator = () => {
     indicatorList.value = indicatorProps.value.options.filter(item => indicatorProps.value.value.includes(item.value)); 
     indicatorProps.value.isComplete = true;
 
-    /** 下一步 */
-    setpActive.value = 2;
-
-    /** 开始渲染计算器 */
-    renderCalculator().then(() => {
-        if (props.action === 'edit') {
-            const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-            console.log('props.willEditFormula', props.willEditFormula)
-            const list = props.willEditFormula.formula.split(',').map(item => {
-                if (item.includes('Metric:')) {
-                    const metricId = item.replace('Metric:', '');
-                    const metricTarget = indicatorList.value.find(i => i.value === metricId);
-
-                    return {
-                        info: cloneDeep(metricTarget),
-                        label: metricTarget.label,
-                        value: metricId
-                    };
-                } else {
-                    return {
-                        label: item,
-                        value: item,
-                    };
-                }
-            });
-            
-            refValue.onInsertExpressList(list);
-            // const willEditFormula = props.willEditFormula;
-            // if (willEditFormula) {
-            //     const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
-            //     Object.assign(calFormData, {
-            //         source, formulaName: formulaName, precision, unit
-            //     });
-            // }
-        }
-    });
 }
 
 /**
@@ -451,7 +379,7 @@ const handleCompleteSelectIndicator = () => {
 const selectIndicatorToCalculator = (indicator: IIndicator) => {
     const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
     if (refValue?.onInsert) {
-        refValue.onInsert(indicator);
+        refValue.onInsert(indicator, indicatorTagName);
     }
 }
 
@@ -496,7 +424,32 @@ watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
 }, { immediate: true })
 
 onMounted(() => {
-    // loadListMultiMetricsData();
+    /** 开始渲染计算器 */
+    renderCalculator().then(() => {
+        if (props.action === 'edit') {
+            const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+            console.log('props.willEditFormula', props.willEditFormula)
+            const list = props.willEditFormula.formula.split(',').map(item => {
+                if (item.includes('Metric:')) {
+                    const metricId = item.replace('Metric:', '');
+                    const metricTarget = indicatorList.value.find(i => i.value === metricId);
+
+                    return {
+                        info: cloneDeep(metricTarget),
+                        label: metricTarget.label,
+                        value: metricId
+                    };
+                } else {
+                    return {
+                        label: item,
+                        value: item,
+                    };
+                }
+            });
+            
+            refValue.onInsertExpressList(list, indicatorTagName);
+        }
+    });
 });
 </script>
 <script lang="ts">
@@ -504,4 +457,14 @@ export default { name: 'Calculator' };
 </script>
 <style lang="scss" scoped>
 @import './index.scss';
+</style>
+<style lang="scss">
+#calculatorRef {
+    margin-top: 6px;
+    margin-bottom: 48px;
+
+    .INDICATOR_BOX {
+        color: #4686f1 !important;
+    }
+}
 </style>

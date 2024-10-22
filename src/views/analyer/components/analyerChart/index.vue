@@ -91,7 +91,7 @@ import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartData
   IReferenceMarkLine, DataConvertPipe
 } from './config';
 import type { IYearList } from '@/views/analyer/config.ts';
-import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem } from './config';
+import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem, ILocalCityInfo } from './config';
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import type { IMetricInfo } from '@/stores/app.ts';
@@ -151,6 +151,9 @@ const chartLineSettingConfigRef = ref<{
   canLoad: false
 });
 const PPPMetricsDataList = ref<IMetricsData[]>([])
+
+/** 与我关联的公司 */
+const localCityList = ref<ILocalCityInfo[]>([])
 
 const listenWhenWindowSizeChange = debounce(() => {
   chrtRef?.value && chrtRef!.value!.resize();
@@ -607,6 +610,20 @@ watch(() => [props.rangeTime, props.category], () => {
 
 /**
  * @function
+ * @desc 加载与我关联的公司
+ */
+const loadMyUserCompany = () => {
+  apis.getMyUserCompany({
+    source: props.theme
+  }).then(res => {
+    if (res.code === 0) {
+      localCityList.value = res.data || [];
+    }
+  });
+}
+
+/**
+ * @function
  * @desc 加载数据
  */
 const loadData = async () => {
@@ -666,6 +683,7 @@ const loadData = async () => {
 }
 
 onMounted(() => {
+  loadMyUserCompany();
   loadData();
 })
 </script>

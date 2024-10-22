@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { evaluate, sin, cos, tan, sqrt, unit } from 'mathjs';
 import { h } from './element.js';
 
@@ -93,6 +94,8 @@ export class Calculator {
 
     /** 精度 */
     this.precision = 2;
+    /** 指标缓存 */
+    this.indicatorList = [];
   }
 
   /**
@@ -136,14 +139,17 @@ export class Calculator {
    * @function
    * @desc 插入数据
    */
-  onInsert({ label, value, info }) {
+  onInsert({ label, value, info }, tag = '') {
     const key = {
       formula: info ? "Metric:"+value : value,
       name: label,
       symbol: label,
     };
 
-    this.calculator(key);
+    this.calculator(key, {
+      tag, 
+      info
+    });
   }
 
   /**
@@ -151,9 +157,9 @@ export class Calculator {
    * @desc 一次性插入所有表达式
    * @param {*} list 
    */
-  onInsertExpressList(list = []) {
+  onInsertExpressList(list = [], tag = '') {
     list.forEach(listItem => {
-      this.onInsert(listItem);
+      this.onInsert(listItem, tag);
     })
   }
   
@@ -430,10 +436,15 @@ export class Calculator {
    * @param {object} button
    * @returns
    */
-  calculator(button) {
+  calculator(button, indicatorInfo = {}) {
     const precision = this.precision || 2;
     const lastOperation = this.data.operation.at(-1);
     const lastFormula = this.data.formula.at(-1);
+    
+    Object.keys(indicatorInfo).length > 0 && this.indicatorList.push({
+      label: button.name,
+      info: indicatorInfo
+    });
 
     if (
       this.data.operation.length === 0 &&
@@ -492,7 +503,11 @@ export class Calculator {
         this.updateOutputResult('0', false);
         return;
       }
-      this.updateOutputOperation(this.data.operation.join(''));
+      // this.updateOutputOperation(this.data.operation.join(''));
+      this.updateOutputOperationInHtml({
+        operationList: cloneDeep(this.data.operation),
+        indicatorList: cloneDeep(this.indicatorList)
+      });
       return;
     } else if (button.name == 'radDeg') {
       this.isRad = !this.isRad;
@@ -646,9 +661,18 @@ export class Calculator {
     this.data.operation.push(symbol);
     this.data.formula.push(formula);
 
-    this.updateOutputOperation(this.data.operation.join(''));
+    // this.updateOutputOperation(this.data.operation.join(''));
+    this.updateOutputOperationInHtml({
+      operationList: cloneDeep(this.data.operation),
+      indicatorList: cloneDeep(this.indicatorList)
+    })
     this.ce?.el.show();
     this.ac?.el.hide();
+  }
+
+  // 为indicator加上特殊标识
+  updateOutputOperationInHtml(payload) {
+    this.containerCalc.updateOutputOperationInHtml(payload);
   }
 
   // show operation on ui in realtime

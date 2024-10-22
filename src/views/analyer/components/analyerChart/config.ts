@@ -4,6 +4,20 @@ import type { IThemeInfo } from '@/stores/app';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { cloneDeep, omit } from "lodash-es";
 
+export interface ILocalCityInfo {
+    source: string
+    sortOrder: number
+    companyName: string
+    companyCode: string
+    companyFullNameCn: string
+    companyFullNameEn: number
+    companyId: string
+    city: string
+    country: string
+    id: string
+    [key: string]: any
+}
+
 export interface IMetricsData {
     entityType: string
     entityName: string

@@ -57,6 +57,22 @@ class ContainerCalc extends Element {
     this.children( this.prev.el, this.current.el);
   }
 
+  updateOutputOperationInHtml(payload) {
+    const { indicatorList, operationList } = payload;
+    const list = operationList.map(item => {
+      const index = indicatorList.findIndex(i => i.label === item);
+      if (index > -1) {
+        const indicatorItem = indicatorList[index];
+        const { info } = indicatorItem;
+        return `<span class="${info['tag'] || 'indicator'}">[${info.info.metricCode}]</span>`;
+      } else {
+        return item;
+      }
+    });
+    
+    this.current.value.html(list.join(''));
+  }
+
   updateOutputOperation(value) {
     this.current.value.html(value);
   }
