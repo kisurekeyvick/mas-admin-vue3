@@ -383,6 +383,7 @@ export const getAnalyerChartOption = ({
             }),
             ...index === 0 && {
                 markLine: {
+                    symbol: "none",
                     data: markLineData
                 },
             },
