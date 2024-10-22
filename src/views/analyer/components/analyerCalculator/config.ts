@@ -3,6 +3,35 @@ import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { useLanguage } from '@/utils/i18/index.ts';
 import { evaluate } from 'mathjs';
 
+export interface IClassifyIndicatorItem {
+    label: string
+    value: string
+    info: {
+        metricCode: string
+        metricName: string
+    };
+    tag: 'indicator'
+    [key: string]: any
+}
+
+export interface ISecondClassifyItem {
+    label: string
+    value: string
+    info: any;
+    children: Array<IClassifyIndicatorItem>
+    tag: 'classify'
+    [key: string]: any
+}
+
+export interface IClassifyItem {
+    label: string
+    value: string
+    info: any;
+    children: Array<ISecondClassifyItem>
+    tag: 'classify'
+    [key: string]: any
+}
+
 export interface IIndicator {
     label: string; 
     value: any;

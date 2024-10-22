@@ -140,6 +140,14 @@ const apis = {
       params: query,
     })
   },
+  /** 【analyer】列出全部分类和其指标 */
+  getAllMetricsIndicatorList: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/category/listWithMetrics`,
+      method: 'get',
+      params: query,
+    })
+  },
   /** TODO: 【calaulator】表达式试算 */
 
 

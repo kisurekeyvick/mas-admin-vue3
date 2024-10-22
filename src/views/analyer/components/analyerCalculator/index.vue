@@ -1,7 +1,7 @@
 <template>
     <el-dialog 
         v-model="dialogFormVisible"
-        :width="width || '1300px'" 
+        :fullscreen="true"
         :title="title" 
         @cancel="cancel"
         :show-close="false"
@@ -25,7 +25,7 @@
                                 v-model="calFormData.formulaName"
                                 placeholder="请定义名称"
                                 clearable
-                                style="width: 400px"
+                                style="width: 100%"
                                 maxlength="100"
                                 show-word-limit
                             />
@@ -36,7 +36,7 @@
                             <el-select
                                 v-model="calFormData.source"
                                 placeholder="请选择来源"
-                                style="width: 400px"
+                                style="width: 100%"
                                 clearable
                             >
                                 <el-option
@@ -48,19 +48,19 @@
                             </el-select>
                         </el-form-item>
                     </div>
-                    <div class="row-item">
+                    <div class="row-item ">
                         <el-form-item label="数学单位:" prop="unit">
                             <el-input 
                                 v-model="calFormData.unit"
-                                placeholder="请定义数学单位"
+                                placeholder="请输入"
                                 clearable
-                                style="width: 400px"
+                                style="width: 100%"
                                 maxlength="30"
                                 show-word-limit
                             />
                         </el-form-item>
                     </div>
-                    <div class="row-item">
+                    <div class="row-item ">
                         <el-form-item label="结果精度:" prop="precision">
                             <div class="precision-control">
                                 <el-slider 
@@ -79,6 +79,38 @@
                                         位
                                     </span>
                                 </el-tag>
+                            </div>
+                        </el-form-item>
+                    </div>
+                    <div class="row-doubleItem">
+                        <el-form-item label="预选指标:">
+                            <div class="indicatorChoose">
+                                <!-- <el-tree-select
+                                    v-model="indicatorProps.value"
+                                    :data="indicatorProps.options"
+                                    :render-after-expand="false"
+                                    show-checkbox
+                                    multiple
+                                    filterable
+                                    :disabled="indicatorProps.isComplete"
+                                    style="width: 500px"
+                                >
+                                    <template #default="{ data: { label } }">
+                                        <span>{{ label }}</span>
+                                    </template>
+                                </el-tree-select> -->
+                                <el-cascader 
+                                    v-model="indicatorProps.value"
+                                    style="width: 500px"
+                                    :options="indicatorProps.options" 
+                                    :props="{multiple: true}" 
+                                    collapse-tags 
+                                    clearable 
+                                />
+                                <el-button @click="handleReSelectIndicator()">重选</el-button>
+                                <template v-if="!indicatorProps.isComplete">
+                                    <el-button @click="handleCompleteSelectIndicator()">完成选择</el-button>
+                                </template>
                             </div>
                         </el-form-item>
                     </div>
@@ -114,7 +146,7 @@
                 </div>
             </div>
 
-            <el-divider content-position="left">检索并预选指标</el-divider>
+            <!-- <el-divider content-position="left">检索并预选指标</el-divider>
             <div class="indicatorChoose">
                 <el-select
                     v-model="indicatorProps.value"
@@ -136,7 +168,7 @@
                 <template v-if="!indicatorProps.isComplete">
                     <el-button @click="handleCompleteSelectIndicator()">完成选择</el-button>
                 </template>
-            </div>
+            </div> -->
         </div>
 
         <template #footer>
@@ -367,6 +399,10 @@ const handlePrecisionChange = (value: number) => {
  * @desc 完成选择指标
  */
 const handleCompleteSelectIndicator = () => {
+    console.log('indicatorProps.value.options', indicatorProps.value.options)
+    debugger
+
+
     indicatorList.value = indicatorProps.value.options.filter(item => indicatorProps.value.value.includes(item.value)); 
     indicatorProps.value.isComplete = true;
 
@@ -423,7 +459,61 @@ watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
     }
 }, { immediate: true })
 
+/**
+ * @function
+ * @desc 加载全部分类和其指标
+ */
+const loadAllMetricsIndicatorList = () => {
+    apis.getAllMetricsIndicatorList({
+        source: props.theme
+    }).then(res => {
+        if (res.code === 0) {
+            const parentList = res.data.filter(item => !item.parentId).map(item => {
+                return {
+                    label: item['name'],
+                    value: item['id'],
+                    info: item,
+                    children: [],
+                    type: 'classify'
+                };
+            });
+            parentList.forEach((parent) => {
+                const { value } = parent;
+                const children = res.data.filter(item => item.parentId === value).map(item => {
+                    return {
+                        label: item['name'],
+                        value: item['id'],
+                        info: item,
+                        type: 'classify',
+                        children: []
+                    };
+                });
+
+                children.forEach(child => {
+                    const { metricList } = child.info;
+                    child.children = (metricList || []).map(metricItem => {
+                        return {
+                            label: metricItem['metricName'],
+                            value: metricItem['metricCode'],
+                            info: metricItem,
+                            tag: 'indicator',
+                            children: []
+                        }
+                    });
+
+                    return child;
+                });
+
+                parent.children = children;
+            })
+
+            indicatorProps.value.options = parentList;
+        }
+    });
+}
+
 onMounted(() => {
+    loadAllMetricsIndicatorList();
     /** 开始渲染计算器 */
     renderCalculator().then(() => {
         if (props.action === 'edit') {

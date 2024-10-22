@@ -49,12 +49,6 @@
             }
         }
     }
-
-    .indicatorChoose {
-        button {
-            margin-left: 12px;
-        }
-    }
     
     &-indicator {
         margin-bottom: 12px;
@@ -80,14 +74,14 @@
     }
 
     .precision-control {
-        width: 450px;
+        width: 350px;
         display: flex;
         align-items: center;
         justify-content: center;
 
         ::v-deep {
             .el-tag {
-                margin: 0 8px;
+                margin: 0 0 0 8px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -112,13 +106,32 @@
             }
         }
     }
+
+    .row-doubleItem {
+        grid-row: 2/3;
+        grid-column: 2/4;
+        
+        .indicatorChoose {
+            display: flex;
+            
+            button {
+                margin-left: 12px;
+            }
+        }
+    }
     
     .row {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-row-gap: 12px;
-
+        grid-gap: 12px;
+        grid-template-columns: 1fr 1fr 1fr;
+        
         &-item {
+            text-align: left;
+
+            &.flex {
+                display: flex;
+            }
+
             .el-form-item {
                 margin-bottom: 12px;
             }
