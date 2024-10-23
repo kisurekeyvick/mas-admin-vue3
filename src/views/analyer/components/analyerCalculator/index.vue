@@ -107,6 +107,7 @@
                                     :props="{multiple: true}" 
                                     collapse-tags 
                                     clearable 
+                                    :disabled="indicatorProps.isComplete"
                                 />
                                 <el-button @click="handleReSelectIndicator()">重选</el-button>
                                 <template v-if="!indicatorProps.isComplete">
@@ -146,30 +147,6 @@
                     </template>
                 </div>
             </div>
-
-            <!-- <el-divider content-position="left">检索并预选指标</el-divider>
-            <div class="indicatorChoose">
-                <el-select
-                    v-model="indicatorProps.value"
-                    placeholder="请选择指标"
-                    style="width: 800px"
-                    clearable
-                    multiple
-                    filterable
-                    :disabled="indicatorProps.isComplete"
-                >
-                    <el-option
-                        v-for="indicator in indicatorProps.options"
-                        :key="indicator.value"
-                        :label="indicator.label"
-                        :value="indicator.value"
-                    />
-                </el-select>
-                <el-button @click="handleReSelectIndicator()">重选</el-button>
-                <template v-if="!indicatorProps.isComplete">
-                    <el-button @click="handleCompleteSelectIndicator()">完成选择</el-button>
-                </template>
-            </div> -->
         </div>
 
         <template #footer>
@@ -222,7 +199,6 @@ const props = defineProps<{
     id?: string
     width?: string
     yearList: FieldStringOutlinedIconType
-    indicatorOptions: Array<IIndicatorOption>
     willEditFormula: IFormulaItem | null
     title: string
     action?: 'add' | 'edit'
@@ -400,11 +376,13 @@ const handlePrecisionChange = (value: number) => {
  * @desc 完成选择指标
  */
 const handleCompleteSelectIndicator = () => {
-    console.log('indicatorProps.value.options', indicatorProps.value.options)
-    debugger
-
-
-    indicatorList.value = indicatorProps.value.options.filter(item => indicatorProps.value.value.includes(item.value)); 
+    indicatorList.value = indicatorProps.value.value.map(item => {
+        const [firstClassifyId, secondClassifyId, indicatorId] = item;
+        const firstTarget = indicatorProps.value.options.find(option => option.value === firstClassifyId);
+        const secondTarget = firstTarget.children.find(child => child.value === secondClassifyId);
+        const target = secondTarget.children.find(child => child.value === indicatorId);
+        return target
+    });
     indicatorProps.value.isComplete = true;
 
 }
@@ -445,9 +423,8 @@ const renderCalculator = () => {
     });
 }
 
-watch(() => [props.indicatorOptions, props.willEditFormula], (info: any) => {
-    const [ options = [], willEditFormula ] = info
-    indicatorProps.value.options = cloneDeep(options);
+watch(() => [props.willEditFormula], (info: any) => {
+    const [ willEditFormula ] = info;
 
     if (willEditFormula) {
         const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;

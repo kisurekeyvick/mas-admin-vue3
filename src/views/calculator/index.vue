@@ -88,13 +88,6 @@
                         </template>
                     </div>
                 </template>
-
-                <div class="calculator-hide">
-                    <AnalyerTree 
-                        :theme="themeInfo.theme"
-                        @indicatorLoaded="handleIndicatorLoaded"
-                    />
-                </div>
             </div>
 
             <div 
@@ -137,7 +130,6 @@
             :action="calculatorProps.action"
             :willEditFormula="calculatorProps.willEditFormula"
             :theme="themeInfo.theme"
-            :indicatorOptions="indicatorOptions"
             :yearList="yearList.actualValue"
             @close="handleCloseCalculator"
             @submit="handleFormulaSubmit"
@@ -208,7 +200,6 @@ const formulaProps = ref<{
 })
 const selectedFormula = ref<IFormulaItem | null>(null);
 const formulaLoading = ref<boolean>(false);
-const indicatorOptions = ref<Array<IIndicatorOption>>([])
 
 /** 快速查询，选择的category  */
 const searchCategory = ref<ISearchItem | null>(null);
@@ -417,30 +408,6 @@ const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
             }
         });
     });
-}
-
-/**
- * @function
- * @desc 指标加载完成
- */
-const handleIndicatorLoaded = (event) => {
-    const { payload } = event;
-    indicatorOptions.value = payload.reduce((pre, cur) => {
-        const { data } = cur;
-        if (Array.isArray(data) && data.length > 0) {
-            const formatList = data.map(item => {
-                return {
-                    label: item.metricName,
-                    value: item.id,
-                    info: item
-                }
-            });
-
-            pre = pre.concat(formatList);
-        }
-
-        return pre;
-    }, []);
 }
 
 /**
