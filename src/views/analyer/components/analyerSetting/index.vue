@@ -526,12 +526,15 @@ const handleConfirmDelete = () => {
  */
 const updateFormDataCityList = () => {
   /*** 更新城市列表选项 */
-  const options = appStore.appChartData.map(item => {
+  const options = cloneDeep(appStore.appChartData).sort((x, y) => {
+    return x.sortOrder - y.sortOrder;
+  }).map(item => {
       return {
         label: item.entityName, value: item.entityName,
         info: { ...item }
       };
   });
+  
   cityListOptions.value = options;
   
   const chartDataItem = appStore.appChartData[0];
