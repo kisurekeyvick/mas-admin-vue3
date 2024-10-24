@@ -107,7 +107,6 @@
                                     :props="{multiple: true}" 
                                     collapse-tags 
                                     clearable 
-                                    :disabled="indicatorProps.isComplete"
                                 />
                                 <el-button @click="handleReSelectIndicator()">重选</el-button>
                                 <template v-if="!indicatorProps.isComplete">
