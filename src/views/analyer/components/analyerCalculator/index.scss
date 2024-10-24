@@ -143,10 +143,6 @@ $minContentWidth: 1200px;
 }
 
 ::v-deep {
-    .el-dialog__header {
-        min-width: $minContentWidth;
-    }
-
     .el-form-item__label {
         width: 85px;
     }

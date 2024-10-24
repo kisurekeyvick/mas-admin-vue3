@@ -64,7 +64,7 @@ class ContainerCalc extends Element {
       if (index > -1) {
         const indicatorItem = indicatorList[index];
         const { info } = indicatorItem;
-        return `<span class="${info['tag'] || 'indicator'}">[${info.info.metricCode}]</span>`;
+        return `<span class="${info['tag'] || 'indicator'}">[${info?.info?.metricCode || '-无code-'}]</span>`;
       } else {
         return item;
       }

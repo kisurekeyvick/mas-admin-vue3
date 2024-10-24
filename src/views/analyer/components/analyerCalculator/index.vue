@@ -152,6 +152,7 @@
         <template #footer>
             <div class="dialog-footer">
                 <el-button @click="cancel()">取消</el-button>
+                <el-button type="primary" @click="addNewFormular()">另存</el-button>
                 <el-button type="primary" @click="submit()">提交</el-button>
                 <!-- <template v-if="setpActive <= 1">
                     <el-button 
@@ -282,9 +283,17 @@ const cancel = () => {
 
 /**
  * @function
+ * @desc 另存
+ */
+const addNewFormular = () => {
+    submit('add');
+}
+
+/**
+ * @function
  * @desc 提交
  */
-const submit = () => {
+const submit = (action: string = props.action) => {
     calFormRef.value.validate((valid, fields) => {
         if (!valid) {
             return;
@@ -326,7 +335,7 @@ const submit = () => {
             operation: operation.join(',')
         };
         // props.willEditFormula
-        const useApiFunc = props.action === 'edit' ? apis.updateFormula({
+        const useApiFunc = action === 'edit' ? apis.updateFormula({
             ...payload,
             id: props.willEditFormula?.id
         }) : apis.saveFormula(payload);
@@ -496,11 +505,14 @@ onMounted(() => {
     renderCalculator().then(() => {
         if (props.action === 'edit') {
             const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-            console.log('props.willEditFormula', props.willEditFormula)
             const list = props.willEditFormula.formula.split(',').map(item => {
                 if (item.includes('Metric:')) {
                     const metricId = item.replace('Metric:', '');
                     const metricTarget = indicatorList.value.find(i => i.value === metricId);
+
+                    if (!metricTarget) {
+                        return null;
+                    }
 
                     return {
                         info: cloneDeep(metricTarget),
@@ -513,7 +525,7 @@ onMounted(() => {
                         value: item,
                     };
                 }
-            });
+            }).filter(i => i);
             
             refValue.onInsertExpressList(list, indicatorTagName);
         }
