@@ -1,6 +1,8 @@
 @import '@/assets/style/animate.scss';
 @import '@/assets/style/analyerTheme.scss';
 
+$minContentWidth: 1200px;
+
 .calculator {
     &-steps {
         margin-bottom: 24px;
@@ -23,6 +25,7 @@
         grid-template-columns: 500px 1fr;
         grid-gap: 6px;
         margin: 12px 0 24px;
+        min-width: $minContentWidth;
 
         .contentLeft {
             overflow-y: auto;
@@ -140,6 +143,10 @@
 }
 
 ::v-deep {
+    .el-dialog__header {
+        min-width: $minContentWidth;
+    }
+
     .el-form-item__label {
         width: 85px;
     }

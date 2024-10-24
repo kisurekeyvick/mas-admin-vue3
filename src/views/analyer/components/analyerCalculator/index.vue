@@ -527,6 +527,8 @@ export default { name: 'Calculator' };
 @import './index.scss';
 </style>
 <style lang="scss">
+$minContentWidth: 1200px;
+
 #calculatorRef {
     margin-top: 6px;
     margin-bottom: 48px;
@@ -537,8 +539,15 @@ export default { name: 'Calculator' };
 }
 
 .ANALYER_CALCULATOR_DIALOG {
+    min-width: $minContentWidth;
+
     .el-dialog__body {
         min-height: 85vh;
+    }
+
+    .el-dialog__footer {
+        min-width: 100%;
+        // min-width: $minContentWidth;
     }
 }
 </style>
