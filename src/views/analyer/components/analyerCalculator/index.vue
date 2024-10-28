@@ -392,6 +392,7 @@ const handleCompleteSelectIndicator = () => {
         const target = secondTarget.children.find(child => child.value === indicatorId);
         return target
     });
+    
     indicatorProps.value.isComplete = true;
 
 }
@@ -433,7 +434,7 @@ const renderCalculator = () => {
 }
 
 watch(() => [props.willEditFormula], (info: any) => {
-    const [ willEditFormula ] = info;
+    const [ willEditFormula ] = cloneDeep(info);
 
     if (willEditFormula) {
         const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
@@ -451,85 +452,117 @@ watch(() => [props.willEditFormula], (info: any) => {
  * @desc 加载全部分类和其指标
  */
 const loadAllMetricsIndicatorList = () => {
-    apis.getAllMetricsIndicatorList({
-        source: props.theme
-    }).then(res => {
-        if (res.code === 0) {
-            const parentList = res.data.filter(item => !item.parentId).map(item => {
-                return {
-                    label: item['name'],
-                    value: item['id'],
-                    info: item,
-                    children: [],
-                    type: 'classify'
-                };
-            });
-            parentList.forEach((parent) => {
-                const { value } = parent;
-                const children = res.data.filter(item => item.parentId === value).map(item => {
+    return new Promise((resolve) => {
+        apis.getAllMetricsIndicatorList({
+            source: props.theme
+        }).then(res => {
+            if (res.code === 0) {
+                const parentList = res.data.filter(item => !item.parentId).map(item => {
                     return {
                         label: item['name'],
                         value: item['id'],
                         info: item,
-                        type: 'classify',
-                        children: []
+                        children: [],
+                        type: 'classify'
                     };
                 });
-
-                children.forEach(child => {
-                    const { metricList } = child.info;
-                    child.children = (metricList || []).map(metricItem => {
+                parentList.forEach((parent) => {
+                    const { value } = parent;
+                    const children = res.data.filter(item => item.parentId === value).map(item => {
                         return {
-                            label: metricItem['metricName'],
-                            value: metricItem['metricCode'],
-                            info: metricItem,
-                            tag: 'indicator',
+                            label: item['name'],
+                            value: item['id'],
+                            info: item,
+                            type: 'classify',
                             children: []
-                        }
+                        };
                     });
 
-                    return child;
-                });
+                    children.forEach(child => {
+                        const { metricList } = child.info;
+                        child.children = (metricList || []).map(metricItem => {
+                            return {
+                                label: metricItem['metricName'],
+                                value: metricItem['metricCode'],
+                                info: metricItem,
+                                tag: 'indicator',
+                                children: []
+                            }
+                        });
 
-                parent.children = children;
-            })
+                        return child;
+                    });
 
-            indicatorProps.value.options = parentList;
-        }
+                    parent.children = children;
+                })
+
+                indicatorProps.value.options = parentList;
+
+                resolve(res.data);
+            }
+        });
     });
 }
 
 onMounted(() => {
-    loadAllMetricsIndicatorList();
-    /** 开始渲染计算器 */
-    renderCalculator().then(() => {
-        if (props.action === 'edit') {
-            const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-            const list = props.willEditFormula.formula.split(',').map(item => {
-                if (item.includes('Metric:')) {
-                    const metricId = item.replace('Metric:', '');
-                    const metricTarget = indicatorList.value.find(i => i.value === metricId);
+    const willEditFormula = cloneDeep(props.willEditFormula);
 
-                    if (!metricTarget) {
-                        return null;
+    loadAllMetricsIndicatorList().then((options: any[]) => {
+        /** 更新左侧指标选择 */
+        if (willEditFormula) {
+            const { formula } = willEditFormula;
+            const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
+            indicatorList.value = metricList.map(item => {
+                let result = null
+                options.forEach(option => {
+                    if (!result) {
+                        const target = option.metricList.find(metric => metric.metricCode === item);
+                        target && (result = target);
                     }
-
-                    return {
-                        info: cloneDeep(metricTarget),
-                        label: metricTarget.label,
-                        value: metricId
-                    };
-                } else {
-                    return {
-                        label: item,
-                        value: item,
-                    };
+                });
+                
+                return {
+                    children: [],
+                    info: result,
+                    label: result?.metricName,
+                    tag: "indicator",
+                    value: result?.metricCode
                 }
-            }).filter(i => i);
-            
-            refValue.onInsertExpressList(list, indicatorTagName);
+            });
+            indicatorProps.value.isComplete = true;
         }
+
+        /** 开始渲染计算器 */
+        renderCalculator().then(() => {
+            if (props.action === 'edit') {
+                const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
+                const list = props.willEditFormula.formula.split(',').map(item => {
+                    if (item.includes('Metric:')) {
+                        const metricId = item.replace('Metric:', '');
+                        const metricTarget = indicatorList.value.find(i => i.value === metricId);
+
+                        if (!metricTarget) {
+                            return null;
+                        }
+
+                        return {
+                            info: cloneDeep(metricTarget.info),
+                            label: metricTarget.label,
+                            value: metricId
+                        };
+                    } else {
+                        return {
+                            label: item,
+                            value: item,
+                        };
+                    }
+                }).filter(i => i);
+                
+                refValue.onInsertExpressList(list, indicatorTagName);
+            }
+        });
     });
+    
 });
 </script>
 <script lang="ts">
