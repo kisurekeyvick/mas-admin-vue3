@@ -392,6 +392,12 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
       PPPMetricsDataList.value = [];
     }
 
+    if (Array.isArray(cityList)) {
+      await dataConvertPipe.pipe((nextRenderData) => {
+        return nextRenderData.filter(item => cityList.includes(item.entityName))
+      })
+    }
+
     if (typeof tofixNum === 'number') {
       /** 存在小数位 */
       await dataConvertPipe.pipe((nextRenderData) => {

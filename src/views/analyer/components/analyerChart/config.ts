@@ -501,7 +501,7 @@ export const getAnalyerChartOption = ({
             yAxis: [
                 {
                     type: 'value',
-                    name: `指标${unit ? `(${unit})` : ''}`,
+                    name: `${unit ? `(${unit})` : ''}`,
                     //   max: Math.ceil(yAxisMax) + 10,
                     nameTextStyle: {
                         padding: [0, 0, 0, 12],

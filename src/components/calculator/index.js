@@ -441,7 +441,7 @@ export class Calculator {
     const lastOperation = this.data.operation.at(-1);
     const lastFormula = this.data.formula.at(-1);
     
-    Object.keys(indicatorInfo).length > 0 && this.indicatorList.push({
+    indicatorInfo?.info && this.indicatorList.push({
       label: button.name,
       info: indicatorInfo
     });

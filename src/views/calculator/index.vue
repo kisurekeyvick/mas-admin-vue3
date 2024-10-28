@@ -22,9 +22,15 @@
                     />
 
                     <div class="appChartTitle">
-                        <span class="appChartTitle-txt">
-                            {{ calMetricInfo?.appChartTitle || '' }}
-                        </span>
+                        <el-tooltip effect="dark" placement="top">
+                            <template #content>
+                                <span>{{ calMetricInfo?.appChartTitle || '' }}</span>
+                            </template>
+                            
+                            <span class="appChartTitle-txt">
+                                {{ calMetricInfo?.appChartTitle || '' }}
+                            </span>
+                        </el-tooltip>
                     </div>
 
                     <div class="content-setting">
@@ -35,11 +41,11 @@
                             <IconFont type="icon-calculator" @click="handleShowCalculator" />
                         </el-tooltip>
 
-                        <el-divider direction="vertical" />
+                        <!-- <el-divider direction="vertical" />
 
                         <el-tooltip effect="dark" placement="top" content="返回主页">
                             <IconFont type="icon-home" @click="handleBackHomePage"/>
-                        </el-tooltip>
+                        </el-tooltip> -->
                     </div>
                 </div>
                 <AnalyerChart
@@ -102,7 +108,7 @@
             </div>
         </div>
 
-        <!-- <DragBox
+        <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -113,16 +119,16 @@
           @moveend="handleMoveend"
         >
           <div class="calculatorBox"
-            @click="handleShowCalculator"
+            @click="handleBackHomePage"
           >
             <el-tooltip effect="dark" placement="left">
               <template #content>
-                <span>配置公式</span>
+                <span>返回主页</span>
               </template>
-              <IconFont type="icon-calculator" />
+              <IconFont type="icon-home" />
             </el-tooltip>
           </div>
-        </DragBox> -->
+        </DragBox>
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
@@ -415,6 +421,10 @@ const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
  * @desc 返回首页
  */
 const handleBackHomePage = () => {
+    if (calculatorProps.isMoving) {
+        return;
+    }
+
     router.back();
 }
 

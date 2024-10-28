@@ -34,20 +34,26 @@
               /> -->
 
               <div class="appChartTitle">
-                <span class="appChartTitle-txt">
-                  {{ appStore?.appMetricInfo?.appChartTitle || '' }}
+                <el-tooltip effect="dark" placement="top">
+                  <template #content>
+                      <span>{{ appStore?.appMetricInfo?.appChartTitle || '' }}</span>
+                  </template>
 
-                  <!-- <template v-if="appStore.appChartTitle">
-                    <el-tooltip effect="dark" placement="top">
-                      <template #content>
-                        <span>词条查询</span>
-                      </template>
-                      <span class="appChartTitle-txt_link" @click="handleWikiSearch">
-                        <el-icon><Connection /></el-icon>
-                      </span>
-                    </el-tooltip>
-                  </template> -->
-                </span>
+                  <span class="appChartTitle-txt">
+                    {{ appStore?.appMetricInfo?.appChartTitle || '' }}
+
+                    <!-- <template v-if="appStore.appChartTitle">
+                      <el-tooltip effect="dark" placement="top">
+                        <template #content>
+                          <span>词条查询</span>
+                        </template>
+                        <span class="appChartTitle-txt_link" @click="handleWikiSearch">
+                          <el-icon><Connection /></el-icon>
+                        </span>
+                      </el-tooltip>
+                    </template> -->
+                  </span>
+                </el-tooltip>
               </div>
               <AnalyerSetting 
                 :rangeTime="yearList.actualValue"
@@ -358,6 +364,9 @@ const handleMoveend = () => {
  */
 const handleShowCalculator = (event) => {
   event.stopPropagation();
+  if (calculatorProps.isMoving) {
+    return;
+  }
   
   /** 进入计算器之前，需要缓存记录 */
   calculatorStore.updateCalModalConfig({

@@ -50,7 +50,7 @@
                         </el-form-item>
                     </div>
                     <div class="row-item ">
-                        <el-form-item label="数学单位:" prop="unit">
+                        <el-form-item label="指标单位:" prop="unit">
                             <el-input 
                                 v-model="calFormData.unit"
                                 placeholder="请输入"
@@ -110,7 +110,7 @@
                                 />
                                 <el-button @click="handleReSelectIndicator()">重选</el-button>
                                 <template v-if="!indicatorProps.isComplete">
-                                    <el-button @click="handleCompleteSelectIndicator()">完成选择</el-button>
+                                    <el-button @click="handleCompleteSelectIndicator()">确认</el-button>
                                 </template>
                             </div>
                         </el-form-item>
@@ -243,7 +243,7 @@ const calFormData = reactive<{
 const calFormRules = reactive<FormRules<any>>({
   formulaName: [{ required: true, message: '请定义公式名称', trigger: 'blur' }],
   source: [{ required: true, message: '请选择来源', trigger: 'blur' }],
-  unit: [{ required: true, message: '请输入数学单位', trigger: 'blur' }],
+  unit: [{ required: true, message: '请输入指标单位', trigger: 'blur' }],
 });
 
 
