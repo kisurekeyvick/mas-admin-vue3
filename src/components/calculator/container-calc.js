@@ -76,9 +76,14 @@ class ContainerCalc extends Element {
   updateOutputOperation(value) {
     this.current.value.html(value);
   }
-  updateOutputResult(value, hasHistory) {
+  updateOutputResult(value, hasHistory, otherPayload) {
+    const clearHistoryLog = otherPayload?.clearHistoryLog || false;
+    if (clearHistoryLog) {
+      this.prev.value.html(``);
+    }
+
     // 先获取表达式，
-    if (hasHistory) {
+    if (hasHistory && !clearHistoryLog) {
       const current = this.current.value.html();
       this.prev.value.html(`${current} =`);
     }

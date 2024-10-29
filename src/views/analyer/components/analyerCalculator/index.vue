@@ -584,6 +584,13 @@ $minContentWidth: 1200px;
     }
 }
 
+.whitespace-normal {
+    padding-bottom: 3px;
+    float: none;
+    display: block;
+    text-align: right;
+}
+
 .ANALYER_CALCULATOR_DIALOG {
     min-width: $minContentWidth;
 

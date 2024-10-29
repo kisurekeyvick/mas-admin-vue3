@@ -456,7 +456,12 @@ export class Calculator {
     if (button.name == 'clear') {
       this.data.operation = [];
       this.data.formula = [];
-      this.updateOutputResult('0', false);
+      this.updateOutputResult('0', false, {
+        clearHistoryLog: true
+      });
+      /**
+       * TODO: 需要清除历史记录
+       */
       return;
     } else if (button.name == 'delete') {
       if (/pow\([\d(.\d+)?|e]+,\d{0,}\/?\d{0,}\)/.test(lastFormula)) {
@@ -680,8 +685,8 @@ export class Calculator {
     this.containerCalc.updateOutputOperation(operation);
   }
   // show result on ui in realtime
-  updateOutputResult(result, hasHistory = true) {
-    this.containerCalc.updateOutputResult(result, hasHistory);
+  updateOutputResult(result, hasHistory = true, otherPayload = {}) {
+    this.containerCalc.updateOutputResult(result, hasHistory, otherPayload);
   }
 
   countParenthesesAndFix(expression) {
