@@ -535,9 +535,9 @@ onMounted(() => {
 
         /** 开始渲染计算器 */
         renderCalculator().then(() => {
-            if (props.action === 'edit') {
+            if (props.action === 'edit' && willEditFormula) {
                 const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-                const list = props.willEditFormula.formula.split(',').map(item => {
+                const list = willEditFormula.formula.split(',').map(item => {
                     if (item.includes('Metric:')) {
                         const metricId = item.replace('Metric:', '');
                         const metricTarget = indicatorList.value.find(i => i.value === metricId);
