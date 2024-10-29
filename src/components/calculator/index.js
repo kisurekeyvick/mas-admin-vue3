@@ -1,4 +1,5 @@
 import { cloneDeep } from 'lodash';
+import { PubSub } from '@/utils/subscrible';
 import { evaluate, sin, cos, tan, sqrt, unit } from 'mathjs';
 import { h } from './element.js';
 
@@ -70,13 +71,25 @@ function replacer(match, p1) {
 const calculatorRootClassName = 'ROOT_CALCULATOR';
 
 export class Calculator {
+  static eventEnum = {
+    'CLEAR': 'CLEAR'
+  }
+
   constructor(selectors) {
+    /** 初始化订阅 */
+    this.calSubscrible = new PubSub();
+
     this.targetEl = selectors;
     this.selectors = selectors;
     if (typeof selectors === 'string') {
       this.targetEl = document.querySelector(selectors);
     }
     this.build();
+
+    this._preData = {
+      operation: [],
+      formula: [],
+    };
 
     this.data = {
       operation: [],
@@ -454,14 +467,17 @@ export class Calculator {
     }
     //
     if (button.name == 'clear') {
+      this.calSubscrible.publish(Calculator.eventEnum.CLEAR, {
+        data: cloneDeep(this._preData)
+      });
+
+      this._preData.operation = [];
+      this._preData.formula = [];
       this.data.operation = [];
       this.data.formula = [];
       this.updateOutputResult('0', false, {
         clearHistoryLog: true
       });
-      /**
-       * TODO: 需要清除历史记录
-       */
       return;
     } else if (button.name == 'delete') {
       if (/pow\([\d(.\d+)?|e]+,\d{0,}\/?\d{0,}\)/.test(lastFormula)) {
@@ -531,6 +547,7 @@ export class Calculator {
       // 移除了自动处理功能，因为批量计算的时候难以实现
    
       // 代入用户选择的测试值
+      this._preData = cloneDeep(this.data);
       let expression = this.data.formula.map(item => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
           return this.test_val;

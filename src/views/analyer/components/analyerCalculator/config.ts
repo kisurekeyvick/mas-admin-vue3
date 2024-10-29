@@ -45,6 +45,14 @@ export interface IOnInsertParams {
     [key: string]: any
 }
 
+export interface IExpressLogItem {
+    formula: string[]
+    operation: string[]
+    createTime: string
+    id: string
+    [key: string]: any
+}
+
 export interface ICalculatorRefValue {
     onInsert: (params: IOnInsertParams) => void
     onInsertExpressList: (params: IOnInsertParams[]) => void

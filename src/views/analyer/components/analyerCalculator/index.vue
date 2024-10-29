@@ -148,6 +148,40 @@
                     </template>
                 </div>
             </div>
+
+            <template v-if="expressLogList.length > 0">
+                <el-divider content-position="left">历史记录</el-divider>
+                <div class="history-alert">
+                    <el-alert 
+                        show-icon
+                        type="warning"
+                        :description="'提示：最多不超过'+maxExpressLogCount+'条记录'"
+                        :closable="false"
+                    />
+                </div>
+                <div class="history-log">
+                    <el-table 
+                        :data="expressLogList" 
+                        style="width: 100%"
+                        height="270"
+                        :pagination="false"
+                    >
+                        <el-table-column prop="formula" label="表达式">
+                            <template #default="scope">
+                                {{ scope.row.formula.join('') }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="createTime" label="创建时间" />
+                        <el-table-column fixed="right" width="100" prop="opration" label="操作">
+                            <template #default="scope">
+                                <el-button link type="primary" size="small" @click="handleReCalculatorExpress(scope.row)">
+                                    带入试算
+                                </el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </div>
+            </template>
         </div>
 
         <template #footer>
@@ -182,8 +216,9 @@ import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
+import { getUUId } from '@/utils/common';
 import { sourceOptions } from './config';
-import type { IIndicator, ICalculatorRefValue, IIndicatorOption } from './config.ts';
+import type { IIndicator, ICalculatorRefValue, IIndicatorOption, IExpressLogItem } from './config.ts';
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
@@ -210,6 +245,10 @@ const dialogFormVisible = ref<boolean>(true);
 
 /** 步骤值 */
 const setpActive = ref<number>(1);
+
+/** 表达式历史记录 */
+const maxExpressLogCount = 50;
+const expressLogList = ref<Array<IExpressLogItem>>([])
 
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
@@ -409,8 +448,29 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
     }
 }
 
-const handleIndicatorSearch = () => {
+/**
+ * @function
+ * @desc 从历史记录中选择一个带入计算器试算
+ */
+const handleReCalculatorExpress = (record: IExpressLogItem) => {
 
+}
+
+/**
+ * @function
+ * @desc 订阅计算器的一些事件
+ */
+const listenCalculatorClearEevent = (data) => {
+    console.log('监听到的数据', data)
+    if (expressLogList.value.length === maxExpressLogCount) {
+        expressLogList.value.pop();
+    }
+
+    expressLogList.value.unshift({
+        ...data,
+        id: getUUId(),
+        createTime: dayjs().format('YYYY-MM-DD HH:mm:ss')
+    });
 }
 
 /**
@@ -422,6 +482,7 @@ const renderCalculator = () => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             const refValue = new Calculator("#calculatorRef");
+            refValue.calSubscrible.subscribe(Calculator.eventEnum.CLEAR, listenCalculatorClearEevent);
             calculatorRef.value = {
                 refValue,
                 lastRender: true,
