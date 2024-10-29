@@ -32,13 +32,20 @@ export const useChartSettingStore = defineStore('chartSetting', () => {
         localStorage.set(StorageListEnum.CHARTSETTING, setting);
     }
 
+    /** 更新全局设置 */
     function updateAllSettingByLocalStorage(setting: IChartSetting) {
         localStorage.set(StorageListEnum.CHARTSETTING, setting);
+    }
+
+    /** 初始化所有设置 */
+    function initAllSetting() {
+        localStorage.set(StorageListEnum.CHARTSETTING, getDefaultSetting());
     }
 
     return { 
         chartSetting,
         updateAllSetting,
-        updateAllSettingByLocalStorage
+        updateAllSettingByLocalStorage,
+        initAllSetting
     }
 })

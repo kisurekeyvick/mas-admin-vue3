@@ -55,7 +55,8 @@
                   </span>
                 </el-tooltip>
               </div>
-              <AnalyerSetting 
+              <AnalyerSetting
+                useStoreName="app"
                 :rangeTime="yearList.actualValue"
                 :theme="themeInfo.theme"
                 :PPPMetricList="PPPMetricList"
@@ -379,6 +380,7 @@ const handleShowCalculator = (event) => {
 
   setTimeout(() => {
     nextTick().then(() => {
+      chartSettingStore.initAllSetting();
       router.push('/calculator');
     });
   }, 20);

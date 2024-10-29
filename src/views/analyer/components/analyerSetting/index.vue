@@ -267,6 +267,7 @@ import { SettingOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant
 import IconFont from '@/components/routerIcon/index';
 import CitySelect from '@/components/citySelect/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
@@ -289,6 +290,7 @@ const props = defineProps<{
   theme: topMenuEnum
   rangeTime: number[]
   PPPMetricList: Array<{ label: string; value: string; info: IPPPMetricListItem }>
+  useStoreName: 'app' | 'calculator'
 }>();
 
 /** 配置图表线条选项 */
@@ -303,7 +305,19 @@ const yearOptions = ref<Array<{
 
 /** Store数据 */
 const appStore = useAppStore();
+const calculatorStore = useCalculatorStore();
 const chartSettingStore = useChartSettingStore();
+
+/**
+ * @desc 使用状态库
+ */
+const useStore = () => {
+  if (props.useStoreName === 'app') {
+    return appStore;
+  } else {
+    return calculatorStore;
+  }
+}
 
 /** 图表视图展示类型 */
 const chatViewType = ref<string>(appStore.appChatViewType);
@@ -357,7 +371,7 @@ const emit = defineEmits(['change', 'needTime']);
 const handleChangeChatView = () => {
   const nextChatViewType = chatViewType.value === chatViewTypeEnum.CHART ? 
     chatViewTypeEnum.TABLE : chatViewTypeEnum.CHART;
-  appStore.updateChatViewType(nextChatViewType);
+  useStore().updateChatViewType(nextChatViewType);
   chatViewType.value = nextChatViewType;
   // emit('change', {
   //     action: 'chartViewChange',
@@ -526,7 +540,8 @@ const handleConfirmDelete = () => {
  */
 const updateFormDataCityList = () => {
   /*** 更新城市列表选项 */
-  const options = cloneDeep(appStore.appChartData).sort((x, y) => {
+  const appChartData = useStore().appChartData;
+  const options = cloneDeep(appChartData).sort((x, y) => {
     return x.sortOrder - y.sortOrder;
   }).map(item => {
       return {
@@ -537,7 +552,7 @@ const updateFormDataCityList = () => {
   
   cityListOptions.value = options;
   
-  const chartDataItem = appStore.appChartData[0];
+  const chartDataItem = appChartData[0];
   if (chartDataItem && Array.isArray(chartDataItem['yearDataList'])) {
     yearOptions.value = chartDataItem['yearDataList'].map(item => (
       { label: `${item.year}年`, value: item.year }
@@ -547,11 +562,11 @@ const updateFormDataCityList = () => {
 
   /** 更新设置缓存 */
   const nextChartSetting = chartSettingStore.chartSetting;
-  nextChartSetting.cityList = appStore.appChartData.map(i => i.entityName);
+  nextChartSetting.cityList = appChartData.map(i => i.entityName);
   chartSettingStore.updateAllSettingByLocalStorage(nextChartSetting);
 }
 
-watch(() => appStore.appChartData, () => {
+watch(() => [appStore.appChartData, calculatorStore.appChartData], () => {
   updateFormDataCityList();
 })
 </script>

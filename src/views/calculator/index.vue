@@ -33,6 +33,15 @@
                         </el-tooltip>
                     </div>
 
+                    <AnalyerSetting 
+                        useStoreName="calculator"
+                        :rangeTime="yearList.actualValue"
+                        :theme="themeInfo.theme"
+                        :PPPMetricList="[]"
+                        @change="handleSettingChange"
+                        @needTime="handleAskSelectTime('只有选择了时间，才能前往设置')"
+                    />
+
                     <!-- <div class="content-setting">
                         <el-tooltip effect="dark" placement="top">
                             <template #content>
@@ -170,7 +179,9 @@ import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/inde
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
+import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import { useAppStore } from '@/stores/app.ts';
+import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import type { IThemeInfo, IMetricInfo } from '@/stores/app.ts';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
@@ -188,6 +199,7 @@ import { cloneDeep, debounce } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
+const chartSettingStore = useChartSettingStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
 const calculatorStore = useCalculatorStore();
 
@@ -371,12 +383,33 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
         },
         yearList: yearList.value.actualValue
     });
-    
+
+    /** 直接缓存数据 */
+    calculatorStore.updateAppChartData(metricsDataList);
+
     const { appMetricInfo } = calculatorStore.calculatorConfig;
     AnalyerChartRef?.value?.forceReRender(metricsDataList, {
         ...(appMetricInfo || {}),
         unit
     });
+}
+
+const handleAskSelectTime = (msg = '只有选择了时间，才能前往设置') => {
+  ElMessageBox.confirm(msg, '提示', {
+      confirmButtonText: '去选择时间',
+      cancelButtonText: '取消',
+      type: 'warning',
+  }).then(() => {
+      AnalyerYearSelectRef?.value?.awakenTimeSearchControl();
+  });
+}
+
+/**
+ * @function
+ * @desc 全局设置发生变化回调
+ */
+const handleSettingChange = (data: any) => {
+
 }
 
 /**
@@ -439,6 +472,7 @@ const handleBackHomePage = () => {
         return;
     }
 
+    chartSettingStore.initAllSetting();
     router.back();
 }
 

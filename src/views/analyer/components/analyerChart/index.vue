@@ -202,6 +202,7 @@ const renderChart = async () => {
   console.log('chartDataRef.value', chartDataRef.value)
 
   let markLineData: IReferenceMarkLine[] = [];
+  console.log('chartLineSettingConfigRef.value', chartLineSettingConfigRef.value)
   if (chartLineSettingConfigRef.value.canLoad) {
     chartLineSettingConfigRef.value.canLoad = false;
     markLineData = await loadReferenceLineData();
