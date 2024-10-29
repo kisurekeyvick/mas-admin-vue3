@@ -99,22 +99,22 @@
 }
 
 /* 主题配置 */
+@mixin themeYearSelect($ThemeColor) {
+    .item-operationList {
+        color: $ThemeColor;
+    }
+}
+
 .yearSelect-modal {
     &.COMET{
-        .item-operationList {
-            color: $cometColor;
-        }
+        @include themeYearSelect($cometColor);
     }
 
     &.CAMET {
-        .item-operationList {
-            color: $cametColor;
-        }
+        @include themeYearSelect($cametColor);
     }
 
     &.SHARE {
-        .item-operationList {
-            color: $shareColor;
-        }
+        @include themeYearSelect($shareColor);
     }
 }

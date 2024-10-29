@@ -123,15 +123,13 @@ $contentHeight: calc(100vh - 120px);
             height: $contentHeight;
 
             .formula-search {
-                padding: 2px 10px;
-                border-radius: 4px;
+                padding: 4px 10px;
+                border-radius: 22px;
                 display: flex;
                 align-items: center;
                 background-color: #fff;
-                // background-color: #d5d3d1;
-                box-shadow: 0 1px 2px -2px rgba(0, 0, 0, 0.16),
-                0 3px 6px 0 rgba(0, 0, 0, 0.12),
-                0 5px 12px 4px rgba(0, 0, 0, 0.09);
+                box-shadow: 0 0 0 1px $cometColor inset;
+                margin-bottom: 4px;
 
                 .circle-add {
                    margin-left: 12px;
@@ -157,10 +155,20 @@ $contentHeight: calc(100vh - 120px);
                     transition: all 0.5s;
                     border-bottom: 1px solid #f5f5f5;
                     margin-top: 6px;
-                    border-radius: 2px;
+                    border-radius: 4px;
                     background-color: #fff;
                     display: grid;
                     grid-template-columns: 1fr 60px;
+                    color: $unactivatedColor;
+                    font-size: 16px;
+                    box-shadow: 0 1px 2px -2px rgba(0, 0, 0, 0.16),
+
+                    &_text {
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        width: 100%;
+                    }
 
                     &_operation {
                         text-align: right;
@@ -227,127 +235,45 @@ $contentHeight: calc(100vh - 120px);
 }
 
 /* 主题配置 */
-.calculator {
-    &.COMET {
-        .appChartTitle,
+@mixin themeCalculator($ThemeColor, $ThemergbaColor) {
+    .appChartTitle,
         .calculatorBox,
         .content-setting {
-            color: $cometColor;
-        }
-
-        .formula-search {
-            // background-color: $rgbaCometColor;
-            border: 1px solid $cometColor;
-        }
-
-        .calculator-center {
-            &_tree {
-                background-color: $lightRgbaCometColor;
-            }
+            color: $ThemeColor;
         }
 
         .calculator-search_title {
-            background-color: $rgbaCometColor;
+            background-color: $ThemergbaColor;
         }
 
         .formulaList {        
             .formulaList-item {
-                box-shadow:  0 1px 2px -2px $lightRgbaCometColor, 0 2px 3px 0 $lightRgbaCometColor, 0 2px 4px 3px $lightRgbaCometColor;
-
                 &:hover,  &.select {
-                    background-color: $rgbaCometColor;
+                    background-color: $ThemergbaColor;
+                    color: $activedColor;
 
                     .formulaList-item_operation {
-                        color: $cometColor;
+                        color: $ThemeColor;
                     }
                 }
             }
         }
 
         .fixed-expand {
-            color: $cometColor;
+            color: $ThemeColor;
         }
+}
+
+.calculator {
+    &.COMET {
+        @include themeCalculator($cometColor, $rgbaCometColor);
     }
 
     &.CAMET {
-        .appChartTitle,
-        .calculatorBox,
-        .content-setting {
-            color: $cametColor;
-        }
-
-        .formula-search {
-            // background-color: $cametColor;
-            border: 1px solid $cametColor;
-        }
-
-        .calculator-center {
-            &_tree {
-                background-color: $lightRgbaCametColor;
-            }
-        }
-
-        .calculator-search_title {
-            background-color: $rgbaCametColor;
-        }
-
-        .formulaList {        
-            .formulaList-item {
-                box-shadow:  0 1px 2px -2px $lightRgbaCametColor, 0 2px 3px 0 $lightRgbaCametColor, 0 2px 4px 3px $lightRgbaCametColor;
-
-                &:hover,  &.select {
-                    background-color: $rgbaCametColor;
-
-                    .formulaList-item_operation {
-                        color: $cametColor;
-                    }
-                }
-            }
-        }
-
-        .fixed-expand {
-            color: $cametColor;
-        }
+        @include themeCalculator($cametColor, $rgbaCametColor);
     }
 
     &.SHARE {
-        .appChartTitle,
-        .calculatorBox,
-        .content-setting {
-            color: $shareColor;
-        }
-
-        .formula-search {
-            // background-color: $shareColor;
-            border: 1px solid $shareColor;
-        }
-
-        .calculator-center {
-            &_tree {
-                background-color: $lightRgbaShareColor;
-            }
-        }
-
-        .calculator-search_title {
-            background-color: $rgbaShareColor;
-        }
-
-        .formulaList {        
-            .formulaList-item {
-                box-shadow:  0 1px 2px -2px $lightRgbaShareColor, 0 2px 3px 0 $lightRgbaShareColor, 0 2px 4px 3px $lightRgbaShareColor;
-
-                &:hover,  &.select {
-                    background-color: $rgbaShareColor;
-
-                    .formulaList-item_operation {
-                        color: $shareColor;
-                    }
-                }
-            }
-        }
-
-        .fixed-expand {
-            color: $shareColor;
-        }
+        @include themeCalculator($shareColor, $rgbaShareColor);
     }
 }

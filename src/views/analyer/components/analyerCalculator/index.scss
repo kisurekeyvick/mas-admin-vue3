@@ -153,61 +153,35 @@ $minContentWidth: 1200px;
 }
 
 /* 主题 */
+@mixin themeCalculator($ThemeTreeRgbaColor, $ThemeColor) {
+    .menu-item:hover {
+        background-color: $ThemeTreeRgbaColor;
+    }
+
+    .menu-item {
+        &.equal {
+            background-color: $ThemeColor !important;
+            color: #fff;
+        }
+    }
+
+    .menu-textarea {
+        &:focus {
+            border-color: $ThemeColor;
+        }
+    }
+}
+
 .calculator {
     &.COMET {
-        .menu-item:hover {
-            background-color: $treeRgbaCometColor;
-        }
-
-        .menu-item {
-            &.equal {
-                background-color: $cometColor !important;
-                color: #fff;
-            }
-        }
-
-        .menu-textarea {
-            &:focus {
-                border-color: $cometColor;
-            }
-        }
+        @include themeCalculator($treeRgbaCometColor, $cometColor);
     }
 
     &.CAMET {
-        .menu-item:hover {
-            background-color: $treeRgbaCametColor;
-        }
-
-        .menu-item {
-            &.equal {
-                background-color: $cametColor !important;
-                color: #fff;
-            }
-        }
-
-        .menu-textarea {
-            &:focus {
-                border-color: $cametColor;
-            }
-        }
+        @include themeCalculator($treeRgbaCametColor, $cametColor);
     }
 
     &.SHARE {
-        .menu-item:hover {
-            background-color: $treeRgbaShareColor;
-        }
-
-        .menu-item {
-            &.equal {
-                background-color: $shareColor !important;
-                color: #fff;
-            }
-        }
-
-        .menu-textarea {
-            &:focus {
-                border-color: $shareColor;
-            }
-        }
+        @include themeCalculator($treeRgbaShareColor, $shareColor);
     }
 }

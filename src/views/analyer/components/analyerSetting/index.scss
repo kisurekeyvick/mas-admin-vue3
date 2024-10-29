@@ -101,23 +101,23 @@ $elFormLabelWidth: 85px;
 }
 
 /* 主题配置 */
+@mixin themeAnalyerSetting($ThemeColor) {
+    .chatView-button {
+        color: $ThemeColor;
+    }
+}
+
 .analyer-setting {
     &.COMET {
-        .chatView-button {
-            color: $cometColor;
-        }
+        @include themeAnalyerSetting($cometColor);
     }
 
     &.CAMET {
-        .chatView-button {
-            color: $cametColor;
-        }
+        @include themeAnalyerSetting($cametColor);
     }
 
     &.SHARE {
-        .chatView-button {
-            color: $shareColor;
-        }
+        @include themeAnalyerSetting($shareColor);
     }
 }
 

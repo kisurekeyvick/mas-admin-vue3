@@ -63,7 +63,7 @@
 
     .firstCategoryLayer {
         margin-bottom: 6px;
-        border-radius: 2px;
+        border-radius: 4px;
         overflow: hidden;
         background-color: #fff;
 
@@ -100,6 +100,7 @@
             .title {
                 margin-left: 8px;
                 padding-right: 24px;
+                color: $unactivatedColor;
             }
 
             .isloading {
@@ -113,9 +114,11 @@
 
             .expandIcon {
                 transition: all 0.3s;
+                color: $unactivatedColor;
                 
                 &.expand {
                     transform: rotate(90deg);
+                    color: $activedColor;
                 }
             }
         }
@@ -135,7 +138,7 @@
         display: grid;
         grid-template-columns: 1fr;
         position: relative;
-        border-radius: 2px;
+        border-radius: 4px;
         background-color: #fff;
         @include treeCardStyle;
         
@@ -171,18 +174,21 @@
 
             .icon-font {
                 font-size: 13px;
-                color: #666;
+                color: $unactivatedColor;
             }
 
             .title {
                 margin-left: 12px;
+                color: $unactivatedColor;
             }
 
             .expandIcon {
                 transition: all 0.3s;
+                color: $unactivatedColor;
                 
                 &.expand {
                     transform: rotate(90deg);
+                    color: $activedColor;
                 }
             }
         }
@@ -195,7 +201,7 @@
 
     .firstIndicatorLayer,
     .secondIndicatorLayer {
-        border-radius: 2px;
+        border-radius: 4px;
         overflow: hidden;
         background-color: #fff;
         padding-left: 12px;
@@ -204,13 +210,13 @@
             padding: 4px;
             cursor: pointer;
             display: inline-block;
-            border-radius: 2px;
+            border-radius: 4px;
             font-size: 16px;
             margin: 0 6px;
 
             .icon-font {
                 font-size: 13px;
-                color: #666;
+                color: $unactivatedColor;
             }
 
             .title {
@@ -246,119 +252,65 @@
     }
 }
 
+@mixin themeRootTree($rgbaThemeColor, $themeColor, $treeRgbaThemeColor) {
+    .rootTreeBox {
+        .firstCategoryLayer {
+            .child-item {
+                &:hover,  &.expand, &.select {
+                    background-color: $rgbaThemeColor;
+
+                    .title {
+                        color: $activedColor;
+                    }
+                }
+            }
+        }
+
+        .child-item.indicator {
+            &:hover, &.select {
+                .icon-font {
+                    color: $themeColor;
+                }
+            }
+        }
+    }
+
+    .secondCategoryLayer {
+        &.select, &:hover {
+            .child-item.categoary {
+                background-color: $treeRgbaThemeColor;
+
+                .title {
+                    color: $activedColor;
+                }
+            }
+        }
+
+        .secondIndicatorLayerBox {
+            .child-item.indicator {
+                &.select, &:hover {
+                    background-color: $treeRgbaThemeColor;
+
+                    .title {
+                        color: $activedColor;
+                    }
+                } 
+            } 
+        }
+    }
+}
+
 /* 主题配置 */
 .analyer-tree {
     &.COMET {
-        .rootTreeBox {
-            .firstCategoryLayer {
-                box-shadow:  0 1px 2px -2px $lightRgbaCometColor, 0 2px 3px 0 $lightRgbaCometColor, 0 2px 4px 3px $lightRgbaCometColor;
-            
-                .child-item {
-                    &:hover,  &.expand, &.select {
-                        background-color: $rgbaCometColor;
-                    }
-                }
-            }
-
-            .child-item.indicator {
-                &:hover, &.select {
-                    .icon-font {
-                        color: $cometColor;
-                    }
-                }
-            }
-        }
-
-        .secondCategoryLayer {
-            &.select, &:hover {
-                .child-item.categoary {
-                    background-color: $treeRgbaCometColor;
-                }
-            }
-
-            .secondIndicatorLayerBox {
-                .child-item.indicator {
-                    &.select, &:hover {
-                        background-color: $treeRgbaCometColor;
-                    } 
-                } 
-            }
-        }
+        @include themeRootTree($rgbaCometColor, $cometColor, $treeRgbaCometColor);
     }
 
     &.CAMET {
-        .rootTreeBox {
-            .firstCategoryLayer {
-                box-shadow:  0 1px 2px -2px $lightRgbaCametColor, 0 2px 3px 0 $lightRgbaCametColor, 0 2px 4px 3px $lightRgbaCametColor;
-            
-                .child-item {
-                    &:hover,  &.expand, &.select {
-                        background-color: $rgbaCametColor;
-                    }
-                }
-            }
-
-            .child-item.indicator {
-                &:hover, &.select {
-                    .icon-font {
-                        color: $cametColor;
-                    }
-                }
-            }
-        }
-
-        .secondCategoryLayer {
-            &.select, &:hover {
-                .child-item.categoary {
-                    background-color: $treeRgbaCametColor;
-                }
-            }
-
-            .secondIndicatorLayerBox {
-                .child-item.indicator {
-                    &.select, &:hover {
-                        background-color: $treeRgbaCametColor;
-                    } 
-                } 
-            }
-        }
+        @include themeRootTree($rgbaCametColor, $cametColor, $treeRgbaCametColor);
     }
 
     &.SHARE {
-        .rootTreeBox {
-            .firstCategoryLayer {
-                box-shadow:  0 1px 2px -2px $lightRgbaShareColor, 0 2px 3px 0 $lightRgbaShareColor, 0 2px 4px 3px $lightRgbaShareColor;
-            
-                .child-item {
-                    &:hover,  &.expand, &.select {
-                        background-color: $rgbaShareColor;
-                    }
-                }
-            }
-
-            .child-item.indicator {
-                &:hover, &.select {
-                    .icon-font {
-                        color: $shareColor;
-                    }
-                }
-            }
-        }
-
-        .secondCategoryLayer {
-            &.select, &:hover {
-                .child-item.categoary {
-                    background-color: $treeRgbaShareColor;
-                }
-            }
-
-            .secondIndicatorLayerBox {
-                .child-item.indicator {
-                    &.select, &:hover {
-                        background-color: $treeRgbaShareColor;
-                    } 
-                } 
-            }
-        }
+        @include themeRootTree($rgbaShareColor, $shareColor, $treeRgbaCametColor);
     }
 }

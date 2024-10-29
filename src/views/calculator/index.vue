@@ -95,7 +95,9 @@
                                 :class="[selectedFormula?.id === formula.id ? 'select' : '']"
                                 @click="handleSelectFormular(formula)"
                             >
-                                {{ formula.formulaName }}
+                                <div class="formulaList-item_text">
+                                    {{ formula.formulaName }}
+                                </div>
 
                                 <div class="formulaList-item_operation">
                                     <IconFont type="icon-edit" @click.stop="handleEditFormula(formula)"/>

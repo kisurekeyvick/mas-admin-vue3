@@ -147,55 +147,27 @@ $contentHeight: calc(100vh - 120px);
 }
 
 /* 主题配置 */
+@mixin themeAnalyer($ThemeColor) {
+    .appChartTitle,
+    .calculatorBox {
+        color: $ThemeColor;
+    }
+
+    .fixed-expand {
+        color: $ThemeColor;
+    }
+}
+
 .analyer {
     &.COMET {
-        .appChartTitle,
-        .calculatorBox {
-            color: $cometColor;
-        }
-
-        .analyer-center {
-            &_tree {
-                background-color: $lightRgbaCometColor;
-            }
-        }
-
-        .fixed-expand {
-            color: $cometColor;
-        }
+        @include themeAnalyer($cometColor);
     }
 
     &.CAMET {
-        .appChartTitle,
-        .calculatorBox {
-            color: $cametColor;
-        }
-
-        .analyer-center {
-            &_tree {
-                background-color: $lightRgbaCametColor;
-            }
-        }
-
-        .fixed-expand {
-            color: $cametColor;
-        }
+        @include themeAnalyer($cametColor);
     }
 
     &.SHARE {
-        .appChartTitle,
-        .calculatorBox {
-            color: $shareColor;
-        }
-
-        .analyer-center {
-            &_tree {
-                background-color: $lightRgbaShareColor;
-            }
-        }
-
-        .fixed-expand {
-            color: $shareColor;
-        }
+        @include themeAnalyer($shareColor);
     }
 }
