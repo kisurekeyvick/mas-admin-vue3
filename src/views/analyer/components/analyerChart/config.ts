@@ -501,11 +501,10 @@ export const getAnalyerChartOption = ({
             yAxis: [
                 {
                     type: 'value',
-                    name: `${unit ? `(${unit})` : ''}`,
                     //   max: Math.ceil(yAxisMax) + 10,
-                    nameTextStyle: {
-                        padding: [0, 0, 0, 12],
-                    },
+                    // nameTextStyle: {
+                    //     padding: [0, 0, 0, 12],
+                    // },
                     interval: 200
                 }
             ],
@@ -520,8 +519,16 @@ export const getAnalyerChartOption = ({
             ]
         },
         options: [
-            {   
-                title: { text: '' },
+            {
+                title: {
+                    text: `${unit ? `${unit}` : ''}`,
+                    padding: [0, 0, 5, 0],
+                    textStyle: {
+                        color: '#6e7079',
+                        fontWeight: 'normal',
+                        fontSize: 14
+                    },
+                },
                 series: seriesList,
                 aria: {
                     enabled: true,

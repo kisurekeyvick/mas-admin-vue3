@@ -1,7 +1,7 @@
 <template>
     <el-dialog 
         v-model="dialogFormVisible"
-        :fullscreen="true"
+        :width="1300"
         :title="title" 
         @cancel="cancel"
         :show-close="false"

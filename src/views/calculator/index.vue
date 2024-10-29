@@ -33,7 +33,7 @@
                         </el-tooltip>
                     </div>
 
-                    <div class="content-setting">
+                    <!-- <div class="content-setting">
                         <el-tooltip effect="dark" placement="top">
                             <template #content>
                                 <span>配置公式</span>
@@ -41,12 +41,12 @@
                             <IconFont type="icon-calculator" @click="handleShowCalculator" />
                         </el-tooltip>
 
-                        <!-- <el-divider direction="vertical" />
+                        <el-divider direction="vertical" />
 
                         <el-tooltip effect="dark" placement="top" content="返回主页">
                             <IconFont type="icon-home" @click="handleBackHomePage"/>
-                        </el-tooltip> -->
-                    </div>
+                        </el-tooltip>
+                    </div> -->
                 </div>
                 <AnalyerChart
                     ref="AnalyerChartRef"
@@ -74,6 +74,18 @@
                             :prefix-icon="Search"
                             size="large"
                         />
+
+                        <!-- <el-divider direction="vertical" /> -->
+
+                        <div class="circle-add">
+                            <el-tooltip effect="dark" placement="top">
+                                <template #content>
+                                    <span>配置公式</span>
+                                </template>
+                                <el-button type="primary" :icon="Plus" circle @click="handleShowCalculator" />
+                                <!-- <IconFont type="icon-calculator" @click="handleShowCalculator" /> -->
+                            </el-tooltip>
+                        </div>
                     </div>
                     
                     <div class="formulaList">
@@ -147,7 +159,7 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
-import { Search } from '@element-plus/icons-vue'
+import { Search, Plus } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
 import DragBox from '@/components/dragBox/index.vue';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
