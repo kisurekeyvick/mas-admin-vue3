@@ -109,10 +109,11 @@
                                     clearable 
                                     filterable
                                 />
-                                <el-button @click="handleReSelectIndicator()">重选</el-button>
+                                <!-- <el-button @click="handleReSelectIndicator()">重选</el-button>
                                 <template v-if="!indicatorProps.isComplete">
                                     <el-button @click="handleCompleteSelectIndicator()">确认</el-button>
-                                </template>
+                                </template> -->
+                                <el-button type="primary" @click="handleCompleteSelectIndicator()">确认</el-button>
                             </div>
                         </el-form-item>
                     </div>
