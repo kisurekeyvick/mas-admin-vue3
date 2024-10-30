@@ -53,6 +53,20 @@ export interface IExpressLogItem {
     [key: string]: any
 }
 
+export interface IRemoteMetricsIndicator {
+    id: string
+    metricList: Array<{
+        id: string
+        metricCode: string
+        metricName: string
+    }>
+    name: string
+    parentId: null | string
+    sortOrder: number
+    source: string
+    [key: string]: any
+}
+
 export interface ICalculatorRefValue {
     onInsert: (params: IOnInsertParams) => void
     onInsertExpressList: (params: IOnInsertParams[]) => void

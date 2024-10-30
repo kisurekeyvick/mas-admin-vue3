@@ -148,6 +148,16 @@ export class Calculator {
     
   }
 
+  onClear() {
+    this._preData.operation = [];
+    this._preData.formula = [];
+    this.data.operation = [];
+    this.data.formula = [];
+    this.updateOutputResult('0', false, {
+      clearHistoryLog: true
+    });
+  }
+
   /**
    * @function
    * @desc 插入数据

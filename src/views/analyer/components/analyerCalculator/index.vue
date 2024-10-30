@@ -218,13 +218,15 @@ import '@/components/calculator/style.css';
 import apis from '@/api';
 import { getUUId } from '@/utils/common';
 import { sourceOptions } from './config';
-import type { IIndicator, ICalculatorRefValue, IIndicatorOption, IExpressLogItem } from './config.ts';
+import type { IIndicator, ICalculatorRefValue, IIndicatorOption, 
+    IExpressLogItem, IRemoteMetricsIndicator, IOnInsertParams } from './config.ts';
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
 import type { IFormulaItem } from '@/views/calculator/config';
+import { formulaKeyword } from '@/views/calculator/config';
 
 const indicatorTagName = 'INDICATOR_BOX';
 
@@ -252,9 +254,10 @@ const expressLogList = ref<Array<IExpressLogItem>>([])
 
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
+const remoteMetricsIndicatorList = ref<IRemoteMetricsIndicator[]>([])
 const indicatorProps = ref<{
     isComplete: boolean
-    value: string[]
+    value: Array<string[]>
     options: Array<IIndicatorOption>
 }>({
     isComplete: false,
@@ -451,9 +454,51 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
 /**
  * @function
  * @desc 从历史记录中选择一个带入计算器试算
+ * TODO: 带入的时候，需要查询好表达式，并且更新相关选择的指标
  */
 const handleReCalculatorExpress = (record: IExpressLogItem) => {
+    const { formula } = cloneDeep(record);
+    const metricIdList = formula.filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
+    const { insertIndicatorList, indicatorSelectValueList } = metricIdList.reduce((pre, curMetricCode: string) => {
+        let result = null;
 
+        remoteMetricsIndicatorList.value.find(item => {
+            const targetMetric = item.metricList.find(metric => metric.metricCode === curMetricCode);
+            if (targetMetric) {
+                result = {
+                    indicatorSelectValue: [item.parentId, item.id, targetMetric.metricCode].filter(id => id),
+                    insertIndicatorListItem: {
+                        children: [],
+                        info: cloneDeep(targetMetric),
+                        label: targetMetric.metricName,
+                        tag: "classify",
+                        value: targetMetric.metricCode,
+                    }
+                };
+            }
+        });
+
+        if (result) {
+            const { indicatorSelectValue, insertIndicatorListItem } = result;
+            pre.insertIndicatorList.push(insertIndicatorListItem);
+            pre.indicatorSelectValueList.push(indicatorSelectValue);
+        }
+        
+        return pre;
+    }, { insertIndicatorList: [], indicatorSelectValueList: [] });
+
+    const indicatorValueList = cloneDeep(indicatorList.value).map(item => item.value);
+    const validInsertIndicatorList = insertIndicatorList.filter(item => !indicatorValueList.includes(item.value));
+    indicatorList.value.unshift(...validInsertIndicatorList);
+
+    const selectValueList = indicatorProps.value.value.map(item => item.join(''));
+    const validSelectValueList = indicatorSelectValueList.filter(item => !selectValueList.includes(item.join('')));
+    indicatorProps.value.value.unshift(...validSelectValueList);
+
+    /** 带入试算 */
+    calculatorRef.value.refValue.onClear();
+    const insertexpressList: IOnInsertParams[] = getInsertExpressList(formula.join(','));
+    calculatorRef.value.refValue.onInsertExpressList(insertexpressList, indicatorTagName);
 }
 
 /**
@@ -519,6 +564,9 @@ const loadAllMetricsIndicatorList = () => {
             source: props.theme
         }).then(res => {
             if (res.code === 0) {
+                /** 缓存远程数据 */
+                remoteMetricsIndicatorList.value = cloneDeep(res.data);
+
                 const parentList = res.data.filter(item => !item.parentId).map(item => {
                     return {
                         label: item['name'],
@@ -566,6 +614,32 @@ const loadAllMetricsIndicatorList = () => {
     });
 }
 
+const getInsertExpressList = (formula: string) => {
+    const list = formula.split(',').map(item => {
+        if (item.includes(formulaKeyword)) {
+            const metricId = item.replace(formulaKeyword, '');
+            const metricTarget = indicatorList.value.find(i => i.value === metricId);
+
+            if (!metricTarget) {
+                return null;
+            }
+
+            return {
+                info: cloneDeep(metricTarget.info),
+                label: metricTarget.label,
+                value: metricId
+            };
+        } else {
+            return {
+                label: item,
+                value: item,
+            };
+        }
+    }).filter(i => i);
+
+    return list;
+}
+
 onMounted(() => {
     const willEditFormula = cloneDeep(props.willEditFormula);
 
@@ -598,27 +672,28 @@ onMounted(() => {
         renderCalculator().then(() => {
             if (props.action === 'edit' && willEditFormula) {
                 const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
-                const list = willEditFormula.formula.split(',').map(item => {
-                    if (item.includes('Metric:')) {
-                        const metricId = item.replace('Metric:', '');
-                        const metricTarget = indicatorList.value.find(i => i.value === metricId);
+                const list = getInsertExpressList(willEditFormula.formula);
+                // const list = willEditFormula.formula.split(',').map(item => {
+                //     if (item.includes('Metric:')) {
+                //         const metricId = item.replace('Metric:', '');
+                //         const metricTarget = indicatorList.value.find(i => i.value === metricId);
 
-                        if (!metricTarget) {
-                            return null;
-                        }
+                //         if (!metricTarget) {
+                //             return null;
+                //         }
 
-                        return {
-                            info: cloneDeep(metricTarget.info),
-                            label: metricTarget.label,
-                            value: metricId
-                        };
-                    } else {
-                        return {
-                            label: item,
-                            value: item,
-                        };
-                    }
-                }).filter(i => i);
+                //         return {
+                //             info: cloneDeep(metricTarget.info),
+                //             label: metricTarget.label,
+                //             value: metricId
+                //         };
+                //     } else {
+                //         return {
+                //             label: item,
+                //             value: item,
+                //         };
+                //     }
+                // }).filter(i => i);
                 
                 refValue.onInsertExpressList(list, indicatorTagName);
             }

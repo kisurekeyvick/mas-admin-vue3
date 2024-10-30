@@ -54,6 +54,8 @@ const reFormatNum = (num: number): number => {
     return num;
 }
 
+export const formulaKeyword = 'Metric:';
+
 const calculateCore = ({
     formulaName,
     formula,
