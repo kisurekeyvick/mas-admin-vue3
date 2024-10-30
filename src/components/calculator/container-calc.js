@@ -26,7 +26,7 @@ class Current extends Element {
     );
     const value = h(
       'span',
-      'float-right select-text whitespace-normal dark:text-[#e8eaed]',
+      'float-right select-text CalRef_Whitespace_Normal dark:text-[#e8eaed]',
     )
       .attr('id', 'cwos')
       .child('0');

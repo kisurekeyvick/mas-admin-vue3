@@ -175,7 +175,7 @@
                         <el-table-column fixed="right" width="100" prop="opration" label="操作">
                             <template #default="scope">
                                 <el-button link type="primary" size="small" @click="handleReCalculatorExpress(scope.row)">
-                                    带入试算
+                                    代入试算
                                 </el-button>
                             </template>
                         </el-table-column>
@@ -720,11 +720,22 @@ $minContentWidth: 1200px;
     }
 }
 
-.whitespace-normal {
+.CalRef_MockNum_Active {
+    background-color: #4686f1 !important;
+    color: #fff;
+}
+
+.CalRef_Whitespace_Normal {
     padding-bottom: 3px;
     float: none;
     display: block;
     text-align: right;
+}
+
+.CalRef_WhiteDivider {
+    height: 100% !important;
+    top: 0 !important;
+    border-color: #eee !important;
 }
 
 .ANALYER_CALCULATOR_DIALOG {
