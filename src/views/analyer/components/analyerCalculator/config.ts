@@ -68,6 +68,7 @@ export interface IRemoteMetricsIndicator {
 }
 
 export interface ICalculatorRefValue {
+    onClear: () => void
     onInsert: (params: IOnInsertParams) => void
     onInsertExpressList: (params: IOnInsertParams[]) => void
     updateCalPrecision: (precision: number) => void
