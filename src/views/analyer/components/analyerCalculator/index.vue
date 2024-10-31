@@ -656,6 +656,10 @@ onMounted(() => {
                         target && (result = target);
                     }
                 });
+
+                if (!result) {
+                    return null
+                }
                 
                 return {
                     children: [],
@@ -664,7 +668,7 @@ onMounted(() => {
                     tag: "indicator",
                     value: result?.metricCode
                 }
-            });
+            }).filter(i => i);
             indicatorProps.value.isComplete = true;
         }
 
