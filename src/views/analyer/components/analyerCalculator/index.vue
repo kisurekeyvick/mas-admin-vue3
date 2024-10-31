@@ -125,8 +125,12 @@
                 <div class="contentLeft">
                     <template v-for="(indicator, index) in indicatorList" :key="index">
                         <div 
-                            class="indicatorList-item" 
+                            class="indicatorList-item"
+                            :class="[indicator.tag]" 
                             @click="selectIndicatorToCalculator(indicator)">
+                            <template v-if="indicator.tag === 'error'">
+                                <el-icon><WarnTriangleFilled /></el-icon>
+                            </template>
                             [{{ indicator.info.metricCode }}] {{ indicator.label }}
                         </div> 
                     </template>
@@ -223,12 +227,14 @@ import type { IIndicator, ICalculatorRefValue, IIndicatorOption,
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
 import type { IFormulaItem } from '@/views/calculator/config';
 import { formulaKeyword } from '@/views/calculator/config';
 
 const indicatorTagName = 'INDICATOR_BOX';
+const errorIndicatorTagName = 'ERROR_INDICATOR_BOX';
+const indicatorErrorTxt = '注意：未找到对应的指标';
 
 const appStore = useAppStore();
 
@@ -359,7 +365,6 @@ const submit = (action: string = props.action) => {
         // 如果公式里没有至少包括1个指标，就不让提交！
         const hasMetric = formula.some(item => typeof item === 'string' && item.startsWith("Metric:"));
         if (!hasMetric) {
-
             ElMessage({
                 message: '公式中至少需要包含1个指标,请检查。',
                 type: 'error',
@@ -507,6 +512,17 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
  */
 const listenCalculatorClearEevent = (data) => {
     console.log('监听到的数据', data)
+    if (data.operation.some(item => item.includes(indicatorErrorTxt))) {
+        ElNotification({
+            customClass: 'Cal-Notification',
+            title: '警告',
+            message: '公式中存在未知的指标，本次AC操作将不会记录',
+            type: 'warning',
+            duration: 10 * 1000
+        });
+        return;
+    }
+
     if (expressLogList.value.length === maxExpressLogCount) {
         expressLogList.value.pop();
     }
@@ -647,7 +663,7 @@ onMounted(() => {
         /** 更新左侧指标选择 */
         if (willEditFormula) {
             const { formula } = willEditFormula;
-            const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
+            const metricList = formula.split(',').filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
             indicatorList.value = metricList.map(item => {
                 let result = null
                 options.forEach(option => {
@@ -658,7 +674,16 @@ onMounted(() => {
                 });
 
                 if (!result) {
-                    return null
+                    return {
+                        children: [],
+                        info: {
+                            metricCode: item,
+                            statusName: errorIndicatorTagName
+                        },
+                        label: indicatorErrorTxt,
+                        tag: 'error',
+                        value: item,
+                    }
                 }
                 
                 return {
@@ -668,7 +693,7 @@ onMounted(() => {
                     tag: "indicator",
                     value: result?.metricCode
                 }
-            }).filter(i => i);
+            });
             indicatorProps.value.isComplete = true;
         }
 
@@ -698,7 +723,6 @@ onMounted(() => {
                 //         };
                 //     }
                 // }).filter(i => i);
-                
                 refValue.onInsertExpressList(list, indicatorTagName);
             }
         });
@@ -713,6 +737,7 @@ export default { name: 'Calculator' };
 @import './index.scss';
 </style>
 <style lang="scss">
+@import '@/assets/style/analyerTheme.scss';
 $minContentWidth: 1200px;
 
 #calculatorRef {
@@ -721,6 +746,17 @@ $minContentWidth: 1200px;
 
     .INDICATOR_BOX {
         color: #4686f1 !important;
+    }
+
+    .ERROR_INDICATOR_BOX {
+        color: $redColor !important;
+    }
+}
+
+.Cal-Notification {
+    .el-notification__closeBtn {
+        top: 0;
+        right: -12px;
     }
 }
 

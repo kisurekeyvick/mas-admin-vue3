@@ -39,6 +39,17 @@ $minContentWidth: 1200px;
                 margin: 6px;
                 color: #70757a;
 
+                &.error {
+                    color: $redColor !important;
+                    align-items: center;
+
+                    .el-icon {
+                        font-size: 20px;
+                        float: left;
+                        margin: 0 8px 0 0;
+                    }
+                }
+
                 &:hover {
                     background-color: #dadce0;
                     color: #333;
