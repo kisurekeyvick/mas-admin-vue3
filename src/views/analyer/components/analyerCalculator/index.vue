@@ -742,7 +742,7 @@ $minContentWidth: 1200px;
     min-width: $minContentWidth;
 
     .el-dialog__body {
-        min-height: 85vh;
+        // min-height: 85vh;
     }
 
     .el-dialog__footer {
