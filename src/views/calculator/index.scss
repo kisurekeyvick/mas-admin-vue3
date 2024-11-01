@@ -32,6 +32,10 @@ $contentHeight: calc(100vh - 120px);
             border-radius: 48px;
             letter-spacing: 4px;
             width: 250px;
+
+            .icon-font {
+                margin: 0 6px 0 -6px;
+            }
         }
     }
 

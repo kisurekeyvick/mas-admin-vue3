@@ -5,7 +5,10 @@
                 :reRirecturl="'/analyer'"
                 :hideMenu="true"
             >
-                <p class="calculator-search_title">指标计算器</p>
+                <p class="calculator-search_title">
+                    <IconFont class="icon-font" type="icon-indicator" />
+                    指标计算器
+                </p>
             </AnalyerHead>
         </div>
         <div 
