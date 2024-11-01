@@ -2,6 +2,7 @@
 @import '@/assets/style/analyerTheme.scss';
 
 $contentHeight: calc(100vh - 120px);
+$maxWidth: calc(100% - 96px);
 
 .analyer {
     height: 100vh;
@@ -18,7 +19,8 @@ $contentHeight: calc(100vh - 120px);
     }
 
     &-center {
-        width: $chartWidth;
+        max-width: $maxWidth;
+        min-width: $chartWidth;
         display: grid;
         margin: 0 auto;
         margin-top: 100px;
@@ -28,12 +30,11 @@ $contentHeight: calc(100vh - 120px);
         position: relative;
         
         &.tree-show {
-            grid-template-columns: 1124px 276px;
+            // grid-template-columns: 1124px 276px;
+            grid-template-columns: calc($maxWidth - 180px) 276px;
         }
 
         &.tree-hide {
-            grid-template-columns: $chartWidth;
-
             .analyer-center_tree {
                 width: 0;
                 height: 0;

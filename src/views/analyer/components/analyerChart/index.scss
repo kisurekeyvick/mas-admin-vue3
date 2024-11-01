@@ -14,10 +14,10 @@
     }
 
     &.expand {
-        width: calc($chartWidth - 24px);
+        min-width: calc($chartWidth - 24px);
 
         .chart-legend {
-            max-width: calc($chartWidth - 100px);
+            min-width: calc($chartWidth - 100px);
         }
     }
 
