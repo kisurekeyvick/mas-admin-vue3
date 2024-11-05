@@ -512,6 +512,12 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
  */
 const listenCalculatorClearEevent = (data) => {
     console.log('监听到的数据', data)
+
+    if (data.formula.length == 0) {
+        // 不记录空的公式   
+        return;
+    }
+
     if (data.operation.some(item => item.includes(indicatorErrorTxt))) {
         ElNotification({
             customClass: 'Cal-Notification',
