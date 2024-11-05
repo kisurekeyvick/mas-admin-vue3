@@ -165,7 +165,7 @@ export const useAppStore = defineStore('app', () => {
         const { metricName, unit } = metricInfo || {};
         appMetricInfo.value = {
             ...metricInfo,
-            appChartTitle: `${metricName}(${unit})指标对比图`
+            appChartTitle: `${metricName}(${unit})`
         };
     }
 

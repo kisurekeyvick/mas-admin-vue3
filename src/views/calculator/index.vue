@@ -375,7 +375,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
     // }
 
     const unit = expressionInfo.unit || '';
-    calMetricInfo.value.appChartTitle = `${expressionInfo.formulaName}${unit ? `(${unit})`: ''}指标对比图`;
+    calMetricInfo.value.appChartTitle = `${expressionInfo.formulaName}${unit ? `(${unit})`: ''}`;
 
     const { formula, formulaName, defaultDecimalPlaces } = expressionInfo;
     const metricsDataList = await calculateMetricsFormula({
