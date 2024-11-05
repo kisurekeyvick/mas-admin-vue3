@@ -69,7 +69,7 @@
 
         .child-item {
             font-size: 16px;
-            padding: 5px 6px;
+            padding: 5px 6px 5px 0px;
             cursor: pointer;
             transition: all 0.5s;
             display: grid;
@@ -95,6 +95,10 @@
 
             .icon-font {
                 font-size: 18px;
+
+                &.icon-root {
+                    margin: 0 2px 0 0px;
+                }
             }
 
             .title {
@@ -127,7 +131,7 @@
     .secondCategoryLayerBox {
         display: grid;
         grid-template-columns: 1fr;
-        max-height: 350px;
+        // max-height: 350px;
         overflow-y: auto;
         overflow-x: hidden;      
 
@@ -173,12 +177,12 @@
             }
 
             .icon-font {
-                font-size: 13px;
+                font-size: 14px !important;
                 color: $unactivatedColor;
             }
 
             .title {
-                margin-left: 12px;
+                margin-left: 6px !important;
                 color: $unactivatedColor;
             }
 
@@ -204,7 +208,7 @@
         border-radius: 4px;
         overflow: hidden;
         background-color: #fff;
-        padding-left: 12px;
+        padding-left: 6px;
 
         .child-item {
             padding: 4px;
@@ -236,7 +240,7 @@
         }
         
         .child-item {
-            width: calc(100% - 12px);
+            width: calc(100% - 6px);
             margin: 6px 0px 0 0;
         }
 
@@ -246,7 +250,6 @@
 
             .icon-font {
                 margin-top: 3px;
-                font-size: 18px;
             }
         }
     }

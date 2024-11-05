@@ -20,13 +20,20 @@
                 }"
                 @click="toggleExpandFirstCategoryItem(treeRoot)"
               >
+                
                 <template v-if="treeRoot.name.length > 8">
                   <el-tooltip effect="dark" placement="top" :content="treeRoot.name">
-                    <span class="title">{{ treeRoot.name }}</span>
+                    <span class="title">
+                      <IconFont class="icon-font icon-root" type="icon-root" />
+                      {{ treeRoot.name }}
+                    </span>
                   </el-tooltip>
                 </template>
                 <template v-else>
-                  <span class="title">{{ treeRoot.name }}</span>
+                  <span class="title">
+                    <IconFont class="icon-font icon-root" type="icon-root" />
+                    {{ treeRoot.name }}
+                  </span>
                 </template>
 
                 <div class="tagList">
@@ -83,7 +90,7 @@
                               indicator
                             })"
                         >
-                            <IconFont class="icon-font" type="icon-indicator" />
+                            <IconFont class="icon-font icon-indicator" type="icon-indicator" />
                             <div class="title">{{ indicator.metricName }}</div>
                         </div>
                     </div>
@@ -170,7 +177,7 @@
                                   indicator
                                 })"
                             >
-                                <IconFont class="icon-font" type="icon-indicator" />
+                                <IconFont class="icon-font icon-indicator" type="icon-indicator" />
                                 <div class="title">{{ indicator.metricName }}</div>
                             </div>
                           </div>

@@ -608,7 +608,7 @@ const loadAllMetricsIndicatorList = () => {
                         const { metricList } = child.info;
                         child.children = (metricList || []).map(metricItem => {
                             return {
-                                label: metricItem['metricName'],
+                                label: `[${metricItem['metricCode']}] ${metricItem['metricName']}`,
                                 value: metricItem['metricCode'],
                                 info: metricItem,
                                 tag: 'indicator',

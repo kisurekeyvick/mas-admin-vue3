@@ -543,9 +543,9 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
 
     /** 更新 */
     Object.assign(calculatorProps, { 
-        title: '编辑计算公式',
-        show: calModalShow,
-        action: 'edit'
+        title: '新增计算公式',
+        show: false,
+        action: 'add'
     });
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal;
