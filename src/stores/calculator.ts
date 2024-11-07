@@ -63,7 +63,7 @@ export const useCalculatorStore = defineStore('calculator', () => {
         const { metricName, unit } = metricInfo || {};
         __DONT__USE__appMetricInfo.value = {
             ...metricInfo,
-            appChartTitle: `${metricName}(${unit})指标对比图`
+            appChartTitle: `${metricName}(${unit})`
         };
     }
 

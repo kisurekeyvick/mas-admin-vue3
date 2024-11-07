@@ -477,9 +477,6 @@ export class Calculator {
     }
     //
     if (button.name == 'clear') {
-      this.calSubscrible.publish(Calculator.eventEnum.CLEAR, {
-        data: cloneDeep(this._preData)
-      });
 
       this._preData.operation = [];
       this._preData.formula = [];
@@ -558,18 +555,34 @@ export class Calculator {
    
       // 代入用户选择的测试值
       this._preData = cloneDeep(this.data);
-      let expression = this.data.formula.map(item => {
+      // 此处出发AC事件，保存历史记录
+      this.calSubscrible.publish(Calculator.eventEnum.CLEAR, {
+        data: cloneDeep(this._preData)
+      });
+
+
+      try {
+ let expression = this.data.formula.map((item, index, array) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
-          return this.test_val;
+            // 检查前后元素是否为操作符或括号
+            const prev = array[index - 1];
+            const next = array[index + 1];
+            const validPrev = !prev || ['+', '-', '*', '/', '('].includes(prev);
+            const validNext = !next || ['+', '-', '*', '/', ')'].includes(next);
+            if (!validPrev || !validNext) {
+                throw new Error("Metric: 的前后必须是操作符或括号");
+                // TODO: 解决 平方，立方，根号等特殊情况的处理
+            }
+            return this.test_val;
         } else {
-          return item;
+            return item;
         }
-      }).join('');
-    
+    }).join('');
+ 
+ 
       console.log(expression)
 
-      // 进行试算
-      try {
+    
         let result = evaluate(expression);
         const plusNum = result > 0 ? 1 : -1;
 

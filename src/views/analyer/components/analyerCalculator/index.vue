@@ -159,7 +159,7 @@
                     <el-alert 
                         show-icon
                         type="warning"
-                        :description="'提示：最多不超过'+maxExpressLogCount+'条记录'"
+                        :description="'提示：最多不超过'+maxExpressLogCount+'条记录,仅当前页面有效'"
                         :closable="false"
                     />
                 </div>
@@ -179,7 +179,7 @@
                         <el-table-column fixed="right" width="100" prop="opration" label="操作">
                             <template #default="scope">
                                 <el-button link type="primary" size="small" @click="handleReCalculatorExpress(scope.row)">
-                                    代入试算
+                                    加载
                                 </el-button>
                             </template>
                         </el-table-column>
@@ -512,6 +512,12 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
  */
 const listenCalculatorClearEevent = (data) => {
     console.log('监听到的数据', data)
+
+    if (data.formula.length == 0) {
+        // 不记录空的公式   
+        return;
+    }
+
     if (data.operation.some(item => item.includes(indicatorErrorTxt))) {
         ElNotification({
             customClass: 'Cal-Notification',
