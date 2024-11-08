@@ -545,9 +545,15 @@ const filterExpressLogList = computed<IExpressLogItem[]>(() => {
     const { keywords, status } = historyForm;
     const backUpLogList = cloneDeep(expressLogList.value);
     let result: IExpressLogItem[] = [];
-
+    
     if (status) {
-        result = backUpLogList.filter(item => item?.statusInfo?.value === status);
+        result = backUpLogList.filter(item => {
+            if (status === Calculator.eventEnum.EQUCL) {
+                return item?.statusInfo?.value.includes(Calculator.eventEnum.EQUCL);
+            } else {
+                return item?.statusInfo?.value === status
+            }
+        });
     } else {
         result = backUpLogList;
     }
