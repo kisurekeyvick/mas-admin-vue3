@@ -151,6 +151,7 @@ import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/inde
 import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useLogHistoryStore } from '@/stores/logHistory.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import { ElMessageBox, ElMessage } from 'element-plus'
@@ -165,6 +166,7 @@ import { cloneDeep } from 'lodash-es';
 /** app Store */
 const chartSettingStore = useChartSettingStore();
 const appStore = useAppStore();
+const logHistoryStore = useLogHistoryStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
 const calculatorStore = useCalculatorStore();
 
@@ -259,6 +261,22 @@ const handleAnalyerYearSelectChange = (event) => {
       ...chartSettingStore.chartSetting,
       citySortByYear: undefined,
       citySort: 'default'
+    });
+
+    router.push({
+        query: {
+          yearList: payload.actualValue.join(',')
+        }
+    });
+
+    logHistoryStore.insertViewUrlsLog({
+      title: appStore?.appMetricInfo?.appChartTitle,
+      searchParams: {
+        yearList: payload.actualValue.join(',')
+      }
+    }, {
+      router,
+      pathName: '/analyer'
     });
   }
 }
