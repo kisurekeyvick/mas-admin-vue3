@@ -71,8 +71,32 @@ function replacer(match, p1) {
 const calculatorRootClassName = 'ROOT_CALCULATOR';
 
 export class Calculator {
+  static eventEnumCN = {
+    'EQUCL': {
+      value: 'EQUCL',
+      title: '试算',
+      tagType: 'primary',
+    },
+    'EQUCLSUCCESS': {
+      value: 'EQUCLSUCCESS',
+      title: '试算成功',
+      tagType: 'success',
+    },
+    'EQUCLERROR': {
+      value: 'EQUCLERROR',
+      title: '试算失败',
+      tagType: 'danger',
+    },
+    'STEPLOG': {
+      value: 'STEPLOG',
+      title: '步骤记录',
+      tagType: 'info',
+    }
+  }
+
   static eventEnum = {
-    'CLEAR': 'CLEAR'
+    'EQUCL': 'EQUCL',
+    'STEPLOG': 'STEPLOG'
   }
 
   constructor(selectors) {
@@ -469,6 +493,17 @@ export class Calculator {
       info: indicatorInfo
     });
 
+    // 代入用户选择的测试值
+    this._preData = cloneDeep(this.data);
+    if (!['equals'].includes(button.name)) {
+      this.calSubscrible.publish(Calculator.eventEnum.STEPLOG, {
+        data: {
+          result: cloneDeep(this._preData),
+          statusInfo: Calculator.eventEnumCN.STEPLOG,
+        }
+      });
+    }
+
     if (
       this.data.operation.length === 0 &&
       ['EXP', ')'].includes(button.symbol)
@@ -552,15 +587,6 @@ export class Calculator {
       
       // 移除了Ans功能，因为批量计算无法使用
       // 移除了自动处理功能，因为批量计算的时候难以实现
-   
-      // 代入用户选择的测试值
-      this._preData = cloneDeep(this.data);
-      // 此处出发AC事件，保存历史记录
-      this.calSubscrible.publish(Calculator.eventEnum.CLEAR, {
-        data: cloneDeep(this._preData)
-      });
-
-
       try {
  let expression = this.data.formula.map((item, index, array) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
@@ -598,6 +624,15 @@ export class Calculator {
         this.data.operation = [parseFloat(result)];
         this.data.formula = [parseFloat(result)];
         this.updateOutputResult(result);
+
+        // 此处出发AC事件，保存历史记录
+        this.calSubscrible.publish(Calculator.eventEnum.EQUCL, {
+          data: {
+            result: cloneDeep(this._preData),
+            statusInfo: Calculator.eventEnumCN.EQUCLSUCCESS,
+          },
+        });
+
       } catch (error) {
         console.log(error)
         // 试算不成功的话清空
@@ -606,6 +641,14 @@ export class Calculator {
         this.validedFormulaData.operation = [];
         this.validedFormulaData.formula = [];
         this.updateOutputResult('Error');
+
+        // 此处出发AC事件，保存历史记录
+        this.calSubscrible.publish(Calculator.eventEnum.EQUCL, {
+          data: {
+            result: cloneDeep(this._preData),
+            statusInfo: Calculator.eventEnumCN.EQUCLERROR,
+          }
+        });
       }
 
       console.log('this.data.formula', this.data.formula, 'this.data.operation', this.data.operation)

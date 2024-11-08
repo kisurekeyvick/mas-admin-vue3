@@ -154,6 +154,26 @@ $minContentWidth: 1200px;
 
     .history-alert {
         margin: -6px 0 12px 0;
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        align-items: center;
+
+        .history-search {
+            text-align: right;
+
+            ::v-deep {
+                .el-form-item {
+                    margin-bottom: 0;
+                }
+            }
+        }
+    }
+
+    .history-log {
+        button {
+            padding: 0px 8px;
+            font-size: 14px;
+        }
     }
 }
 

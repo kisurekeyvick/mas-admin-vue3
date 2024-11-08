@@ -162,23 +162,50 @@
                         :description="'提示：最多不超过'+maxExpressLogCount+'条记录,仅当前页面有效'"
                         :closable="false"
                     />
+
+                    <div class="history-search">
+                        <el-form 
+                            ref="historyFormRef"
+                            :inline="true"
+                            :model="historyForm">
+                            <el-form-item label="表达式:">
+                                <el-input clearable v-model="historyForm.keywords" placeholder="请输入表达式关键词" />
+                            </el-form-item>
+                            <el-form-item label="状态:">
+                                <el-select 
+                                    :style="{'width': '200px'}"
+                                    clearable v-model="historyForm.status" placeholder="请选择">
+                                    <template v-for="(option, index) in experssStatusOptions" :key="index">
+                                        <el-option :label="option.label" :value="option.value" />
+                                    </template>
+                                </el-select>
+                            </el-form-item>
+                        </el-form>
+                    </div>
                 </div>
                 <div class="history-log">
                     <el-table 
-                        :data="expressLogList" 
+                        :data="filterExpressLogList" 
                         style="width: 100%"
                         height="270"
                         :pagination="false"
+                        border
+                        size="small"
                     >
                         <el-table-column prop="formula" label="表达式">
                             <template #default="scope">
                                 {{ scope.row.formula.join('') }}
                             </template>
                         </el-table-column>
+                        <el-table-column prop="statusInfo" label="状态">
+                            <template #default="scope">
+                                <el-tag :type="scope.row.statusInfo.tagType">{{ scope.row.statusInfo.title }}</el-tag>
+                            </template>
+                        </el-table-column>
                         <el-table-column prop="createTime" label="创建时间" />
                         <el-table-column fixed="right" width="100" prop="opration" label="操作">
                             <template #default="scope">
-                                <el-button link type="primary" size="small" @click="handleReCalculatorExpress(scope.row)">
+                                <el-button :icon="Edit" class="btn-reload" type="primary" size="small" @click="handleReCalculatorExpress(scope.row)">
                                     加载
                                 </el-button>
                             </template>
@@ -215,6 +242,7 @@ import {
   computed, defineComponent, onMounted, reactive, ref,
   onBeforeMount, watch
 } from 'vue';
+import { Edit } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import Calculator from "@/components/calculator/index.js";
@@ -255,8 +283,15 @@ const dialogFormVisible = ref<boolean>(true);
 const setpActive = ref<number>(1);
 
 /** 表达式历史记录 */
-const maxExpressLogCount = 50;
+const historyFormRef = ref();
+const maxExpressLogCount = 100;
 const expressLogList = ref<Array<IExpressLogItem>>([])
+const experssStatusOptions = ref<Array<{ label: string; value: string }>>([])
+const historyForm = reactive({
+    keywords: '',
+    status: ''
+});
+
 
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
@@ -506,19 +541,40 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
     calculatorRef.value.refValue.onInsertExpressList(insertexpressList, indicatorTagName);
 }
 
+const filterExpressLogList = computed<IExpressLogItem[]>(() => {
+    const { keywords, status } = historyForm;
+    const backUpLogList = cloneDeep(expressLogList.value);
+    let result: IExpressLogItem[] = [];
+
+    if (status) {
+        result = backUpLogList.filter(item => item?.statusInfo?.value === status);
+    } else {
+        result = backUpLogList;
+    }
+
+    if (keywords) {
+        result = result.filter(item => {
+            const formulaValue = item.formula.join('');
+            return formulaValue.includes(keywords);
+        });
+    }
+
+    return result;
+});
+
 /**
  * @function
  * @desc 订阅计算器的一些事件
  */
-const listenCalculatorClearEevent = (data) => {
+const listenCalculatorEevent = (payload) => {
+    const { result: data, statusInfo } = payload;
     console.log('监听到的数据', data)
-
     if (data.formula.length == 0) {
         // 不记录空的公式   
         return;
     }
 
-    if (data.operation.some(item => item.includes(indicatorErrorTxt))) {
+    if (data.operation.some(item => typeof item === 'string' && item.includes(indicatorErrorTxt))) {
         ElNotification({
             customClass: 'Cal-Notification',
             title: '警告',
@@ -532,10 +588,11 @@ const listenCalculatorClearEevent = (data) => {
     if (expressLogList.value.length === maxExpressLogCount) {
         expressLogList.value.pop();
     }
-
+    
     expressLogList.value.unshift({
         ...data,
         id: getUUId(),
+        statusInfo,
         createTime: dayjs().format('YYYY-MM-DD HH:mm:ss')
     });
 }
@@ -549,13 +606,23 @@ const renderCalculator = () => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             const refValue = new Calculator("#calculatorRef");
-            refValue.calSubscrible.subscribe(Calculator.eventEnum.CLEAR, listenCalculatorClearEevent);
+            refValue.calSubscrible.subscribe(Calculator.eventEnum.EQUCL, listenCalculatorEevent);
+            // refValue.calSubscrible.subscribe(Calculator.eventEnum.STEPLOG, listenCalculatorEevent);
             calculatorRef.value = {
                 refValue,
                 lastRender: true,
                 isRendering: false,
             };
 
+            experssStatusOptions.value = Object.keys(Calculator.eventEnumCN).map(item => {
+                const target = Calculator.eventEnumCN[item];
+                return {
+                    label: target.title,
+                    value: target.value
+                };
+            });
+            
+            console.log('experssStatusOptions.value', experssStatusOptions.value)
             console.log('calculatorRef.value.refValue', calculatorRef.value.refValue);
             resolve('');
         }, 1000);
@@ -766,6 +833,15 @@ $minContentWidth: 1200px;
     }
 }
 
+.CalRef-ExpressShowList {
+    font-size: 30px;
+    & > span:first-child {
+        font-weight: 600;
+        margin-top: 0;
+        display: inline-block;
+    }
+}
+
 .CalRef_MockNum_Active {
     background-color: #4686f1 !important;
     color: #fff;
@@ -776,6 +852,7 @@ $minContentWidth: 1200px;
     float: none;
     display: block;
     text-align: right;
+    font-size: 20px;
 }
 
 .CalRef_WhiteDivider {

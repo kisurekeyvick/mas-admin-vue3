@@ -50,6 +50,11 @@ export interface IExpressLogItem {
     operation: string[]
     createTime: string
     id: string
+    statusInfo: {
+        tagType: string
+        title: string
+        [key: string]: any
+    }
     [key: string]: any
 }
 

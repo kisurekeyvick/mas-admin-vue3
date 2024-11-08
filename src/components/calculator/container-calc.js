@@ -11,7 +11,7 @@ class Prev extends Element {
     this.child(
       h(
         'div',
-        'relative table h-5 w-full table-fixed text-xs text-[#70757a] transition duration-200 dark:text-[#969ba1]',
+        'relative table CalRef-ExpressShowList h-5 w-full table-fixed text-[#70757a] transition duration-200 dark:text-[#969ba1]',
       ).child(value),
     );
     this.value = value;
