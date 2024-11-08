@@ -97,6 +97,7 @@ import {
 } from 'vue';
 import type { UnwrapRef } from 'vue';
 import { Form } from 'ant-design-vue';
+import { useAppStore } from '@/stores/app.ts';
 import { useRouter } from 'vue-router';
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
@@ -110,6 +111,7 @@ import { omit } from 'lodash';
 
 const { useForm } = Form;
 const router = useRouter();
+const appStore = useAppStore();
 
 const { value: loginInfo } = localStorage.get(StorageListEnum.LOGININFO) || {
   value: {
@@ -191,6 +193,8 @@ const getLoginUserInfo = () => {
                     username: user.nickname,
                     isAdmin
                 });
+
+                appStore.updateIsAppAdmin(isAdmin);
 
                 resolve('');
             }

@@ -11,7 +11,7 @@
 
             <template v-if="yearTimeList.length > 0">
                 <div class="select-timeList">
-                    {{ yearTimeList.sort((x, y) => y - x).join('，') }}
+                    {{ yearTimeList.sort((x, y) => x - y).join('，') }}
                 </div>
 
                 <span class="yearSelectInput-close" @click.stop="handleClearDateTime">

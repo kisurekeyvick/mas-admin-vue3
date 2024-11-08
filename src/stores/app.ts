@@ -87,6 +87,15 @@ export interface ISelectedTreeNodeInfo {
     action?: 'TREESELECT' | 'HEADSEARCH' | ''
 }
 
+const getIsAppAdmin = (): boolean => {
+    const userInfo = localStorage.get(StorageListEnum.USERINFO);
+    if (userInfo && userInfo.value) {
+        return userInfo.value?.isAdmin;
+    }
+
+    return false;
+}
+
 export const useAppStore = defineStore('app', () => {
     // return { count, doubleCount, increment }
     const wikiToken = ref('')
@@ -107,7 +116,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 是否为管理员账号 */
-    const isAppAdmin = ref<boolean>(true);
+    const isAppAdmin = ref<boolean>(getIsAppAdmin());
     function updateIsAppAdmin(bool: boolean) {
         isAppAdmin.value = bool;
     }
