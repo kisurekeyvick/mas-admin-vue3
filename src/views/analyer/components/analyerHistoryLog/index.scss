@@ -8,5 +8,15 @@
 
     .historyLogList {
         margin-top: 20px;
+
+        .history-search {
+            text-align: left;
+        }
+
+        .title-link {
+            span {
+                margin-right: 12px;
+            }
+        }
     }
 }

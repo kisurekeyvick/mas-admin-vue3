@@ -23,21 +23,48 @@
 
         <div class="historyLogList">
             <template v-if="logHistoryStore.viewUrlsLogList.length > 0">
+                <div class="history-search">
+                    <el-form 
+                        ref="historyFormRef"
+                        :inline="true"
+                        :model="historyForm">
+                        <el-form-item label="关键字:">
+                            <el-input clearable v-model="historyForm.keywords" placeholder="请输入关键字" />
+                        </el-form-item>
+                        <el-form-item label="来源：">
+                            <el-select 
+                                :style="{'width': '200px'}"
+                                clearable v-model="historyForm.source" placeholder="请选择">
+                                <template v-for="(option, index) in sourceOptions" :key="index">
+                                    <el-option :label="option.label" :value="option.value" />
+                                </template>
+                            </el-select>
+                        </el-form-item>
+                    </el-form>
+                </div>
+
                 <el-table 
-                    :data="logHistoryStore.viewUrlsLogList" 
+                    :data="filterViewUrlsLogList" 
                     style="width: 100%"
                     height="270"
                     :pagination="false"
                     border
                     size="small"
                 >
-                    <el-table-column prop="title" label="标题" />
-                    <el-table-column prop="theme" label="类型" width="80" />
+                    <el-table-column prop="title" label="标题">
+                        <template #default="scope">
+                            <div class="title-link">
+                                <span>{{ scope.row.title }}</span>
+                                <span>{{ scope.row.url }}</span>
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="theme" label="来源" width="80" />
                     <el-table-column prop="createTime" width="140" label="创建时间" />
                     <el-table-column fixed="right" width="100" prop="opration" label="操作" >
                         <template #default="scope">
                             <el-button class="btn-reload" type="primary" size="small" @click="handleChangeUrl(scope.row)">
-                                加载
+                                重新加载
                             </el-button>
                         </template>
                     </el-table-column>
@@ -58,8 +85,11 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import { Edit } from '@element-plus/icons-vue';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import { useLogHistoryStore } from '@/stores/logHistory.ts';
 import type { IViewUrlsLogItem } from '@/stores/logHistory.ts';
+import { cloneDeep } from 'lodash-es';
 
 const logHistoryStore = useLogHistoryStore();
 
@@ -67,6 +97,42 @@ const logHistoryStore = useLogHistoryStore();
 const emit = defineEmits(['close']);
 
 const visible = ref<boolean>(true);
+
+const sourceOptions = ref<Array<{ label: string; value: string }>>([
+    { label: useLanguage(['analyer', 'COMET']), value: topMenuEnum.COMET },
+    { label: useLanguage(['analyer', 'CAMET']), value: topMenuEnum.CAMET },
+    { label: useLanguage(['analyer', 'SHARE']), value: topMenuEnum.SHARE },
+]);
+
+/** 表达式历史记录 */
+const historyFormRef = ref();
+const historyForm = reactive({
+    keywords: '',
+    source: ''
+});
+
+const filterViewUrlsLogList = computed<IViewUrlsLogItem[]>(() => {
+    const { keywords, source } = historyForm;
+    const backUpLogList: IViewUrlsLogItem[] = cloneDeep(logHistoryStore.viewUrlsLogList);
+    let result: IViewUrlsLogItem[] = [];
+
+    if (source) {
+        const theme = useLanguage(['analyer', source])
+        result = backUpLogList.filter(item => {
+            return item.theme === theme;
+        });
+    } else {
+        result = backUpLogList;
+    }
+
+    if (keywords) {
+        result = result.filter(item => {
+            return item.title.includes(keywords) || item.url.includes(keywords);
+        });
+    }
+
+    return result;
+})
 
 /**
  * @function
