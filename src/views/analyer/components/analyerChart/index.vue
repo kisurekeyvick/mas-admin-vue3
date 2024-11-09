@@ -97,7 +97,7 @@ import { cloneDeep } from 'lodash-es';
 import type { IMetricInfo } from '@/stores/app.ts';
 
 /** emit事件 */
-const emit = defineEmits(['needTime']);
+const emit = defineEmits(['needTime', 'loadDataComplete']);
 
 const defaultYearsCount: number = 10;
 
@@ -243,7 +243,6 @@ const renderChart = async () => {
 const viewTypeChangeForChartOrTable = () => {
   spinning.value = true;
   const val = useStore().appChatViewType;
-  console.log('视图====', val)
 
   if (useStore().appChatViewType === chatViewTypeEnum.CHART) {
     window.addEventListener('resize', listenWhenWindowSizeChange);
@@ -506,7 +505,9 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 
 
 const debounceReloadData = debounce(() => {
-  loadData();
+  loadData().then(() => {
+    emit('loadDataComplete');
+  });
   /** 如果是图表类型，则重新渲染图表 */
   useStore().appChatViewType === chatViewTypeEnum.CHART && renderChart();
 }, 300)
@@ -682,6 +683,8 @@ const loadData = async () => {
 
           /** 更新图表 */
           viewTypeChangeForChartOrTable();
+          
+          resolve('');
         }
     }).finally(() => {
       spinning.value = false;

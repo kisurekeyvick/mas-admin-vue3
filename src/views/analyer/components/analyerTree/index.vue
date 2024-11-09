@@ -345,7 +345,6 @@ const loadMcsCategoryItemList = async (categoryId: string): Promise<{
     }).then(res => {
       if (res.code === 0) {
         const canData = res.data.filter(i => i.isFinancial)
-        console.log('canData=====', canData)
 
         resolve({
           categoryId,
@@ -480,7 +479,6 @@ const loadMcsCategoryList = () => {
         };
         
         treeList.value = list;
-        console.log('list-tree', list)
 
         /** 默认选中 */
         selectTargetIndicator(list[0]);

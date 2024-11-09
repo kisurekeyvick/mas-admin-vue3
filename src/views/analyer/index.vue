@@ -71,6 +71,7 @@
               :rangeTime="yearList.actualValue"
               :treeVisible="analyerTreeVisible"
               @needTime="handleAskSelectTime('只有选择了时间，才能加载相关图表数据')"
+              @loadDataComplete="analyerChartLoadDataComplete"
             />
           </div>
 
@@ -224,6 +225,7 @@ const analyerTreeVisible = ref<boolean>(true);
  * @desc 搜索发生改变
  * @param resData 
  */
+const canHistoryMenu = ref<boolean>(false);
 const handleSearchChange = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
@@ -232,6 +234,7 @@ const handleSearchChange = (resData: any) => {
     /** 【重置】快速查询，选择的category */
     searchCategory.value = null;
     yearList.value = getDefaultYearList();
+    canHistoryMenu.value = true;
   }
 }
 
@@ -243,6 +246,50 @@ const handleTreeSelect = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
   }
+}
+
+/**
+ * @function
+ * @desc 图表数据加载完成
+ */
+const analyerChartLoadDataComplete = () => {
+  if (canHistoryMenu.value && appStore?.appMetricInfo?.id) {
+    canHistoryMenu.value = false;
+    changeRoute();
+  }
+}
+
+/**
+ * @function
+ * @desc 切换路由，并记录历史记录
+ */
+const changeRoute = () => {
+  const query = {
+    theme: useLanguage(['analyer', themeInfo.value.theme]),
+    yearList: yearList.value.actualValue.join(','),
+    metricId: appStore?.appMetricInfo?.id
+  };
+
+  console.log('appStore?.appMetricInfo', appStore?.appMetricInfo)
+
+  router.push({
+      query
+  });
+
+  const logItem = {
+    title: appStore?.appMetricInfo?.appChartTitle,
+    metricId: appStore?.appMetricInfo?.id,
+    theme: query.theme,
+    searchParams: query,
+    metricInfo: cloneDeep(appStore?.appMetricInfo),
+  };
+
+  setTimeout(() => {
+    logHistoryStore.insertViewUrlsLog({
+      ...logItem,
+      url: window.location.href
+    });
+  }, 20);
 }
 
 /**
@@ -264,30 +311,7 @@ const handleAnalyerYearSelectChange = (event) => {
       citySort: 'default'
     });
 
-    const query = {
-      theme: useLanguage(['analyer', themeInfo.value.theme]),
-      yearList: payload.actualValue.join(','),
-      metricId: appStore?.appMetricInfo?.id
-    };
-    
-    router.push({
-      query
-    });
-
-    const logItem = {
-      title: appStore?.appMetricInfo?.appChartTitle,
-      metricId: appStore?.appMetricInfo?.id,
-      theme: query.theme,
-      searchParams: query,
-      metricInfo: cloneDeep(appStore?.appMetricInfo),
-    };
-    
-    setTimeout(() => {
-      logHistoryStore.insertViewUrlsLog({
-        ...logItem,
-        url: window.location.href
-      });
-    }, 20);
+    changeRoute();
   }
 }
 
@@ -457,8 +481,6 @@ const loadPPPMetrics = () => {
         value: 'default', 
         info: null
       });
-
-      console.log('PPPMetricList.value', PPPMetricList.value)
     }
   });
 }
