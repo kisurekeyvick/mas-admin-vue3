@@ -147,7 +147,7 @@ const handleClose = () => {
  * @desc 跳转url
  */
 const handleChangeUrl = (record: IViewUrlsLogItem) => {
-    window.location.href = record.url;
+    logHistoryStore.launchUrlChange(record);
     handleClose();
 }
 

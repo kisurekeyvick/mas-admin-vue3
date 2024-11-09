@@ -4,6 +4,7 @@ import type { IMetricInfo } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { paramsToQuery } from '@/utils/common';
 import dayjs from 'dayjs';
+import { cloneDeep } from 'lodash-es';
 
 export interface IViewUrlsLogItem {
     title: string
@@ -36,9 +37,22 @@ export const useLogHistoryStore = defineStore('logHistory', () => {
         console.log('viewUrlsLog.value', viewUrlsLogList.value)
     }
 
+    /** 发起url的改变 */
+    const activeViewUrlInfo = ref<IViewUrlsLogItem | null>(null);
+    function launchUrlChange(record: IViewUrlsLogItem) {
+        window.location.href = record.url;
+        activeViewUrlInfo.value = cloneDeep(record);
+    }
+    function clearActiveViewUrlInfo() {
+        activeViewUrlInfo.value = null;
+    }
+
     return { 
         maxViewUrlsLength,
         viewUrlsLogList, 
         insertViewUrlsLog,
+        activeViewUrlInfo,
+        launchUrlChange,
+        clearActiveViewUrlInfo
     }
 })

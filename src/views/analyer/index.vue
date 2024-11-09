@@ -238,6 +238,16 @@ const handleSearchChange = (resData: any) => {
   }
 }
 
+watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
+  if (activeViewUrlInfo) {
+    const theme = activeViewUrlInfo.metricInfo.source;
+    yearList.value = activeViewUrlInfo.yearList;
+
+    appStore.updateThemeInfo(theme);
+    logHistoryStore.clearActiveViewUrlInfo();
+  }
+});
+
 /**
  * @function
  * @desc 点击tree节点
@@ -282,6 +292,7 @@ const changeRoute = () => {
     theme: query.theme,
     searchParams: query,
     metricInfo: cloneDeep(appStore?.appMetricInfo),
+    yearList: cloneDeep(yearList.value)
   };
 
   setTimeout(() => {
@@ -303,7 +314,7 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-
+    console.log('yearList.value', yearList.value)
     /** 【重置】排序年份、默认接口排序 */
     chartSettingStore.updateAllSetting({
       ...chartSettingStore.chartSetting,

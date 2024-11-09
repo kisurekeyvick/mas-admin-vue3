@@ -2,7 +2,7 @@
     <div class="analyer-HeadControl">
         <!-- 
             暂时注释
-            <div class="search-input" :class="[ activeMenuKey ]" />
+            <div class="search-input" :class="[ appStore.themeInfo.theme ]" />
          -->
         <div class="search-input" @click="handleClickSearchControl">
             <div 
@@ -25,7 +25,7 @@
                     <template #suffix>
                         <span 
                             class="search-control__icon" 
-                            :class="[activeMenuKey]"
+                            :class="[appStore.themeInfo.theme]"
                         >
                             <search-outlined />
                         </span>
@@ -106,8 +106,8 @@
                         class="search-menu_item"
                         :class="[
                             menu.key,
-                            // menu.key === topMenuEnum.COMET && activeMenuKey === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
-                            menu.key === activeMenuKey ? 'active' : '',
+                            // menu.key === topMenuEnum.COMET && appStore.themeInfo.theme === topMenuEnum.CAMET ? 'CAMET_ACTIVE' : '',
+                            menu.key === appStore.themeInfo.theme ? 'active' : '',
                         ]"
                         @click="handleSwitchTopMenu(menu)"
                     >
@@ -189,7 +189,6 @@ const topMenuList = ref<Array<IMenu>>([
     { title: useLanguage(['analyer', 'CAMET']), key: topMenuEnum.CAMET, icon: 'icon-lib' },
     { title: useLanguage(['analyer', 'SHARE']), key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
 ]);
-const activeMenuKey = ref<string>(appStore.themeInfo.theme);
 
 /**
  * @function 
@@ -204,14 +203,13 @@ const handleSwitchTopMenu = (menu: IMenu) => {
         return;
     }
 
-    if (menu.key === activeMenuKey.value) {
+    if (menu.key === appStore.themeInfo.theme) {
         /**
          * @desc 优化，重复点击，就没必要再执行如下操作
          */
         return;
     }
 
-    activeMenuKey.value = menu.key;
     Object.assign(searchInfo, { keywords: '' });
     appStore.updateThemeInfo(menu.key);
 
@@ -279,7 +277,7 @@ const handleInputChange = (event: any) => {
     apis.fastSearch({
         limit: 5,
         metricName: value,
-        source: activeMenuKey.value
+        source: appStore.themeInfo.theme
     }).then((res: any) => {
         if (res.code === 0) {
             searchResultList.value = res.data;
