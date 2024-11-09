@@ -242,7 +242,7 @@ import {
   computed, defineComponent, onMounted, reactive, ref,
   onBeforeMount, watch
 } from 'vue';
-import { Edit } from '@element-plus/icons-vue'
+import { Edit } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import Calculator from "@/components/calculator/index.js";

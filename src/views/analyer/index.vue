@@ -159,6 +159,7 @@ import { defaultYearsCount } from '@/views/analyer/components/analyerChart/confi
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
 import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
 import dayjs from 'dayjs';
+import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import { buildYearsValue, getDefaultYearList } from './config';
 import type { IYearList } from './config';
 import { cloneDeep } from 'lodash-es';
@@ -263,21 +264,30 @@ const handleAnalyerYearSelectChange = (event) => {
       citySort: 'default'
     });
 
+    const query = {
+      theme: useLanguage(['analyer', themeInfo.value.theme]),
+      yearList: payload.actualValue.join(','),
+      metricId: appStore?.appMetricInfo?.id
+    };
+    
     router.push({
-        query: {
-          yearList: payload.actualValue.join(',')
-        }
+      query
     });
 
-    logHistoryStore.insertViewUrlsLog({
+    const logItem = {
       title: appStore?.appMetricInfo?.appChartTitle,
-      searchParams: {
-        yearList: payload.actualValue.join(',')
-      }
-    }, {
-      router,
-      pathName: '/analyer'
-    });
+      metricId: appStore?.appMetricInfo?.id,
+      theme: query.theme,
+      searchParams: query,
+      metricInfo: cloneDeep(appStore?.appMetricInfo),
+    };
+    
+    setTimeout(() => {
+      logHistoryStore.insertViewUrlsLog({
+        ...logItem,
+        url: window.location.href
+      });
+    }, 20);
   }
 }
 

@@ -5,6 +5,7 @@ import type { IWikiTreeItem } from '@/stores/app.ts';
 import { cloneDeep } from 'lodash';
 import CryptoJS from 'crypto-js';
 import JSEncrypt from 'jsencrypt';
+import { useLanguage } from '@/utils/i18/index.ts';
 
 /**
  * @function
@@ -13,7 +14,9 @@ import JSEncrypt from 'jsencrypt';
 export const loginAfterSkpi = (router: Router) => {
     const isLocal = isLocalEnv();
 
-    router.push({ path: '/analyer' });
+    router.push({ path: '/analyer', query: {
+      theme: useLanguage(['analyer', 'COMET'])
+    } });
 }
 
 /**

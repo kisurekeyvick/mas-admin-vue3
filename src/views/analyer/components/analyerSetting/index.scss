@@ -12,6 +12,10 @@ $elFormLabelWidth: 85px;
         cursor: pointer;
         font-size: 30px;
         color: $yellowColor;
+
+        &.log-history {
+            font-size: 25px;
+        }
     }
 }
 

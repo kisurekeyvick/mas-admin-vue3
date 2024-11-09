@@ -1,5 +1,13 @@
 <template>
     <div class="analyer-setting" :class="[props.theme]">
+      <el-tooltip effect="dark" placement="top" content="浏览历史记录">
+        <div class="chatView-button log-history" @click="handleShowHistoryLog">
+          <IconFont type="icon-log-history" />
+        </div>
+      </el-tooltip>      
+
+      <el-divider direction="vertical" />
+
       <el-button class="setting-btn" type="primary" @click="handleShowSettingModal">
         <!-- <setting-outlined /> -->
         <el-icon><Tools /></el-icon>
@@ -19,7 +27,13 @@
         </div>
       </el-tooltip>
 
-      <slot></slot>      
+      <slot></slot>   
+      
+      <template v-if="historyLogModalProps.show">
+        <AnalyerHistoryLog 
+          @close="handlHideHistoryLog"
+        />
+      </template>
 
       <template v-if="settingModalProps.show">
         <el-drawer
@@ -276,6 +290,7 @@ import { chatViewTypeEnum, getDefaultSetting, getChartLineOption } from './confi
 import type { IChartSetting, IChartSettingRule, IPPPMetricListItem } from './config';
 import { cloneDeep } from 'lodash';
 import AnalyerYearSelect from '@/views/analyer/components/analyerYearSelect/index.vue';
+import AnalyerHistoryLog from '@/views/analyer/components/analyerHistoryLog/index.vue';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
 import { StorageListEnum } from '@/utils/enums/storage';
 import { localStorage } from '@/utils/storage/index';
@@ -318,6 +333,13 @@ const useStore = () => {
     return calculatorStore;
   }
 }
+
+/** 浏览历史记录弹窗 */
+const historyLogModalProps = ref<{
+  show: boolean
+}>({
+  show: false
+})
 
 /** 图表视图展示类型 */
 const chatViewType = ref<string>(appStore.appChatViewType);
@@ -401,6 +423,22 @@ const handleResetSettingModal = () => {
  */
 const handleCloseSettingModal = () => {
   Object.assign(settingModalProps.value, { show: false });
+}
+
+/**
+ * @function
+ * @desc 展示浏览的历史记录
+ */
+const handleShowHistoryLog = () => {
+  Object.assign(historyLogModalProps.value, { show: true });
+}
+
+/**
+ * @function
+ * @desc 隐藏浏览的历史记录
+ */
+const handlHideHistoryLog = () => {
+  Object.assign(historyLogModalProps.value, { show: false });
 }
 
 /**

@@ -1,34 +1,44 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import type { Router } from 'vue-router';
+import type { IMetricInfo } from '@/stores/app.ts';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { paramsToQuery } from '@/utils/common';
+import dayjs from 'dayjs';
 
 export interface IViewUrlsLogItem {
     title: string
+    theme: topMenuEnum
+    createTime: string
     searchParams: {
         [key: string]: any
     }
+    metricInfo: IMetricInfo
+    url: string
     [key: string]: any
 }
 
-
-
-const buidUrl = (searchParams: IViewUrlsLogItem['searchParams'], pathName: string ) => {
-    const { origin, pathname } = window.location;
-    return `${origin}${pathname}${pathName}?${paramsToQuery(searchParams)}`;
-}
+// const buidUrl = (searchParams: IViewUrlsLogItem['searchParams'], pathName: string ) => {
+//     const { origin, pathname } = window.location;
+//     return `${origin}${pathname}${pathName}?${paramsToQuery(searchParams)}`;
+// }
 
 export const useLogHistoryStore = defineStore('logHistory', () => {
     /** 浏览的历史记录 */
-    const viewUrlsLog = ref<IViewUrlsLogItem[]>([])
-    function insertViewUrlsLog(payload: IViewUrlsLogItem, config: {
-        pathName: string
-    }) {
-        viewUrlsLog.value.push(payload);
+    const maxViewUrlsLength = ref<number>(100);
+    const viewUrlsLogList = ref<IViewUrlsLogItem[]>([])
+    function insertViewUrlsLog(payload: IViewUrlsLogItem) {
+        viewUrlsLogList.value.unshift({
+            ...payload,
+            createTime: dayjs().format('YYYY-MM-DD HH:mm:ss')
+        });
         // const url = buidUrl(payload.searchParams, config.pathName);
 
-        console.log('viewUrlsLog.value', viewUrlsLog.value)
+        console.log('viewUrlsLog.value', viewUrlsLogList.value)
     }
 
-  return { viewUrlsLog, insertViewUrlsLog }
+    return { 
+        maxViewUrlsLength,
+        viewUrlsLogList, 
+        insertViewUrlsLog,
+    }
 })
