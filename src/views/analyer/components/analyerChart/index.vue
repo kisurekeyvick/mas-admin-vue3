@@ -90,6 +90,7 @@ import { ElMessage } from 'element-plus';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
   IReferenceMarkLine, DataConvertPipe
 } from './config';
+import { getLocalReferenceLineData } from './locMath';
 import type { IYearList } from '@/views/analyer/config.ts';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem, ILocalCityInfo } from './config';
 import dayjs from 'dayjs';
@@ -258,6 +259,54 @@ const viewTypeChangeForChartOrTable = () => {
 
 /**
  * @function
+ * @desc 构建MarkLine
+ */
+const buildMarkLine = ({
+  index,
+  yAxisValue,
+  record
+}: {
+  index: number; yAxisValue: number; record: IChartLineConfig
+}): IReferenceMarkLine => {
+  const distanceList = {
+    '0': [10, 10, 10, 10],
+    '1': [50, -30, 50, -30]
+  };
+
+  const { yearList, isAllYears, label, color, lineStyle } = record;
+  const [r, g, b] = hexToRgb(color);
+  const markLine: IReferenceMarkLine = {
+    name: label,
+    yAxis: yAxisValue,
+    label: {
+        formatter: (params: any) => {
+          return `${label}：${yAxisValue}`
+        },
+        position: 'insideStartTop',
+        backgroundColor: `rgba(${r}, ${g}, ${b}, 0.6)`,
+        color: '#fff',
+        borderColor: '#fff',
+        borderWidth: 1,
+        borderRadius: [4, 4, 4, 4],
+        padding: [4, 8, 4, 8],
+        lineHeight: 15,
+        distance: distanceList[index % 2], //index === 0 ? [10, 10, 10, 10] : [50, -30, 50, -30],
+    },
+    lineStyle: {
+        /** 线条色系 */
+        color,
+        /** 线条宽度 */
+        width: 2,
+        /** solid、dashed、dotted */
+        type: lineStyle,
+    },
+  };
+
+  return markLine;
+}
+
+/**
+ * @function
  * @desc 加载辅助线数据
  */
 const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
@@ -266,50 +315,65 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
     const promiseAll = chartLineSettingConfigRef.value.configList.map((item: IChartLineConfig, index: number) => {
       const { yearList, isAllYears, label, color, lineStyle } = item;
 
-      const distanceList = {
-        '0': [10, 10, 10, 10],
-        '1': [50, -30, 50, -30]
-      };
-
-      return new Promise((_resolve) => {
-          apis.getReferenceLine({
-          metricId,
-          referenceType: item.value,
-          yearList: isAllYears ? [] : yearList
-        }).then(res => {
-          if (res.code === 0) {
-            const [r, g, b] = hexToRgb(color);
-            const markLine: IReferenceMarkLine = {
-              name: label,
-              yAxis: res.data,
-              label: {
-                  formatter: (params: any) => {
-                    return `${label}：${res.data}`
-                  },
-                  position: 'insideStartTop',
-                  backgroundColor: `rgba(${r}, ${g}, ${b}, 0.6)`,
-                  color: '#fff',
-                  borderColor: '#fff',
-                  borderWidth: 1,
-                  borderRadius: [4, 4, 4, 4],
-                  padding: [4, 8, 4, 8],
-                  lineHeight: 15,
-                  distance: distanceList[index % 2], //index === 0 ? [10, 10, 10, 10] : [50, -30, 50, -30],
-              },
-              lineStyle: {
-                  /** 线条色系 */
-                  color,
-                  /** 线条宽度 */
-                  width: 2,
-                  /** solid、dashed、dotted */
-                  type: lineStyle,
-              },
-            };
-
-            _resolve(markLine);
-          }
+      if (props.useStoreName === 'calculator') {
+        return new Promise((_resolve) => {
+          const resData = getLocalReferenceLineData({
+            chartData: cloneDeep(chartDataRef.value),
+            chartLineConfig: cloneDeep(item)
+          });
+          const markLine = buildMarkLine({ index, record: item, yAxisValue: resData });
+          _resolve(markLine);
         });
-      });
+      } else {
+        return new Promise((_resolve) => {
+            apis.getReferenceLine({
+              metricId,
+              referenceType: item.value,
+              yearList: isAllYears ? [] : yearList
+          }).then(res => {
+            if (res.code === 0) {
+              // const distanceList = {
+              //   '0': [10, 10, 10, 10],
+              //   '1': [50, -30, 50, -30]
+              // };
+
+              const markLine = buildMarkLine({
+                index, record: item, yAxisValue: res.data
+              })
+
+              _resolve(markLine);
+
+              // const [r, g, b] = hexToRgb(color);
+              // const markLine: IReferenceMarkLine = {
+              //   name: label,
+              //   yAxis: res.data,
+              //   label: {
+              //       formatter: (params: any) => {
+              //         return `${label}：${res.data}`
+              //       },
+              //       position: 'insideStartTop',
+              //       backgroundColor: `rgba(${r}, ${g}, ${b}, 0.6)`,
+              //       color: '#fff',
+              //       borderColor: '#fff',
+              //       borderWidth: 1,
+              //       borderRadius: [4, 4, 4, 4],
+              //       padding: [4, 8, 4, 8],
+              //       lineHeight: 15,
+              //       distance: distanceList[index % 2], //index === 0 ? [10, 10, 10, 10] : [50, -30, 50, -30],
+              //   },
+              //   lineStyle: {
+              //       /** 线条色系 */
+              //       color,
+              //       /** 线条宽度 */
+              //       width: 2,
+              //       /** solid、dashed、dotted */
+              //       type: lineStyle,
+              //   },
+              // };
+            }
+          });
+        });
+      }
     });
 
     Promise.all(promiseAll).then((res: IReferenceMarkLine[]) => {

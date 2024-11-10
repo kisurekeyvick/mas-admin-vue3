@@ -183,44 +183,46 @@
                         </div>
                       </div>
 
-                      <div class="form-item">
-                        <span class="form-item_label">是否全局:</span>
-                        <div class="form-item_value">
-                          <el-switch
-                            v-model="config.isAllYears"
-                            active-text="全局(所有年份)"
-                            inactive-text="非全局"
-                          />
-                        </div>
-                      </div>
-
-                      <template v-if="!config.isAllYears">
+                      <template v-if="useStoreName !== 'calculator'">
                         <div class="form-item">
-                          <span class="form-item_label">年份选择:</span>
+                          <span class="form-item_label">是否全局:</span>
                           <div class="form-item_value">
-                            <AnalyerYearSelect 
-                              size="small"
-                              :validYears="validYears"
-                              :data="config.yearSource"
-                              @change="handleAssistLineYearSelectChange($event, config)"
+                            <el-switch
+                              v-model="config.isAllYears"
+                              active-text="全局(所有年份)"
+                              inactive-text="非全局"
                             />
-
-                            <!-- <el-select
-                              v-model="config.yearList"
-                              clearable
-                              multiple
-                              :clearable="true"
-                              placeholder="请选择需要计算的年份"
-                            >
-                              <el-option
-                                v-for="item in yearOptions"
-                                :key="item.value"
-                                :label="item.label"
-                                :value="item.value"
-                              />
-                            </el-select> -->
                           </div>
                         </div>
+
+                        <template v-if="!config.isAllYears">
+                          <div class="form-item">
+                            <span class="form-item_label">年份选择:</span>
+                            <div class="form-item_value">
+                              <AnalyerYearSelect 
+                                size="small"
+                                :validYears="validYears"
+                                :data="config.yearSource"
+                                @change="handleAssistLineYearSelectChange($event, config)"
+                              />
+
+                              <!-- <el-select
+                                v-model="config.yearList"
+                                clearable
+                                multiple
+                                :clearable="true"
+                                placeholder="请选择需要计算的年份"
+                              >
+                                <el-option
+                                  v-for="item in yearOptions"
+                                  :key="item.value"
+                                  :label="item.label"
+                                  :value="item.value"
+                                />
+                              </el-select> -->
+                            </div>
+                          </div>
+                        </template>
                       </template>
                     </el-card>
                   </div>

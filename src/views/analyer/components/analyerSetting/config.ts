@@ -51,23 +51,32 @@ export interface IChartSettingRule {
     citySortByYear: string
 }
 
+/** 辅助线枚举值 */
+export enum chartLineValueEnum {
+    mean = 'mean',
+    median = 'median',
+    variance = 'variance',
+    maximum = 'maximum',
+    minimum = 'minimum'
+}
+
 /**
- * @desc 路线配置
+ * @desc 辅助线配置
  */
 export const getChartLineOption = (): IAssistConfig[] => ([
-    { label: '均值', value: 'mean', defaultConfig: {
+    { label: '均值', value: chartLineValueEnum.mean, defaultConfig: {
         color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
-    { label: '中位数', value: 'median', defaultConfig: {
+    { label: '中位数', value: chartLineValueEnum.median, defaultConfig: {
         color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
-    { label: '方差', value: 'variance', defaultConfig: {
+    { label: '方差', value: chartLineValueEnum.variance, defaultConfig: {
         color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
-    { label: '最大值', value: 'maximum', defaultConfig: {
+    { label: '最大值', value: chartLineValueEnum.maximum, defaultConfig: {
         color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
-    { label: '最小值', value: 'minimum', defaultConfig: {
+    { label: '最小值', value: chartLineValueEnum.minimum, defaultConfig: {
         color: undefined, lineStyle: 'solid', yearList: [], yearSource: [], isAllYears: true
     } },
 ])
