@@ -499,7 +499,7 @@ const selectIndicatorToCalculator = (indicator: IIndicator) => {
  */
 const handleReCalculatorExpress = (record: IExpressLogItem) => {
     const { formula } = cloneDeep(record);
-    const metricIdList = formula.filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
+    const metricIdList = formula.filter(i => String(i).includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
     const { insertIndicatorList, indicatorSelectValueList } = metricIdList.reduce((pre, curMetricCode: string) => {
         let result = null;
 
