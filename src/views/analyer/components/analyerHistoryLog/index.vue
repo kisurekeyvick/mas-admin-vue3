@@ -55,7 +55,7 @@
                         <template #default="scope">
                             <div class="title-link">
                                 <span>{{ scope.row.title }}</span>
-                                <span>{{ scope.row.url }}</span>
+                                <!-- <span>{{ scope.row.url }}</span> -->
                             </div>
                         </template>
                     </el-table-column>
