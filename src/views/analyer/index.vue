@@ -317,7 +317,7 @@ const changeRoute = () => {
   });
 
   const logItem = {
-    title: appStore?.appMetricInfo?.appChartTitle,
+    title: `[${appStore?.appMetricInfo.metricCode}] ${appStore?.appMetricInfo?.appChartTitle}`,
     metricId: appStore?.appMetricInfo?.id,
     theme: query.theme,
     searchParams: query,
