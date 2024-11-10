@@ -406,7 +406,6 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
 const selectTargetIndicator = async (treeNode: TreeNode) => {
   const { id, children, categoryList } = treeNode;
   let indicator: ICategoryItem | null = null;
-
   await toggleExpandFirstCategoryItem(treeNode).then(() => {
     if (categoryList.length > 0) {
       /** 如果第一层有数据，则直接选中第一个指标 */
@@ -459,6 +458,13 @@ const selectTargetIndicator = async (treeNode: TreeNode) => {
  */
 const loadMcsCategoryList = () => {
   spinning.value = true;
+
+  apis.getAllCategoryAndMetric({
+    source: props.theme
+  }).then(res => {
+    console.log('一次性全部的数据', res)
+  });
+
   apis.getMcsCategoryList({
     source: props.theme
   }).then( async (res: any) => {
@@ -479,8 +485,10 @@ const loadMcsCategoryList = () => {
             };
           });
 
+          console.log('按需加载出来的全部数据', list)
+
           treeList.value = list;
-          if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
+          if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
             updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
           } else {
             /** 默认选中 */
@@ -496,7 +504,7 @@ const loadMcsCategoryList = () => {
         //   /**
         //    * TODO: 等待验证页面刷新
         //    */
-        //   debugger
+        //   
         //   treeList.value = list;
         //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
         //   return;

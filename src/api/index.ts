@@ -44,6 +44,14 @@ const apis = {
       params: query,
     })
   },
+  /** 【analyer】加载全部的分类和指标 */
+  getAllCategoryAndMetric: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/category/listWithMetrics`,
+      method: 'get',
+      params: query,
+    })
+  },
   /** 【analyer】查看全部分类列表 */
   getMcsCategoryList: (query?: any) => {
     return service({

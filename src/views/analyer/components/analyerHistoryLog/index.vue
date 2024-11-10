@@ -1,7 +1,7 @@
 <template>
     <el-dialog
         v-model="visible" 
-        width='1100px' 
+        width='1200px' 
         @cancel="handleClose"
         :show-close="false"
         :close-on-click-modal="false"
@@ -57,6 +57,11 @@
                                 <span>{{ scope.row.title }}</span>
                                 <span>{{ scope.row.url }}</span>
                             </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="yearList" label="选择年份" width="250">
+                        <template #default="scope">
+                            {{ scope.row.yearList.actualValue.sort((x, y) => y - x).join('、') }}
                         </template>
                     </el-table-column>
                     <el-table-column prop="theme" label="来源" width="80" />

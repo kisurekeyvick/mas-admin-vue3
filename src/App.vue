@@ -155,11 +155,6 @@ body {
 }
 
 @font-face {
-  font-family: LFTEtica;
-  src: url('../../public/LFTEtica-Semibold.woff2');
-}
-
-@font-face {
   font-family: YouShe;
   src: url('../../public/YouShe-dab883d6.ttf');
 }
