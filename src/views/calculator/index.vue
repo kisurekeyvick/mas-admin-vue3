@@ -192,6 +192,7 @@ import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { getDefaultYearList } from '@/views/analyer/config';
 import type { IYearList } from '@/views/analyer/config';
+import { loginAfterSkpi } from '@/utils/common';
 import type { IIndicatorOption } from '@/views/analyer/components/analyerCalculator/config.ts';
 import { judgeExpressIsValid } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
@@ -507,7 +508,7 @@ const handleBackHomePage = () => {
     }
 
     chartSettingStore.initAllSetting();
-    router.back();
+    loginAfterSkpi(router);
 }
 
 /**
