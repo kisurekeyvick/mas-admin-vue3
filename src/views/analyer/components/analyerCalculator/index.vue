@@ -417,6 +417,7 @@ const submit = (action: string = props.action) => {
             formula: formula.join(','),
             operation: operation.join(',')
         };
+        
         // props.willEditFormula
         const useApiFunc = action === 'edit' ? apis.updateFormula({
             ...payload,
@@ -430,7 +431,7 @@ const submit = (action: string = props.action) => {
                     type: 'success',
                 });
 
-                emit('submit', { ...calFormData });
+                emit('submit', { ...calFormData, formula });
             }
         }).finally(() => {
             saveLoading.value = false;

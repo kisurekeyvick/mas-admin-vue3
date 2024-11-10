@@ -166,7 +166,7 @@ export const calculateMetricsFormula = async ({
 }: ICalculateMetricsFormulaParams): Promise<IMetricsData[]> => {
     const { formulaName, formula } = expressionInfo;
     const metricIds: string[] = [];
-    formula.forEach((item: any) => {
+    (formula || []).forEach((item: any) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
             let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
             metricIds.push(metricId);           // 将 MetricId 添加到列表中
