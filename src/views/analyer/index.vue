@@ -42,7 +42,7 @@
                   <span class="appChartTitle-txt">
                     {{ appStore?.appMetricInfo?.appChartTitle || '' }}
 
-                    <!-- <template v-if="appStore.appChartTitle">
+                    <template v-if="appStore?.appMetricInfo?.appChartTitle">
                       <el-tooltip effect="dark" placement="top">
                         <template #content>
                           <span>词条查询</span>
@@ -51,7 +51,7 @@
                           <el-icon><Connection /></el-icon>
                         </span>
                       </el-tooltip>
-                    </template> -->
+                    </template>
                   </span>
                 </el-tooltip>
               </div>
