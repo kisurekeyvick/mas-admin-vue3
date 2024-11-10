@@ -105,7 +105,7 @@
                             <div 
                                 class="formulaList-item" 
                                 :class="[selectedFormula?.id === formula.id ? 'select' : '']"
-                                @click="handleSelectFormular(formula)"
+                                @click="handleSelectFormular(formula, true)"
                             >
                                 <div class="formulaList-item_text">
                                     {{ formula.formulaName }}
@@ -185,6 +185,7 @@ import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/inde
 import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useLogHistoryStore } from '@/stores/logHistory.ts';
 import type { IThemeInfo, IMetricInfo } from '@/stores/app.ts';
 import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
@@ -195,14 +196,16 @@ import type { IIndicatorOption } from '@/views/analyer/components/analyerCalcula
 import { judgeExpressIsValid } from '@/views/analyer/components/analyerCalculator/config.ts';
 import apis from '@/api';
 import dayjs from 'dayjs';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { calculateMetricsFormula } from './config';
+import { calculateMetricsFormula } from './config'; 
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
 const chartSettingStore = useChartSettingStore();
+const logHistoryStore = useLogHistoryStore();
 const themeInfo = ref<IThemeInfo>(appStore.themeInfo);
 const calculatorStore = useCalculatorStore();
 
@@ -272,16 +275,42 @@ const handleAnalyerYearSelectChange = async (event) => {
 
     const selectedFormulaValue = selectedFormula.value || backUpformulaList.value[0] || null;
     if (selectedFormulaValue && Array.isArray(payload.actualValue) && payload.actualValue.length > 0) {
-        await handleSelectFormular(selectedFormulaValue);
+        await handleSelectFormular(selectedFormulaValue, false);
     }
     
-    /** 【重置】排序年份、默认接口排序 */
-    // chartSettingStore.updateAllSetting({
-    //   ...chartSettingStore.chartSetting,
-    //   citySortByYear: undefined,
-    //   citySort: 'default'
-    // });
+    if (yearList.value.actualValue.length > 0) {
+      changeRoute();
+    }
   }
+}
+
+/**
+ * @function
+ * @desc 切换路由，并记录历史记录
+ */
+const changeRoute = () => {
+    const query = {
+        yearList: yearList.value.actualValue.join(','),
+        formulaId: selectedFormula.value.id
+    };
+
+    router.push({
+      query
+    });
+
+    const logItem = {
+        title: calMetricInfo.value?.appChartTitle,
+        theme: topMenuEnum.CALCULATORINDICATOR,
+        searchParams: query,
+        yearList: cloneDeep(yearList.value),
+    };
+
+    setTimeout(() => {
+        logHistoryStore.insertViewUrlsLog({
+            ...logItem,
+            url: window.location.href
+        });
+    }, 20);
 }
 
 const handleMoving= () => {
@@ -351,7 +380,7 @@ const askAwakenTimeSearchControl = () => {
  * @function
  * @desc 选择计算公式
  */
-const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
+const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: boolean = false) => {
     if (yearList?.value?.actualValue?.length === 0) {
         askAwakenTimeSearchControl();
         return;
@@ -395,6 +424,8 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem) => {
         ...(appMetricInfo || {}),
         unit
     });
+
+    needRecord && changeRoute();
 }
 
 const handleAskSelectTime = (msg = '只有选择了时间，才能前往设置') => {
@@ -535,6 +566,25 @@ const handleCloseCalculator = () => {
     console.log('metricsDataList', metricsDataList);
 }
 
+watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
+    if (activeViewUrlInfo) {
+        const { yearList: yearListValue, searchParams, title } = activeViewUrlInfo;
+        const { formulaId } = searchParams;
+        yearList.value = yearListValue;
+        const targetFormular = backUpformulaList.value.find(item => item.id === (formulaId || ''));
+        
+        if (targetFormular) {
+            handleSelectFormular(targetFormular);
+        } else {
+            ElMessageBox.confirm(`${title}已经删除，无法加载数据`, '提示', {
+                confirmButtonText: '确定',
+                showCancelButton: false,
+                type: 'warning',
+            })
+        }
+    }
+})
+
 watch(() => calculatorStore.calculatorConfig, (config) => {
     const { 
         calModalShow, yearList: yearListVal, 
@@ -558,8 +608,15 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
 }, { immediate: true })
 
 onMounted(() => {
+    if (query.yearList) {
+        yearList.value = getDefaultYearList(query.yearList as string);
+    }
+
     loadFormulaList().then(() => {
-        if (!selectedFormula.value && backUpformulaList.value.length > 0) {
+        const targetFormular = backUpformulaList.value.find(item => item.id === (query.formulaId || ''));
+        if (targetFormular) {
+            handleSelectFormular(targetFormular);
+        } else if (!selectedFormula.value && backUpformulaList.value.length > 0) {
             /** 如果没有选中的计算公式，则加载默认第一个 */
             const [firstFormula] = backUpformulaList.value;
             handleSelectFormular(firstFormula);

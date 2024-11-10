@@ -10,16 +10,16 @@ import { cloneDeep } from 'lodash-es';
 
 export interface IViewUrlsLogItem {
     title: string
-    metricId: string
+    metricId?: string
     theme: topMenuEnum
     createTime: string
     searchParams: {
         [key: string]: any
     }
-    metricInfo: IMetricInfo
+    metricInfo?: IMetricInfo
     url: string
     yearList: IYearList
-    searchCategory: ISearchItem | null
+    searchCategory?: ISearchItem | null
     [key: string]: any
 }
 

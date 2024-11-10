@@ -46,7 +46,7 @@
                 <el-table 
                     :data="filterViewUrlsLogList" 
                     style="width: 100%"
-                    height="600"
+                    max-height="600"
                     :pagination="false"
                     border
                     size="small"
@@ -64,7 +64,16 @@
                             {{ scope.row.yearList.actualValue.sort((x, y) => y - x).join('、') }}
                         </template>
                     </el-table-column>
-                    <el-table-column prop="theme" label="来源" width="80" />
+                    <el-table-column prop="theme" label="来源" width="80">
+                        <template #default="scope">
+                            <template v-if="scope.row.theme === topMenuEnum.CALCULATORINDICATOR">
+                                指标计算器
+                            </template>
+                            <template v-else>
+                                {{ scope.row.theme }}
+                            </template>
+                        </template>
+                    </el-table-column>
                     <el-table-column prop="createTime" width="140" label="创建时间" />
                     <el-table-column fixed="right" width="100" prop="opration" label="操作" >
                         <template #default="scope">
@@ -107,6 +116,7 @@ const sourceOptions = ref<Array<{ label: string; value: string }>>([
     { label: useLanguage(['analyer', 'COMET']), value: topMenuEnum.COMET },
     { label: useLanguage(['analyer', 'CAMET']), value: topMenuEnum.CAMET },
     { label: useLanguage(['analyer', 'SHARE']), value: topMenuEnum.SHARE },
+    { label: '指标计算器', value: topMenuEnum.CALCULATORINDICATOR }
 ]);
 
 /** 表达式历史记录 */
@@ -122,7 +132,7 @@ const filterViewUrlsLogList = computed<IViewUrlsLogItem[]>(() => {
     let result: IViewUrlsLogItem[] = [];
 
     if (source) {
-        const theme = useLanguage(['analyer', source])
+        const theme = source === topMenuEnum.CALCULATORINDICATOR ? source : useLanguage(['analyer', source]);
         result = backUpLogList.filter(item => {
             return item.theme === theme;
         });

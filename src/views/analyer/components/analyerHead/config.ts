@@ -26,7 +26,8 @@ export interface ISearchItem {
 export const enum topMenuEnum {
     COMET = 'COMET',
     CAMET = 'CAMET',
-    SHARE = 'SHARE'
+    SHARE = 'SHARE',
+    CALCULATORINDICATOR = 'CALCULATORINDICATOR'
 }
 
 /**
