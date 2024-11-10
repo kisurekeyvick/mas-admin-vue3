@@ -1,7 +1,7 @@
 <template>
     <el-dialog
         v-model="visible" 
-        width='800px' 
+        width='1100px' 
         @cancel="handleClose"
         :show-close="false"
         :close-on-click-modal="false"
@@ -46,7 +46,7 @@
                 <el-table 
                     :data="filterViewUrlsLogList" 
                     style="width: 100%"
-                    height="270"
+                    height="600"
                     :pagination="false"
                     border
                     size="small"

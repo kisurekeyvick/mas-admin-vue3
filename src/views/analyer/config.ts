@@ -19,7 +19,15 @@ export interface IYearList {
     actualValue: number[]
 }
 
-export const getDefaultYearList = (): IYearList => {
+export const getDefaultYearList = (yearList: string = ''): IYearList => {
+    if (yearList) {
+        const list = yearList.split(',');
+        return {
+            source: [{ value: list.map(i => new Date(`${i}`)), type: 'date' }],
+            actualValue: list.map(i => Number(i))
+        }
+    }
+
     return {
         source: [{ value: [new Date()], type: 'date' }],
         actualValue: [Number(dayjs().format('YYYY'))]

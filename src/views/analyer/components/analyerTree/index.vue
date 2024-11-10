@@ -199,6 +199,7 @@ import IconFont from '@/components/routerIcon/index';
 import apis from '@/api';
 import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { useAppStore } from '@/stores/app.ts';
+import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { buildTreeNodeList } from './config';
 import type { TreeNode, ICategoryItem } from './config';
 import { cloneDeep } from 'lodash';
@@ -375,10 +376,10 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
     Promise.all(promiseAll).then(res => {
       const categoryItemList = res;
 
-      emit('indicatorLoaded', {
-        action: '',
-        payload: cloneDeep(categoryItemList)
-      });
+      // emit('indicatorLoaded', {
+      //   action: '',
+      //   payload: cloneDeep(categoryItemList)
+      // });
 
       if (Array.isArray(categoryItemList) && categoryItemList.length > 0) {
           const { children, id, categoryList } = rootNode;
@@ -469,21 +470,56 @@ const loadMcsCategoryList = () => {
         });
 
         const list = buildTreeNodeList(formatData);
-        const nextFirstListValue = await loadRootMcsCategoryItemList(list[0]);
-        list[0] = nextFirstListValue;
+        const promiseAll = list.map(listItem => loadRootMcsCategoryItemList(listItem));
+        Promise.all(promiseAll).then((rootNodeList) => {
+          rootNodeList.forEach(item => {
+            loadTreeDataRecord.value[item.id] = {
+              load: true,
+              isLoading: false
+            };
+          });
 
-        /** 记录加载的id */
-        loadTreeDataRecord.value[list[0].id] = {
-          load: true,
-          isLoading: false
-        };
-        
-        treeList.value = list;
+          treeList.value = list;
+          if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
+            updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+          } else {
+            /** 默认选中 */
+            selectTargetIndicator(rootNodeList[0]);
+          }
+        }).finally(() => {
+          spinning.value = false;
+        });
 
-        /** 默认选中 */
-        selectTargetIndicator(list[0]);
+
+        // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
+        //   /** 如果页面存在url的查询参数 */
+        //   /**
+        //    * TODO: 等待验证页面刷新
+        //    */
+        //   debugger
+        //   treeList.value = list;
+        //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+        //   return;
+        // } else {
+        //   /** 走无状态下的tree初始化 */
+        //   let defaultSelectedTreeNode = list[0];
+
+        //   const nextFirstListValue = await loadRootMcsCategoryItemList(defaultSelectedTreeNode);
+        //   defaultSelectedTreeNode = nextFirstListValue;
+
+        //   /** 记录加载的id */
+        //   loadTreeDataRecord.value[defaultSelectedTreeNode.id] = {
+        //     load: true,
+        //     isLoading: false
+        //   };
+          
+        //   treeList.value = list;
+
+        //   /** 默认选中 */
+        //   selectTargetIndicator(defaultSelectedTreeNode);
+        // }
       }
-  }).finally(() => {
+  }).catch(() => {
     spinning.value = false;
   });
 }

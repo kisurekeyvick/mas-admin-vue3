@@ -636,6 +636,7 @@ const loadMyUserCompany = () => {
  */
 const loadData = async () => {
   if (props?.rangeTime.length == 0) {
+    Promise.resolve('');
     return;
   }
 
@@ -660,6 +661,11 @@ const loadData = async () => {
         useStore().updateAppMetricInfo(res.data);
       }
     });
+
+    if (!metricId) {
+      Promise.reject('');
+      return;
+    }
     
     apis.getMscTableListData({
         metricId,
@@ -683,7 +689,7 @@ const loadData = async () => {
 
           /** 更新图表 */
           viewTypeChangeForChartOrTable();
-          
+
           resolve('');
         }
     }).finally(() => {
@@ -694,7 +700,10 @@ const loadData = async () => {
 
 onMounted(() => {
   loadMyUserCompany();
-  loadData();
+  spinning.value = true;
+  loadData().finally(() => {
+    spinning.value = true;
+  });
 })
 </script>
 <script lang="ts">

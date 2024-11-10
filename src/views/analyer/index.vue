@@ -76,7 +76,7 @@
           </div>
 
           <div class="analyer-center_tree">
-            <AnalyerTree 
+            <AnalyerTree
               :theme="themeInfo.theme"
               @change="handleTreeSelect"
             />
@@ -141,6 +141,7 @@ import {
   nextTick
 } from 'vue';
 import { useRouter } from 'vue-router';
+import { topMenuEnum, themeConfigList, getTopMenuByTitle } from '@/views/analyer/components/analyerHead/config';
 import DragBox from '@/components/dragBox/index.vue';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
@@ -163,7 +164,7 @@ import dayjs from 'dayjs';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import { buildYearsValue, getDefaultYearList } from './config';
 import type { IYearList } from './config';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, debounce } from 'lodash-es';
 
 /** app Store */
 const chartSettingStore = useChartSettingStore();
@@ -218,6 +219,7 @@ const calculatorProps = reactive<{
 });
 
 /** 是否展示tree */
+const canHistoryTreeNode = ref<boolean>(false);
 const analyerTreeVisible = ref<boolean>(true);
 
 /**
@@ -240,10 +242,30 @@ const handleSearchChange = (resData: any) => {
 
 watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
   if (activeViewUrlInfo) {
-    const theme = activeViewUrlInfo.metricInfo.source;
-    yearList.value = activeViewUrlInfo.yearList;
+    const { metricInfo, yearList: yearListValue, searchCategory: searchCategoryValue } = activeViewUrlInfo;
+    const theme = metricInfo.source || themeConfigList[topMenuEnum.COMET].theme;
+    yearList.value = cloneDeep(yearListValue);
+    searchCategory.value = cloneDeep(searchCategoryValue);
 
-    appStore.updateThemeInfo(theme);
+    if (theme !== appStore.themeInfo.theme) {
+      /** 如果当前的主题和即将切换的主题不同，则改变主题，同时触发AnalyerTree的数据重新加载 */
+      appStore.updateThemeInfo(theme);
+      appStore.updateSelectedTreeNodeInfo({
+        firstCategoryNode: null,
+        secondCategoryNode:null,
+        indicator: cloneDeep(searchCategoryValue),
+        action: 'URLSEARCH'
+      });
+    } else {
+      /** 主题一直，则设置选中的节点即可 */
+      appStore.updateSelectedTreeNodeInfo({
+        firstCategoryNode: null,
+        secondCategoryNode:null,
+        indicator: cloneDeep(searchCategoryValue),
+        action: 'HEADSEARCH'
+      });
+    }
+    
     logHistoryStore.clearActiveViewUrlInfo();
   }
 });
@@ -255,6 +277,7 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
 const handleTreeSelect = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
+    canHistoryTreeNode.value = true;
   }
 }
 
@@ -266,6 +289,9 @@ const analyerChartLoadDataComplete = () => {
   if (canHistoryMenu.value && appStore?.appMetricInfo?.id) {
     canHistoryMenu.value = false;
     changeRoute();
+  } else if (canHistoryTreeNode.value && appStore?.appMetricInfo?.id) {
+    canHistoryTreeNode.value = false;
+    changeRoute();
   }
 }
 
@@ -274,12 +300,16 @@ const analyerChartLoadDataComplete = () => {
  * @desc 切换路由，并记录历史记录
  */
 const changeRoute = () => {
+  const indicator = cloneDeep(appStore?.selectedTreeNodeInfo?.indicator);
+
   const query = {
     theme: useLanguage(['analyer', themeInfo.value.theme]),
     yearList: yearList.value.actualValue.join(','),
-    metricId: appStore?.appMetricInfo?.id
+    metricId: appStore?.appMetricInfo?.id,
+    categoryId: indicator?.categoryId
   };
 
+  console.log('appStore?.selectedTreeNodeInfo', appStore?.selectedTreeNodeInfo)
   console.log('appStore?.appMetricInfo', appStore?.appMetricInfo)
 
   router.push({
@@ -292,7 +322,8 @@ const changeRoute = () => {
     theme: query.theme,
     searchParams: query,
     metricInfo: cloneDeep(appStore?.appMetricInfo),
-    yearList: cloneDeep(yearList.value)
+    yearList: cloneDeep(yearList.value),
+    searchCategory: indicator
   };
 
   setTimeout(() => {
@@ -322,7 +353,9 @@ const handleAnalyerYearSelectChange = (event) => {
       citySort: 'default'
     });
 
-    changeRoute();
+    if (yearList.value.actualValue.length > 0) {
+      changeRoute();
+    }
   }
 }
 
@@ -500,7 +533,28 @@ watch(() =>appStore.themeInfo, (info) => {
   themeInfo.value = info;
 });
 
+/**
+ * @function
+ * @desc 初始化页面状态
+ */
+const initPageStatus = () => {
+  const { categoryId, metricId, theme, yearList: yearListValue } = query;
+  const searchCategoryValue = { categoryId, metricId, id: metricId };
+
+  yearList.value = getDefaultYearList(yearListValue as string);
+  const theTheme = getTopMenuByTitle(theme);
+  searchCategory.value = { ...searchCategoryValue };
+  appStore.updateThemeInfo(theTheme.key);
+  appStore.updateSelectedTreeNodeInfo({
+    firstCategoryNode: null,
+    secondCategoryNode:null,
+    indicator: cloneDeep(searchCategoryValue),
+    action: 'URLSEARCH'
+  });
+}
+
 onMounted(() => {
+  initPageStatus();
   loadPPPMetrics();
 });
 </script>

@@ -84,7 +84,7 @@ export interface ISelectedTreeNodeInfo {
     firstCategoryNode: TreeNode | null
     secondCategoryNode: TreeNode | null
     indicator: ICategoryItem | null
-    action?: 'TREESELECT' | 'HEADSEARCH' | ''
+    action?: 'TREESELECT' | 'HEADSEARCH' | 'URLSEARCH' | ''
 }
 
 const getIsAppAdmin = (): boolean => {

@@ -1,3 +1,5 @@
+import { usePicture, useLanguage } from '@/utils/i18/index.ts';
+
 export interface IMenu {
     title: string;  
     key: topMenuEnum;
@@ -51,3 +53,15 @@ export const themeConfigList: any = {
     }
 };
 
+/** 顶部菜单 */
+export const getTopMenuList = ():Array<IMenu> =>([
+    { title: useLanguage(['analyer', 'COMET']), key: topMenuEnum.COMET, icon: 'icon-lib' },
+    { title: useLanguage(['analyer', 'CAMET']), key: topMenuEnum.CAMET, icon: 'icon-lib' },
+    { title: useLanguage(['analyer', 'SHARE']), key: topMenuEnum.SHARE, icon: 'icon-answer-exame' },
+]);
+
+export const getTopMenuByTitle = (title: string): IMenu | null => {
+    const list = getTopMenuList();
+    const target = list.find(item => item.title === title);
+    return target || list[0];
+}

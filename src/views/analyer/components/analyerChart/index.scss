@@ -6,7 +6,7 @@
     position: relative;
 
     &.shrink {
-        width: $shrinkChartWidth;
+        min-width: $shrinkChartWidth;
 
         .chart-legend {
             max-width: calc($shrinkChartWidth - 100px);
