@@ -318,13 +318,14 @@ export const getAnalyerChartOption = ({
     
     const nValue: any = {
         1: '\n',
+        2: '\n\n'
     }
 
     /**
      * @desc 最终图表需要的xAxis.data数据
      */
     const finalXAxisData = dataList.map((item, index) => {
-        const nKey = index % 2;
+        const nKey = index % 3;
         return `${nValue[nKey] || ''}${item.cityName}`;
     });
 
@@ -486,7 +487,7 @@ export const getAnalyerChartOption = ({
             calculable: true,
             grid: {
                 top: 30,
-                bottom: 30,
+                bottom: 40,
                 left: 40,
                 right: 0
             },

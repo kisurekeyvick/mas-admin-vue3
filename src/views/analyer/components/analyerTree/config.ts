@@ -1,3 +1,5 @@
+import { omit } from "lodash-es"
+
 export interface ICategoryItem {
     id: string
     sortOrder: number
@@ -24,6 +26,7 @@ export interface TreeNode {
     select?: boolean
     children: TreeNode[]
     categoryList: ICategoryItem[]
+    [key: string]: any
 }
 
 /**
@@ -42,17 +45,19 @@ export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
         }
     }).sort((x, y) => x.sortOrder - y.sortOrder);
     let exitUnUsed: boolean = true;
+
     const loopListItem = (listItem: TreeNode) => {
         if (!exitUnUsed) {
             return;
         }
 
         const children = list.filter(i => i.parentId === listItem.id && i._isUsed !== true).map(i => {
+            const { metricList } = i;
             return {
-                ...i,
+                ...omit(i, ['metricList']),
                 _isUsed: true,
                 children: [],
-                categoryList: [],
+                categoryList: Array.isArray(metricList) ? metricList : [],
             };
         });
         listItem.children.push(...children);

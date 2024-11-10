@@ -51,7 +51,16 @@
                   </template>
                 </div>
 
-                <template v-if="isRootLoading(treeRoot)">
+                <span 
+                    class="expandIcon"
+                    :class="{
+                      'expand': treeRoot.show,
+                    }"
+                >
+                    <IconFont class="icon-font" type="icon-right" />
+                </span>
+
+                <!-- <template v-if="isRootLoading(treeRoot)">
                   <span class="isloading">
                     <IconFont class="icon-font" type="icon-loading" />
                   </span>
@@ -65,7 +74,7 @@
                   >
                       <IconFont class="icon-font" type="icon-right" />
                   </span>
-                </template>
+                </template> -->
               </div>
 
               <!-- 一级分类 -> 指标 -->
@@ -221,12 +230,12 @@ const spinning = ref<boolean>(true);
 
 /** tree节点 */
 const treeList = ref<TreeNode[]>([]);
-const loadTreeDataRecord = ref<{
-  [key: string]: {
-    load: boolean
-    isLoading: boolean
-  }
-}>({})
+// const loadTreeDataRecord = ref<{
+//   [key: string]: {
+//     load: boolean
+//     isLoading: boolean
+//   }
+// }>({})
 
 /**
  * @function
@@ -246,14 +255,14 @@ const isTreeNodeSelectByAppStore = (curNode: TreeNode,
  * @function
  * @desc root节点是否处于加载中
  */
-const isRootLoading = (rootNode: TreeNode) => {
-  const loadLog = loadTreeDataRecord.value[rootNode.id];
-  if (!loadLog) {
-    return false;
-  }
+// const isRootLoading = (rootNode: TreeNode) => {
+//   const loadLog = loadTreeDataRecord.value[rootNode.id];
+//   if (!loadLog) {
+//     return false;
+//   }
 
-  return loadLog.isLoading;
-}
+//   return loadLog.isLoading;
+// }
 
 /**
  * @function
@@ -269,28 +278,30 @@ const isRootLoading = (rootNode: TreeNode) => {
         }
     });
 
-    if (!loadTreeDataRecord.value[root.id]) {
-      return new Promise(async (resolve, reject) => {
-          /** 没有加载过数据 */
-        loadTreeDataRecord.value[root.id] = {
-          isLoading: true,
-          load: false
-        };
+    return Promise.resolve(root);
 
-        const nextRoot = await loadRootMcsCategoryItemList(root);
-        root = nextRoot;
+    // if (!loadTreeDataRecord.value[root.id]) {
+    //   return new Promise(async (resolve, reject) => {
+    //       /** 没有加载过数据 */
+    //     loadTreeDataRecord.value[root.id] = {
+    //       isLoading: true,
+    //       load: false
+    //     };
+
+    //     const nextRoot = await loadRootMcsCategoryItemList(root);
+    //     root = nextRoot;
         
-        /** 记录加载的id */
-        loadTreeDataRecord.value[root.id] = {
-          isLoading: false,
-          load: true
-        };
+    //     /** 记录加载的id */
+    //     loadTreeDataRecord.value[root.id] = {
+    //       isLoading: false,
+    //       load: true
+    //     };
 
-        resolve(root)
-      })
-    } else {
-      return Promise.resolve(root)
-    }
+    //     resolve(root)
+    //   })
+    // } else {
+    //   return Promise.resolve(root)
+    // }
 }
 
 /**
@@ -462,74 +473,85 @@ const loadMcsCategoryList = () => {
   apis.getAllCategoryAndMetric({
     source: props.theme
   }).then(res => {
-    console.log('一次性全部的数据', res)
-  });
-
-  apis.getMcsCategoryList({
-    source: props.theme
-  }).then( async (res: any) => {
-      if (res.code === 0) {
-        const formatData = res.data.map((item: any) => {
-          return {
-            ...item,
-          };
-        });
-
-        const list = buildTreeNodeList(formatData);
-        const promiseAll = list.map(listItem => loadRootMcsCategoryItemList(listItem));
-        Promise.all(promiseAll).then((rootNodeList) => {
-          rootNodeList.forEach(item => {
-            loadTreeDataRecord.value[item.id] = {
-              load: true,
-              isLoading: false
-            };
-          });
-
-          console.log('按需加载出来的全部数据', list)
-
-          treeList.value = list;
-          if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
-            updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
-          } else {
-            /** 默认选中 */
-            selectTargetIndicator(rootNodeList[0]);
-          }
-        }).finally(() => {
-          spinning.value = false;
-        });
-
-
-        // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
-        //   /** 如果页面存在url的查询参数 */
-        //   /**
-        //    * TODO: 等待验证页面刷新
-        //    */
-        //   
-        //   treeList.value = list;
-        //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
-        //   return;
-        // } else {
-        //   /** 走无状态下的tree初始化 */
-        //   let defaultSelectedTreeNode = list[0];
-
-        //   const nextFirstListValue = await loadRootMcsCategoryItemList(defaultSelectedTreeNode);
-        //   defaultSelectedTreeNode = nextFirstListValue;
-
-        //   /** 记录加载的id */
-        //   loadTreeDataRecord.value[defaultSelectedTreeNode.id] = {
-        //     load: true,
-        //     isLoading: false
-        //   };
-          
-        //   treeList.value = list;
-
-        //   /** 默认选中 */
-        //   selectTargetIndicator(defaultSelectedTreeNode);
-        // }
+    if (res.code === 0) {
+      const list = buildTreeNodeList(res.data);
+      treeList.value = list;
+      if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
+        updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+      } else {
+        /** 默认选中 */
+        selectTargetIndicator(list[0]);
       }
-  }).catch(() => {
+    }
+  }).finally(() => {
     spinning.value = false;
   });
+
+  // apis.getMcsCategoryList({
+  //   source: props.theme
+  // }).then( async (res: any) => {
+  //     if (res.code === 0) {
+  //       const formatData = res.data.map((item: any) => {
+  //         return {
+  //           ...item,
+  //         };
+  //       });
+
+  //       // const list = buildTreeNodeList(formatData);
+  //       // const promiseAll = list.map(listItem => loadRootMcsCategoryItemList(listItem));
+  //       // Promise.all(promiseAll).then((rootNodeList) => {
+  //       //   // rootNodeList.forEach(item => {
+  //       //   //   loadTreeDataRecord.value[item.id] = {
+  //       //   //     load: true,
+  //       //   //     isLoading: false
+  //       //   //   };
+  //       //   // });
+
+  //       //   console.log('按需加载出来的全部数据', list)
+
+  //       //   // treeList.value = list;
+  //       //   // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
+  //       //   //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+  //       //   // } else {
+  //       //   //   /** 默认选中 */
+  //       //   //   selectTargetIndicator(rootNodeList[0]);
+  //       //   // }
+  //       // }).finally(() => {
+  //       //   // spinning.value = false;
+  //       // });
+
+
+  //       // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
+  //       //   /** 如果页面存在url的查询参数 */
+  //       //   /**
+  //       //    * TODO: 等待验证页面刷新
+  //       //    */
+  //       //   
+  //       //   treeList.value = list;
+  //       //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+  //       //   return;
+  //       // } else {
+  //       //   /** 走无状态下的tree初始化 */
+  //       //   let defaultSelectedTreeNode = list[0];
+
+  //       //   const nextFirstListValue = await loadRootMcsCategoryItemList(defaultSelectedTreeNode);
+  //       //   defaultSelectedTreeNode = nextFirstListValue;
+
+  //       //   /** 记录加载的id */
+  //       //   loadTreeDataRecord.value[defaultSelectedTreeNode.id] = {
+  //       //     load: true,
+  //       //     isLoading: false
+  //       //   };
+          
+  //       //   treeList.value = list;
+
+  //       //   /** 默认选中 */
+  //       //   selectTargetIndicator(defaultSelectedTreeNode);
+  //       // }
+  //     }
+  // }).catch(() => {
+  //   spinning.value = false;
+  // });
 }
 
 /**
