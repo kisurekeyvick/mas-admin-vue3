@@ -15,9 +15,14 @@
         overflow: hidden;
         display: flex;
         align-items: center;
+        line-height: 32px;
 
         .cityIcon {
             margin-right: 6px;
+        }
+
+        .view-calendar {
+            margin-right: 8px;
         }
 
         .view-value {
@@ -31,9 +36,9 @@
         .view-clear {
             opacity: 0;
             position: absolute;
-            top: 1%;
+            top: 1px;
             right: 1px;
-            height: 98%;
+            height: 28px;
             background-color: #fff;
             width: 25px;
             display: flex;
@@ -51,9 +56,10 @@
     .yearPicker-modal {
         position: absolute;
         top: 35px;
-        width: 100%;
+        width: 130%;
         left: 0;
         z-index: 100;
+        text-align: center;
     }
 
     .modal-content {
@@ -61,6 +67,27 @@
         background: var(--el-bg-color-overlay);
         border: 1px solid var(--el-border-color-light);
         position: relative;
+
+        &_top {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 40px 1fr 40px;
+            border-bottom: 1px solid #ebeef5;
+
+            .arrowLeft {
+                text-align: left;
+                cursor: pointer;
+            }
+
+            .arrowTitle {
+                text-align: center;
+            }
+
+            .arrowRight {
+                text-align: right;
+                cursor: pointer;
+            }
+        }
 
         .option-arrow {
             position: absolute;
@@ -109,5 +136,34 @@
             padding: 4px 12px;
             text-align: right;
         }
+    }
+}
+
+/* 主题配置 */
+@mixin themeSPYearSelect($ThemeColor) {
+    .modal-content {
+        .option-item {
+            &:hover {
+                color: $ThemeColor;
+            }
+
+            &.select {
+                background-color: $ThemeColor;
+            }
+        }
+    }
+}
+
+.sp-year-picker {
+    &.COMET{
+        @include themeSPYearSelect($cometColor);
+    }
+
+    &.CAMET {
+        @include themeSPYearSelect($cametColor);
+    }
+
+    &.SHARE {
+        @include themeSPYearSelect($shareColor);
     }
 }

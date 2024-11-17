@@ -1,14 +1,14 @@
 <template>
     <div 
         class="sp-year-picker"
-        :id="props.id || defaultID"
+        :id="defaultID"
         :class="[props.theme]"
         :style="{
             width: props.width + 'px'
         }"
     >
         <div class="yearPicker-view" @click="handleShow">
-            <IconFont type="icon-city" class="cityIcon" />
+            <span class="view-calendar"><el-icon><Calendar /></el-icon></span>
 
             <template v-if="yearList.length > 0">
                 <template v-if="clearable">
@@ -18,13 +18,16 @@
                 </template>
             </template>
             <template v-else>
-                <span >{{ placeholder || '请选择' }}</span>
+                <span >{{ placeholder || '请选择年份' }}</span>
             </template>
         </div>
         <div class="yearPicker-modal" v-if="optionPropsRef.show">
             <div class="modal-content">
+                <div class="option-arrow" />
                 <div class="modal-content_top">
-
+                    <span class="arrowLeft" @click="changeOptions('arrowLeft')"><el-icon><DArrowLeft /></el-icon></span>
+                    <span class="arrowTitle">{{ optionPropsRef.title }}</span>
+                    <span class="arrowRight" @click="changeOptions('arrowRight')"><el-icon><DArrowRight /></el-icon></span>
                 </div>
                 <div class="modal-content_list">
                     <template v-for="(option, index) in optionPropsRef.options" :key="index">
@@ -52,14 +55,14 @@ import {
 import IconFont from '@/components/routerIcon/index';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import dayjs from 'dayjs';
+import { getUUId } from '@/utils/common';
 import { cloneDeep } from 'lodash';
 
-const defaultID = 'SP_YEAR_SELECT'
+const defaultID = 'ANALYER_SP_YEAR_SELECT' + getUUId();
 const defaultNum = 20;
 
 /** 传递的参数 */
 const props = defineProps<{
-    id?: string
     width: number
     theme: topMenuEnum
     value: string[] | number[]
@@ -94,8 +97,6 @@ const handleClear = () => {
  * @desc 展示选择项
  */
  const handleShow = () => {
-    optionPropsRef.value.show = true;
-    
     const year = Number(dayjs().format('YYYY'));
     const list: string[] = [];
     Array(props.num || defaultNum).fill('').forEach((_, index) => {
@@ -104,12 +105,41 @@ const handleClear = () => {
     });
     
     optionPropsRef.value.options = list;
-    optionPropsRef.value.title = `${list[0]}年-${list[list.length - 1]}年`;
+    optionPropsRef.value.title = `${list[0]} 年 - ${list[list.length - 1]} 年`;
+    optionPropsRef.value.show = true;
+
+    console.log('optionPropsRef', optionPropsRef.value)
 }
 
 const handleConfirm = () => {
     emit('change', cloneDeep(yearList.value));
     optionPropsRef.value.show = false;
+}
+
+const buildOptions = (year: number) => {
+    const list: string[] = [];
+    Array(props.num || defaultNum).fill('').forEach((_, index) => {
+        const numValue = Number(year - index);
+        list.unshift(String(numValue));
+    });
+    return list;
+}
+
+const changeOptions = (type: 'arrowLeft' | 'arrowRight') => {
+    const pointYear = (() => {
+        const options = optionPropsRef.value.options;
+        if (type === 'arrowLeft') {
+            const year = options[0];
+            return Number(year) - 1;
+        } else {
+            const year = options[options.length - 1];
+            return Number(year) + 1 + (props.num || defaultNum);
+        }
+    })();
+
+    const list = buildOptions(pointYear);
+    optionPropsRef.value.options = list;
+    optionPropsRef.value.title = `${list[0]} 年 - ${list[list.length - 1]} 年`;
 }
 
 /**

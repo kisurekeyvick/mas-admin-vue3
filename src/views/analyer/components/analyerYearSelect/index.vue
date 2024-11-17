@@ -22,7 +22,7 @@
 
         <el-dialog
             v-model="dateTimeModalProps.show" 
-            width='400px' 
+            width='500px' 
             @cancel="handleCloseDateTime"
             :show-close="false"
             :close-on-click-modal="false"
@@ -45,11 +45,10 @@
                         <div class="dateTime-list_item" >
                             <div class="item-control">
                                 <template v-if="dateTime.type === 'date'">
-                                    <SPYearPicker 
-                                        id="ANALYER_SP_YEAR_SELECT"
+                                    <SPYearPicker
                                         :value="dateTime.value"
                                         :theme="props.theme"
-                                        :width="250"
+                                        :width="220"
                                         :clearable="true"
                                         :num=20
                                     />
