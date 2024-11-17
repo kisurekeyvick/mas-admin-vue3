@@ -11,6 +11,8 @@
             <span class="view-calendar"><el-icon><Calendar /></el-icon></span>
 
             <template v-if="yearList.length > 0">
+                <span class="view-value">{{ optionPropsRef.selectYearList.join(', ') }}</span>
+
                 <template v-if="clearable">
                     <span class="view-clear" @click.stop="handleClear">
                         <el-icon><CircleClose /></el-icon>
@@ -86,7 +88,7 @@ const optionPropsRef = ref<{
 })
 
 /** emit事件 */
-const emit = defineEmits(['change']);
+const emit = defineEmits(['change', 'input']);
 
 const handleClear = () => {
     emit('change', []);
@@ -133,10 +135,10 @@ const changeOptions = (type: 'arrowLeft' | 'arrowRight') => {
             return Number(year) - 1;
         } else {
             const year = options[options.length - 1];
-            return Number(year) + 1 + (props.num || defaultNum);
+            return Number(year) + (props.num || defaultNum);
         }
     })();
-
+    
     const list = buildOptions(pointYear);
     optionPropsRef.value.options = list;
     optionPropsRef.value.title = `${list[0]} 年 - ${list[list.length - 1]} 年`;
@@ -155,12 +157,16 @@ const changeOptions = (type: 'arrowLeft' | 'arrowRight') => {
     } else {
         optionPropsRef.value.selectYearList.push(value);
     }
+    
+    yearList.value = optionPropsRef.value.selectYearList.map(item => dayjs(item))
+
+    emit('change', yearList.value);
 }
 
-watch(() => [props.value], () => {
+watch(() => [props.value], (value) => {
     const dayJsValueList = (props.value || []).map(item => dayjs(item));
     yearList.value = dayJsValueList;
-    optionPropsRef.value.selectYearList = dayJsValueList.map(item => item.format('YYYY-MM'));
+    optionPropsRef.value.selectYearList = dayJsValueList.map(item => item.format('YYYY'));
 }, { immediate: true })
 
 /**
@@ -169,11 +175,12 @@ watch(() => [props.value], () => {
  */
 const listenMonthSelectClick = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
-    const containerID = props.id || defaultID;
+    const containerID = defaultID;
     const container = document.querySelector(`#${containerID}`);
     
     if (container && !container.contains(target)) {
         optionPropsRef.value.show = false;
+        optionPropsRef.value.options = [];
     }
 }
 

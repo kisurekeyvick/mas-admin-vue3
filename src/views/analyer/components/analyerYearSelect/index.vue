@@ -41,6 +41,7 @@
                 </div>
                 
                 <div class="dateTime-list">
+                    <p>{{ dateTimeModalProps.dateTimeList }}</p>
                     <template v-for="(dateTime, index) in dateTimeModalProps.dateTimeList" :key="index">
                         <div class="dateTime-list_item" >
                             <div class="item-control">
@@ -51,13 +52,15 @@
                                         :width="220"
                                         :clearable="true"
                                         :num=20
+                                        @change="handeleSPYearPickerChange($event, index)"
+                                        placeholder="请选择年份"
                                     />
 
-                                    <el-date-picker
+                                    <!-- <el-date-picker
                                         v-model="dateTime.value"
                                         type="years"
                                         placeholder="请选择年份"
-                                    />
+                                    /> -->
                                 </template>
                                 <template v-else>
                                     <el-date-picker
@@ -275,6 +278,14 @@ const disableData = (value) => {
     }
 
     return false;
+}
+
+/**
+ * @function
+ * @desc 时间发生变化
+ */
+const handeleSPYearPickerChange = (event, index) => {
+    dateTimeModalProps.value.dateTimeList[index].value = event;
 }
 
 /**

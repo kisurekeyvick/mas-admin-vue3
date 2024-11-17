@@ -31,6 +31,7 @@
             white-space: nowrap;
             border-radius: 4px;
             overflow: hidden;
+            color: #606266;
         }
 
         .view-clear {
@@ -56,7 +57,7 @@
     .yearPicker-modal {
         position: absolute;
         top: 35px;
-        width: 130%;
+        width: 320px;
         left: 0;
         z-index: 100;
         text-align: center;
@@ -69,7 +70,7 @@
         position: relative;
 
         &_top {
-            padding: 12px;
+            padding: 20px 12px 12px;
             display: grid;
             grid-template-columns: 40px 1fr 40px;
             border-bottom: 1px solid #ebeef5;
@@ -81,12 +82,21 @@
 
             .arrowTitle {
                 text-align: center;
+                font-size: 16px;
+                margin-top: -10px;
             }
 
             .arrowRight {
                 text-align: right;
                 cursor: pointer;
             }
+        }
+
+        &_list {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            grid-gap: 16px;
+            padding: 12px 20px;
         }
 
         .option-arrow {
@@ -118,7 +128,8 @@
             justify-content: center;
             color: #606266;
             border-radius: 18px;
-            margin: 10px 10px 10px 0;
+            font-size: 12px;
+            // margin: 10px 10px 10px 0;
             padding: 0 12px;
 
             &.select {
@@ -133,7 +144,7 @@
         .option-btn {
             border-top: 1px solid #e4e7ed;
             font-size: 0;
-            padding: 4px 12px;
+            padding: 8px 12px;
             text-align: right;
         }
     }
@@ -142,6 +153,17 @@
 /* 主题配置 */
 @mixin themeSPYearSelect($ThemeColor) {
     .modal-content {
+        .modal-content_top {
+            .arrowLeft, 
+            .arrowTitle,
+            .arrowRight {
+                &:hover {
+                    color: $ThemeColor;
+                    cursor: pointer;
+                }
+            }
+        }
+
         .option-item {
             &:hover {
                 color: $ThemeColor;
