@@ -41,7 +41,7 @@
                 </div>
                 
                 <div class="dateTime-list">
-                    <p>{{ dateTimeModalProps.dateTimeList }}</p>
+                    <!-- <p>{{ dateTimeModalProps.dateTimeList }}</p> -->
                     <template v-for="(dateTime, index) in dateTimeModalProps.dateTimeList" :key="index">
                         <div class="dateTime-list_item" >
                             <div class="item-control">
