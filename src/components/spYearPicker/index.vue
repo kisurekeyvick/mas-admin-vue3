@@ -1,0 +1,170 @@
+<template>
+    <div 
+        class="sp-year-picker"
+        :id="props.id || defaultID"
+        :class="[props.theme]"
+        :style="{
+            width: props.width + 'px'
+        }"
+    >
+        <div class="yearPicker-view" @click="handleShow">
+            <IconFont type="icon-city" class="cityIcon" />
+
+            <template v-if="yearList.length > 0">
+                <template v-if="clearable">
+                    <span class="view-clear" @click.stop="handleClear">
+                        <el-icon><CircleClose /></el-icon>
+                    </span>
+                </template>
+            </template>
+            <template v-else>
+                <span >{{ placeholder || '请选择' }}</span>
+            </template>
+        </div>
+        <div class="yearPicker-modal" v-if="optionPropsRef.show">
+            <div class="modal-content">
+                <div class="modal-content_top">
+
+                </div>
+                <div class="modal-content_list">
+                    <template v-for="(option, index) in optionPropsRef.options" :key="index">
+                        <span 
+                            class="option-item" 
+                            @click="toggleSelectOption(option)"
+                            :class="[optionPropsRef.selectYearList.includes(option) ? 'select' : '']">
+                            {{ option }}
+                        </span>
+                    </template>
+                </div>
+                <div class="option-btn">
+                    <el-button size="small" @click="handleConfirm">确定</el-button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script lang="ts" setup>
+import {
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch,
+  onBeforeMount,
+  onUnmounted
+} from 'vue';
+import IconFont from '@/components/routerIcon/index';
+import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import dayjs from 'dayjs';
+import { cloneDeep } from 'lodash';
+
+const defaultID = 'SP_YEAR_SELECT'
+const defaultNum = 20;
+
+/** 传递的参数 */
+const props = defineProps<{
+    id?: string
+    width: number
+    theme: topMenuEnum
+    value: string[] | number[]
+    placeholder?: string
+    clearable: boolean
+    num: number
+}>();
+
+const yearList = ref<Array<dayjs.Dayjs>>([])
+
+const optionPropsRef = ref<{
+    show: boolean
+    selectYearList: string[]
+    options: string[],
+    title: string
+}>({
+    show: false,
+    selectYearList: [],
+    options: [],
+    title: '',
+})
+
+/** emit事件 */
+const emit = defineEmits(['change']);
+
+const handleClear = () => {
+    emit('change', []);
+}
+
+/**
+ * @function
+ * @desc 展示选择项
+ */
+ const handleShow = () => {
+    optionPropsRef.value.show = true;
+    
+    const year = Number(dayjs().format('YYYY'));
+    const list: string[] = [];
+    Array(props.num || defaultNum).fill('').forEach((_, index) => {
+        const numValue = Number(year - index);
+        list.unshift(String(numValue));
+    });
+    
+    optionPropsRef.value.options = list;
+    optionPropsRef.value.title = `${list[0]}年-${list[list.length - 1]}年`;
+}
+
+const handleConfirm = () => {
+    emit('change', cloneDeep(yearList.value));
+    optionPropsRef.value.show = false;
+}
+
+/**
+ * @function
+ * @desc 点击选项
+ */
+ const toggleSelectOption = (value: string) => {
+    const index = optionPropsRef.value.selectYearList.findIndex(item => item === value);
+
+    /** 多选操作*/    
+    if (index > -1) {
+        optionPropsRef.value.selectYearList.splice(index, 1);
+    } else {
+        optionPropsRef.value.selectYearList.push(value);
+    }
+}
+
+watch(() => [props.value], () => {
+    const dayJsValueList = (props.value || []).map(item => dayjs(item));
+    yearList.value = dayJsValueList;
+    optionPropsRef.value.selectYearList = dayJsValueList.map(item => item.format('YYYY-MM'));
+}, { immediate: true })
+
+/**
+ * @function
+ * @desc 监听选择器的点击
+ */
+const listenMonthSelectClick = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    const containerID = props.id || defaultID;
+    const container = document.querySelector(`#${containerID}`);
+    
+    if (container && !container.contains(target)) {
+        optionPropsRef.value.show = false;
+    }
+}
+
+const toggleShowCityModal = (event: MouseEvent) => {
+    listenMonthSelectClick(event)
+}
+
+defineExpose({ toggleShowCityModal });
+
+onMounted(() => {
+    window.addEventListener('click', listenMonthSelectClick);
+})
+
+onUnmounted(() => {
+    window.removeEventListener('click', listenMonthSelectClick);
+})
+
+</script>
+<script lang="ts">
+export default { name: 'SPYearPicker' };
+</script>
+<style lang="scss" scoped>
+@import './index.scss';
+</style>

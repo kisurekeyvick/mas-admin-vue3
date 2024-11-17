@@ -45,6 +45,15 @@
                         <div class="dateTime-list_item" >
                             <div class="item-control">
                                 <template v-if="dateTime.type === 'date'">
+                                    <SPYearPicker 
+                                        id="ANALYER_SP_YEAR_SELECT"
+                                        :value="dateTime.value"
+                                        :theme="props.theme"
+                                        :width="250"
+                                        :clearable="true"
+                                        :num=20
+                                    />
+
                                     <el-date-picker
                                         v-model="dateTime.value"
                                         type="years"
@@ -101,6 +110,7 @@ import IconFont from '@/components/routerIcon/index';
 import { IDateTimeItem } from './config';
 import { cloneDeep } from 'lodash-es';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
+import SPYearPicker from '@/components/spYearPicker/index.vue';
 import { message } from 'ant-design-vue';
 import { buildYearsValue } from '@/views/analyer/config.ts';
 import dayjs from 'dayjs';
