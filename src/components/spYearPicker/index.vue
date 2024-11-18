@@ -26,6 +26,7 @@
         <div 
             class="yearPicker-modal"
             :class="[optionPropsRef.direction]"
+            :style="optionPropsRef.styleValue"
             v-if="optionPropsRef.show"
         >
             <div class="modal-content">
@@ -84,13 +85,15 @@ const optionPropsRef = ref<{
     selectYearList: string[]
     options: string[],
     title: string
-    direction: 'top' | 'bottom'
+    direction: 'top' | 'bottom',
+    styleValue: any
 }>({
     show: false,
     selectYearList: [],
     options: [],
     title: '',
-    direction: 'bottom'
+    direction: 'bottom',
+    styleValue: {}
 })
 
 /** emit事件 */
@@ -106,10 +109,17 @@ const handleClear = () => {
  */
  const handleShow = (event) => {
     const info = event?.target?.getBoundingClientRect();
+    console.log('info', info)
     if (info && info.top > 395) {
         optionPropsRef.value.direction = 'top';
+        optionPropsRef.value.styleValue = {
+            'top': `${info.top - 366 - 10}px`
+        };
     } else {
         optionPropsRef.value.direction = 'bottom';
+        optionPropsRef.value.styleValue = {
+            'top': `${info.top + 40}px`
+        };
     }
 
     console.log('info', info)

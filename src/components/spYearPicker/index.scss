@@ -54,10 +54,10 @@
     }
 
     .yearPicker-modal {
-        position: absolute;
-        top: 35px;
+        position: fixed;
         width: 320px;
-        left: 0;
+        left: 50%;
+        transform: translate(-70%, 0);
         z-index: 100;
         text-align: center;
 
