@@ -23,7 +23,11 @@
                 <span >{{ placeholder || '请选择年份' }}</span>
             </template>
         </div>
-        <div class="yearPicker-modal" v-if="optionPropsRef.show">
+        <div 
+            class="yearPicker-modal"
+            :class="[optionPropsRef.direction]"
+            v-if="optionPropsRef.show"
+        >
             <div class="modal-content">
                 <div class="option-arrow" />
                 <div class="modal-content_top">
@@ -80,11 +84,13 @@ const optionPropsRef = ref<{
     selectYearList: string[]
     options: string[],
     title: string
+    direction: 'top' | 'bottom'
 }>({
     show: false,
     selectYearList: [],
     options: [],
     title: '',
+    direction: 'bottom'
 })
 
 /** emit事件 */
@@ -98,7 +104,15 @@ const handleClear = () => {
  * @function
  * @desc 展示选择项
  */
- const handleShow = () => {
+ const handleShow = (event) => {
+    const info = event?.target?.getBoundingClientRect();
+    if (info && info.top > 395) {
+        optionPropsRef.value.direction = 'top';
+    } else {
+        optionPropsRef.value.direction = 'bottom';
+    }
+
+    console.log('info', info)
     const year = Number(dayjs().format('YYYY'));
     const list: string[] = [];
     Array(props.num || defaultNum).fill('').forEach((_, index) => {
@@ -109,8 +123,6 @@ const handleClear = () => {
     optionPropsRef.value.options = list;
     optionPropsRef.value.title = `${list[0]} 年 - ${list[list.length - 1]} 年`;
     optionPropsRef.value.show = true;
-
-    console.log('optionPropsRef', optionPropsRef.value)
 }
 
 const handleConfirm = () => {
@@ -180,6 +192,7 @@ const listenMonthSelectClick = (event: MouseEvent) => {
     
     if (container && !container.contains(target)) {
         optionPropsRef.value.show = false;
+        optionPropsRef.value.direction = 'bottom';
         optionPropsRef.value.options = [];
     }
 }

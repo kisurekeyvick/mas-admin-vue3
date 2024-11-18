@@ -2,7 +2,6 @@
 @import '@/assets/style/analyerTheme.scss';
 
 .sp-year-picker {
-    margin-bottom: 12px;
     position: relative;
 
     .yearPicker-view {
@@ -61,91 +60,108 @@
         left: 0;
         z-index: 100;
         text-align: center;
-    }
 
-    .modal-content {
-        box-shadow: var(--el-box-shadow-light);
-        background: var(--el-bg-color-overlay);
-        border: 1px solid var(--el-border-color-light);
-        position: relative;
-
-        &_top {
-            padding: 20px 12px 12px;
-            display: grid;
-            grid-template-columns: 40px 1fr 40px;
-            border-bottom: 1px solid #ebeef5;
-
-            .arrowLeft {
-                text-align: left;
-                cursor: pointer;
-            }
-
-            .arrowTitle {
-                text-align: center;
-                font-size: 16px;
-                margin-top: -10px;
-            }
-
-            .arrowRight {
-                text-align: right;
-                cursor: pointer;
-            }
-        }
-
-        &_list {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr 1fr;
-            grid-gap: 16px;
-            padding: 12px 20px;
-        }
-
-        .option-arrow {
-            position: absolute;
-            left: 50%;
-            top: -5px;
-            width: 10px;
-            height: 10px;
-            border-bottom-color: transparent !important;
-            border-right-color: transparent !important;
-            border-top-left-radius: 2px;
+        .modal-content {
+            box-shadow: var(--el-box-shadow-light);
             background: var(--el-bg-color-overlay);
             border: 1px solid var(--el-border-color-light);
-            transform: rotate(45deg);
-            z-index: 101;
-        }
-
-        .option-list {
-            padding: 0 12px;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
-        .option-item {
-            cursor: pointer;
-            height: 36px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #606266;
-            border-radius: 18px;
-            font-size: 12px;
-            // margin: 10px 10px 10px 0;
-            padding: 0 12px;
-
-            &.select {
-                color: #fff;
-
-                &:hover {
-                    color: #fff !important;
+            position: relative;
+    
+            &_top {
+                padding: 20px 12px 12px;
+                display: grid;
+                grid-template-columns: 40px 1fr 40px;
+                border-bottom: 1px solid #ebeef5;
+    
+                .arrowLeft {
+                    text-align: left;
+                    cursor: pointer;
                 }
+    
+                .arrowTitle {
+                    text-align: center;
+                    font-size: 16px;
+                    margin-top: -10px;
+                }
+    
+                .arrowRight {
+                    text-align: right;
+                    cursor: pointer;
+                }
+            }
+    
+            &_list {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+                grid-gap: 16px;
+                padding: 12px 20px;
+            }
+    
+            .option-arrow {
+                position: absolute;
+                left: 50%;
+                width: 10px;
+                height: 10px;
+                border-bottom-color: transparent !important;
+                border-right-color: transparent !important;
+                border-top-left-radius: 2px;
+                background: var(--el-bg-color-overlay);
+                border: 1px solid var(--el-border-color-light);
+                transform: rotate(45deg);
+                z-index: 101;
+            }
+    
+            .option-list {
+                padding: 0 12px;
+                max-height: 300px;
+                overflow-y: auto;
+            }
+    
+            .option-item {
+                cursor: pointer;
+                height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #606266;
+                border-radius: 18px;
+                font-size: 12px;
+                // margin: 10px 10px 10px 0;
+                padding: 0 12px;
+    
+                &.select {
+                    color: #fff;
+    
+                    &:hover {
+                        color: #fff !important;
+                    }
+                }
+            }
+    
+            .option-btn {
+                border-top: 1px solid #e4e7ed;
+                font-size: 0;
+                padding: 8px 12px;
+                text-align: right;
             }
         }
 
-        .option-btn {
-            border-top: 1px solid #e4e7ed;
-            font-size: 0;
-            padding: 8px 12px;
-            text-align: right;
+        &.top {
+            top: -375px;
+
+            .option-arrow {
+                bottom: -5px;
+                transform: rotate(225deg);
+            }
+        }
+
+        &.bottom {
+            top: 40px;
+
+            .option-arrow {
+                top: -5px;
+                transform: rotate(45deg);
+            }
         }
     }
 }
