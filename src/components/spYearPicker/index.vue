@@ -7,50 +7,61 @@
             width: props.width + 'px'
         }"
     >
-        <div class="yearPicker-view" @click="handleShow">
-            <span class="view-calendar"><el-icon><Calendar /></el-icon></span>
-
-            <template v-if="yearList.length > 0">
-                <span class="view-value">{{ optionPropsRef.selectYearList.join(', ') }}</span>
-
-                <template v-if="clearable">
-                    <span class="view-clear" @click.stop="handleClear">
-                        <el-icon><CircleClose /></el-icon>
-                    </span>
-                </template>
-            </template>
-            <template v-else>
-                <span >{{ placeholder || '请选择年份' }}</span>
-            </template>
-        </div>
-        <div 
-            class="yearPicker-modal"
-            :class="[optionPropsRef.direction]"
-            :style="optionPropsRef.styleValue"
-            v-if="optionPropsRef.show"
+        <el-popover
+            placement="bottom"
+            title=""
+            :width="360"
+            trigger="click"
+            content=""
+            ref="popoverRef"
         >
-            <div class="modal-content">
-                <div class="option-arrow" />
-                <div class="modal-content_top">
-                    <span class="arrowLeft" @click="changeOptions('arrowLeft')"><el-icon><DArrowLeft /></el-icon></span>
-                    <span class="arrowTitle">{{ optionPropsRef.title }}</span>
-                    <span class="arrowRight" @click="changeOptions('arrowRight')"><el-icon><DArrowRight /></el-icon></span>
-                </div>
-                <div class="modal-content_list">
-                    <template v-for="(option, index) in optionPropsRef.options" :key="index">
-                        <span 
-                            class="option-item" 
-                            @click="toggleSelectOption(option)"
-                            :class="[optionPropsRef.selectYearList.includes(option) ? 'select' : '']">
-                            {{ option }}
-                        </span>
+            <template #reference>
+                <div class="yearPicker-view" @click="handleShow">
+                    <span class="view-calendar"><el-icon><Calendar /></el-icon></span>
+
+                    <template v-if="yearList.length > 0">
+                        <span class="view-value">{{ optionPropsRef.selectYearList.join(', ') }}</span>
+
+                        <template v-if="clearable">
+                            <span class="view-clear" @click.stop="handleClear">
+                                <el-icon><CircleClose /></el-icon>
+                            </span>
+                        </template>
+                    </template>
+                    <template v-else>
+                        <span >{{ placeholder || '请选择年份' }}</span>
                     </template>
                 </div>
-                <div class="option-btn">
-                    <el-button size="small" @click="handleConfirm">确定</el-button>
+            </template>
+            
+            <template #default>
+                <div 
+                    class="yearPicker-modal"
+                    :class="[props.theme]"
+                >
+                    <div class="modal-content">
+                        <div class="modal-content_top">
+                            <span class="arrowLeft" @click="changeOptions('arrowLeft')"><el-icon><DArrowLeft /></el-icon></span>
+                            <span class="arrowTitle">{{ optionPropsRef.title }}</span>
+                            <span class="arrowRight" @click="changeOptions('arrowRight')"><el-icon><DArrowRight /></el-icon></span>
+                        </div>
+                        <div class="modal-content_list">
+                            <template v-for="(option, index) in optionPropsRef.options" :key="index">
+                                <span 
+                                    class="option-item" 
+                                    @click="toggleSelectOption(option)"
+                                    :class="[optionPropsRef.selectYearList.includes(option) ? 'select' : '']">
+                                    {{ option }}
+                                </span>
+                            </template>
+                        </div>
+                        <div class="option-btn">
+                            <el-button size="small" @click="handleConfirm">确定</el-button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            </template>
+        </el-popover>
     </div>
 </template>
 <script lang="ts" setup>
@@ -80,24 +91,21 @@ const props = defineProps<{
 
 const yearList = ref<Array<dayjs.Dayjs>>([])
 
+const popoverRef = ref<any>();
 const optionPropsRef = ref<{
     show: boolean
     selectYearList: string[]
     options: string[],
     title: string
-    direction: 'top' | 'bottom',
-    styleValue: any
 }>({
     show: false,
     selectYearList: [],
     options: [],
     title: '',
-    direction: 'bottom',
-    styleValue: {}
 })
 
 /** emit事件 */
-const emit = defineEmits(['change', 'input']);
+const emit = defineEmits(['change']);
 
 const handleClear = () => {
     emit('change', []);
@@ -108,21 +116,6 @@ const handleClear = () => {
  * @desc 展示选择项
  */
  const handleShow = (event) => {
-    const info = event?.target?.getBoundingClientRect();
-    console.log('info', info)
-    if (info && info.top > 395) {
-        optionPropsRef.value.direction = 'top';
-        optionPropsRef.value.styleValue = {
-            'top': `${info.top - 366 - 10}px`
-        };
-    } else {
-        optionPropsRef.value.direction = 'bottom';
-        optionPropsRef.value.styleValue = {
-            'top': `${info.top + 40}px`
-        };
-    }
-
-    console.log('info', info)
     const year = Number(dayjs().format('YYYY'));
     const list: string[] = [];
     Array(props.num || defaultNum).fill('').forEach((_, index) => {
@@ -137,7 +130,7 @@ const handleClear = () => {
 
 const handleConfirm = () => {
     emit('change', cloneDeep(yearList.value));
-    optionPropsRef.value.show = false;
+    popoverRef?.value?.hide();
 }
 
 const buildOptions = (year: number) => {
@@ -191,40 +184,10 @@ watch(() => [props.value], (value) => {
     optionPropsRef.value.selectYearList = dayJsValueList.map(item => item.format('YYYY'));
 }, { immediate: true })
 
-/**
- * @function
- * @desc 监听选择器的点击
- */
-const listenMonthSelectClick = (event: MouseEvent) => {
-    const target = event.target as HTMLElement;
-    const containerID = defaultID;
-    const container = document.querySelector(`#${containerID}`);
-    
-    if (container && !container.contains(target)) {
-        optionPropsRef.value.show = false;
-        optionPropsRef.value.direction = 'bottom';
-        optionPropsRef.value.options = [];
-    }
-}
-
-const toggleShowCityModal = (event: MouseEvent) => {
-    listenMonthSelectClick(event)
-}
-
-defineExpose({ toggleShowCityModal });
-
-onMounted(() => {
-    window.addEventListener('click', listenMonthSelectClick);
-})
-
-onUnmounted(() => {
-    window.removeEventListener('click', listenMonthSelectClick);
-})
-
 </script>
 <script lang="ts">
 export default { name: 'SPYearPicker' };
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 @import './index.scss';
 </style>
