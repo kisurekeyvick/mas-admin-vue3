@@ -131,7 +131,7 @@
                             <template v-if="indicator.tag === 'error'">
                                 <el-icon><WarnTriangleFilled /></el-icon>
                             </template>
-                            [{{ indicator.info.metricCode }}] {{ indicator.label }}
+                            {{ indicator.label }}
                         </div> 
                     </template>
 
