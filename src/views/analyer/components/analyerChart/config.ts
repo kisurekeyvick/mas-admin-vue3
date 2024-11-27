@@ -409,9 +409,10 @@ export const getAnalyerChartOption = ({
                         }
                     },
                 },
-                emphasis: {
-                    color: `rgba(${rgbValue}, 1)`
-                }
+                /** 鼠标悬浮，柱子色系改变 */
+                // emphasis: {
+                //     color: `rgba(${rgbValue}, 1)`
+                // }
             },
         }
     })
