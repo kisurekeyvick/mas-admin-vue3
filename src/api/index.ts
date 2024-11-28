@@ -148,6 +148,14 @@ const apis = {
       params: query,
     })
   },
+  /** 查看某一个source下全部的公司 */
+  getAllCompanyBySource: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/MasEntity/list`,
+      method: 'get',
+      params: query,
+    })
+  },
   /** 【analyer】列出全部分类和其指标 */
   getAllMetricsIndicatorList: (query?: any) => {
     return service({

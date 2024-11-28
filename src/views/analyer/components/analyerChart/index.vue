@@ -685,7 +685,7 @@ watch(() => [props.rangeTime, props.category], () => {
  * @desc 加载与我关联的公司
  */
 const loadMyUserCompany = () => {
-  apis.getMyUserCompany({
+  apis.getAllCompanyBySource({
     source: props.theme
   }).then(res => {
     if (res.code === 0) {

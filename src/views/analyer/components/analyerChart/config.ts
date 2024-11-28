@@ -507,7 +507,8 @@ export const getAnalyerChartOption = ({
                     // nameTextStyle: {
                     //     padding: [0, 0, 0, 12],
                     // },
-                    interval: 200
+                    // interval: 200
+                    splitNumber: Math.ceil(yAxisMax / 200)
                 }
             ],
             /** 【bar的内容】 */
