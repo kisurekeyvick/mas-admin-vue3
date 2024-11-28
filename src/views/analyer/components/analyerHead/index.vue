@@ -271,7 +271,7 @@ const handleInputChange = (event: any) => {
     Object.assign(searchInfo, { loading: true });
 
     apis.fastSearch({
-        limit: 5,
+        limit: 10,
         metricName: value,
         source: appStore.themeInfo.theme
     }).then((res: any) => {

@@ -602,7 +602,7 @@ const updateFormDataCityList = () => {
 
   /** 更新设置缓存 */
   const nextChartSetting = chartSettingStore.chartSetting;
-  nextChartSetting.cityList = appChartData.map(i => i.entityName);
+  nextChartSetting.cityList = appChartData.filter(i => i.entityName).map(i => i.entityName);
   chartSettingStore.updateAllSettingByLocalStorage(nextChartSetting);
 }
 
