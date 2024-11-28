@@ -426,6 +426,15 @@ export const getAnalyerChartOption = ({
         }
     })
 
+    // const getYAxisSplitNumber = (yAxisMax: number) => {
+    //     const num = Array(String(Math.floor(yAxisMax)).length - 1).fill('').reduce((pre, cur) => {
+    //         pre = pre* 10
+    //         return pre;
+    //     }, 2);
+
+    //     return Math.ceil(yAxisMax / num);
+    // }
+
     const chartOption = {
         baseOption: {
             /** 【时间线】 */
@@ -489,8 +498,9 @@ export const getAnalyerChartOption = ({
             grid: {
                 top: 30,
                 bottom: 40,
-                left: 40,
-                right: 0
+                left: 0,
+                right: 0,
+                containLabel: true
             },
             xAxis: [
                 {
@@ -508,7 +518,8 @@ export const getAnalyerChartOption = ({
                     //     padding: [0, 0, 0, 12],
                     // },
                     // interval: 200
-                    splitNumber: Math.ceil(yAxisMax / 200)
+                    scale: true,
+                    // splitNumber: getYAxisSplitNumber(yAxisMax), //Math.ceil(yAxisMax / 200)
                 }
             ],
             /** 【bar的内容】 */
