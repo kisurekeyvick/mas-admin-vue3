@@ -178,6 +178,8 @@ const rulesRef = reactive({
 
 const { validate, validateInfos } = useForm(formState, rulesRef);
 
+console.log('OK')
+
 /**
  * @function
  * @desc 获取用户信息
