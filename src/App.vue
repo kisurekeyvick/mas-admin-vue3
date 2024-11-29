@@ -154,10 +154,6 @@ body {
   border-radius: 5px;
 }
 
-@font-face {
-  font-family: YouShe;
-  src: url('../../public/YouShe-dab883d6.ttf');
-}
 
 </style>
 <style lang="scss">
