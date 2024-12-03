@@ -7,6 +7,7 @@ import ContainerCalc from './container-calc.js';
 import ContainerHistory from './container-history.js';
 
 import TestVal from './keyboard/test-val.js';
+import TestValV2 from './keyboard/test-val-V2.js';
 //
 import RadDeg from './keyboard/rad-deg.js';
 import Factorial from './keyboard/factorial.js';
@@ -275,6 +276,7 @@ export class Calculator {
     );
 
     this.testVal = new TestVal();
+    this.testValV2 = new TestValV2();
 
     this.radDeg = new RadDeg();
     this.factorial = new Factorial();
@@ -404,47 +406,58 @@ export class Calculator {
 
     const table1 = h(
       'table',
-      'float-left w-[42.857142857142854%] table-fixed border-collapse',
+      'float-left w-[27.857142857142854%] table-fixed border-collapse',
     ).child(
       h('tbody').children(
         h('tr').children(
-          h('td').attr('colspan', 2).child(this.testVal.el),
-          h('td').child(this.factorial.el),
-        ),
-        h('tr').children(
-          h('td').child(this.inverse.el),
-          h('td').children(this.sine.el, this.arcsine.el.hide()),
-          h('td').children(this.ln.el, this.ePowX.el.hide()),
-        ),
-        h('tr').children(
-          h('td').child(this.pi.el),
-          h('td').children(this.cosine.el, this.arccosine.el.hide()),
-          h('td').children(this.log.el, this.tenPowX.el.hide()),
-        ),
-        h('tr').children(
+          // h('td').attr('colspan', 2).child(this.testVal.el),
+          // h('td').child(this.factorial.el),
           h('td').child(this.euler.el),
-          h('td').children(this.tangent.el, this.arctangent.el.hide()),
-          h('td').child(this.squareRoot.el),
+          h('td').children(this.exponential.el),
+        ),
+        h('tr').children(
+          // h('td').child(this.inverse.el),
+          // h('td').children(this.sine.el, this.arcsine.el.hide()),
+          h('td').child(this.ePowX.el),
+          h('td').children(this.ln.el),
+        ),
+        h('tr').children(
+          h('td').child(this.tenPowX.el),
+          // h('td').child(this.pi.el),
+          // h('td').children(this.cosine.el, this.arccosine.el.hide()),
+          // h('td').children(this.log.el, this.tenPowX.el.hide()),
+          h('td').children(this.log.el),
+        ),
+        h('tr').children(
+          // h('td').child(this.euler.el),
+          // h('td').children(this.tangent.el, this.arctangent.el.hide()),
+          // h('td').child(this.squareRoot.el),
+          h('td').child(this.xPowY.el),
+          h('td').children(this.xRootY.el),
         ),
         h('tr').children(
           // h('td').children(this.answer.el, this.random.el.hide()),
-          h('td').child(this.exponential.el),
-          h('td').children(this.xPowY.el, this.xRootY.el.hide()),
-          h('td').child(this.square.el),
+          // h('td').child(this.exponential.el),
+          // h('td').children(this.xPowY.el, this.xRootY.el.hide()),
+          h('td').child(this.squareRoot.el),
+          h('td').children(this.square.el),
         ),
       ),
     );
 
     const table2 = h(
       'table',
-      'float-right w-[57.142857142857139%] table-fixed border-collapse',
+      'float-left w-[57.142857142857139%] table-fixed border-collapse',
     ).child(
       h('tbody').children(
         h('tr').children(
           h('td').child(this.parenthesisLeft.el),
           h('td').child(this.parenthesisRight.el),
-          h('td').child(this.percentage.el),
-          h('td').children(this.ac.el, this.ce.el.hide()),
+          // h('td').child(this.percentage.el),
+          h('td').children(this.ac.el),
+          h('td').children(this.ce.el),
+          
+          // h('td').children(this.ac.el, this.ce.el.hide()),
         ),
         h('tr').children(
           h('td').child(this.seven.el),
@@ -467,13 +480,28 @@ export class Calculator {
         h('tr').children(
           h('td').child(this.zero.el),
           h('td').child(this.point.el),
+          h('td').child(this.percentage.el),
           h('td').child(this.plus.el),
-          h('td').child(this.equals.el),
+          // h('td').child(this.equals.el),
         ),
       ),
     );
 
-    div.children(table1, table2);
+    const table3 = h(
+      'table',
+      'float-right w-[15%] table-fixed border-collapse',
+    ).child(
+      h('tbody').children(
+        h('tr').children(
+          h('td').child(this.testValV2.el),
+        ),
+        h('tr').children(
+          h('td').child(this.equals.el),
+        ),
+      ),
+    )
+
+    div.children(table1, table2, table3);
 
     return div;
   }
@@ -653,8 +681,8 @@ export class Calculator {
 
       console.log('this.data.formula', this.data.formula, 'this.data.operation', this.data.operation)
 
-      this.ac?.el.show();
-      this.ce?.el.hide();
+      // this.ac?.el.show();
+      // this.ce?.el.hide();
       return;
     }
 
@@ -754,8 +782,8 @@ export class Calculator {
       operationList: cloneDeep(this.data.operation),
       indicatorList: cloneDeep(this.indicatorList)
     })
-    this.ce?.el.show();
-    this.ac?.el.hide();
+    // this.ce?.el.show();
+    // this.ac?.el.hide();
   }
 
   // 为indicator加上特殊标识
