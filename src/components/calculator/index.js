@@ -333,6 +333,7 @@ export class Calculator {
 
     [
       'testVal',
+      'testValV2',
       'factorial',
       'sine',
       'arcsine',
@@ -604,8 +605,8 @@ export class Calculator {
       this.isRad = !this.isRad;
       return;
     }
-    else if (button.name == 'testVal') {
-      this.test_val = 1 - this.test_val;
+    else if (button.name == 'testVal' || button.name === 'testValV2') {
+      this.test_val = button.testValue || 0;
       return;
     }
 
@@ -778,7 +779,6 @@ export class Calculator {
     this.data.formula.push(formula);
 
     // this.updateOutputOperation(this.data.operation.join(''));
-    debugger
     this.updateOutputOperationInHtml({
       operationList: cloneDeep(this.data.operation),
       indicatorList: cloneDeep(this.indicatorList)

@@ -19,6 +19,7 @@ class Test0 {
         role: 'button',
         tabindex: 0,
         'aria-label': '代入0试算',
+        'test-value': '0'
       })
       .html('代入0试算');
   }
@@ -31,6 +32,7 @@ class Test1 {
         role: 'button',
         tabindex: 0,
         'aria-label': '代入1试算',
+        'test-value': '1'
       })
       .html('代入1试算');
   }
@@ -62,6 +64,7 @@ class TestVal {
           this.test1.el,
         )
         .on('click', (event) => {
+          const testValue = event.target.getAttribute('test-value') || '0'
           const classList = Array.from(event.target.classList);
           if (classList.includes(btnNameEnum.leftBtn)) {
             this.test0.el.addClass(btnNameEnum.CalRefMockNumActive);
@@ -84,7 +87,7 @@ class TestVal {
           //   this.test0.el.toggleClass('dark:text-[#9aa0a6]');
           //   this.test1.el.toggleClass('dark:text-[#9aa0a6]');
           // }
-          this.change({ name: 'testVal' });
+          this.change({ name: 'testValV2', testValue: Number(testValue) });
         }),
     );
   }
