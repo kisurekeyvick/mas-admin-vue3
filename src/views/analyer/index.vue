@@ -477,7 +477,14 @@ const handleShowCalculator = (event) => {
   setTimeout(() => {
     nextTick().then(() => {
       chartSettingStore.initAllSetting();
-      router.push('/calculator');
+
+      const historyLog = logHistoryStore.viewUrlsLogList.filter(item => item.theme === topMenuEnum.CALCULATORINDICATOR);
+      if (historyLog.length > 0) {
+        const [first] = historyLog;
+        logHistoryStore.launchUrlChange(first);
+      } else {
+        router.push('/calculator');
+      }
     });
   }, 20);
 

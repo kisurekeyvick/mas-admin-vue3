@@ -199,6 +199,7 @@ import apis from '@/api';
 import dayjs from 'dayjs';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { ElMessageBox, ElMessage } from 'element-plus'
+import { useLanguage } from '@/utils/i18/index.ts';
 import { calculateMetricsFormula } from './config'; 
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
@@ -508,7 +509,18 @@ const handleBackHomePage = () => {
     }
 
     chartSettingStore.initAllSetting();
-    loginAfterSkpi(router);
+
+    console.log('logHistoryStore.viewUrlsLogList', logHistoryStore.viewUrlsLogList)
+    const historyLog = logHistoryStore.viewUrlsLogList.filter(item => item.theme !== topMenuEnum.CALCULATORINDICATOR);
+
+    if (historyLog.length === 0) {
+        router.push({ path: '/analyer', query: {
+            theme: useLanguage(['analyer', 'COMET'])
+        } });
+    } else {
+        const [first] = historyLog;
+        logHistoryStore.launchUrlChange(first);
+    }
 }
 
 /**
