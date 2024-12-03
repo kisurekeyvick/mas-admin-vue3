@@ -649,8 +649,8 @@ export class Calculator {
         this.validedFormulaData.formula = this.data.formula ;
 
         // 写入结果以备用户要再次利用
-        this.data.operation = [parseFloat(result)];
-        this.data.formula = [parseFloat(result)];
+        // this.data.operation = [parseFloat(result)];
+        // this.data.formula = [parseFloat(result)];
         this.updateOutputResult(result);
 
         // 此处出发AC事件，保存历史记录
