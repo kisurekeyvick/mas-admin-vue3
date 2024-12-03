@@ -361,6 +361,24 @@
   margin-bottom: 10px;
 }
 
+.cal-grid-two {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  grid-gap: 12px;
+  align-items: center;
+}
+
+.calExpress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.calResult {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 @media (prefers-color-scheme: dark) {
   .dark\:border-\[\#3c4043\] {

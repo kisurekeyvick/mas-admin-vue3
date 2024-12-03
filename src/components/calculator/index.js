@@ -778,6 +778,7 @@ export class Calculator {
     this.data.formula.push(formula);
 
     // this.updateOutputOperation(this.data.operation.join(''));
+    debugger
     this.updateOutputOperationInHtml({
       operationList: cloneDeep(this.data.operation),
       indicatorList: cloneDeep(this.indicatorList)
