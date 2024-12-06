@@ -593,8 +593,9 @@ export class Calculator {
         this.data.operation = [];
         this.data.formula = [];
         this.updateOutputResult('0', false);
-        return;
+        // return;
       }
+      
       // this.updateOutputOperation(this.data.operation.join(''));
       this.updateOutputOperationInHtml({
         operationList: cloneDeep(this.data.operation),
