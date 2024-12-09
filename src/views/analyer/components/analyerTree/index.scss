@@ -173,6 +173,7 @@
                     overflow: hidden;
                     text-overflow: ellipsis;
                     padding-right: 6px;
+                    font-size: 15px;
                 }
             }
 
@@ -188,6 +189,7 @@
             .title {
                 margin-left: 6px !important;
                 color: $unactivatedColor;
+                font-size: 14px;
             }
 
             .expandIcon {
@@ -292,6 +294,7 @@
 
                     .title {
                         color: $activedColor;
+                        font-weight: 600;
                     }
                 }
             }
@@ -313,6 +316,7 @@
 
                 .title {
                     color: $activedColor;
+                    font-weight: 600;
                 }
             }
         }
