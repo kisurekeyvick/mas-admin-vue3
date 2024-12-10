@@ -134,9 +134,10 @@ service.interceptors.response.use(res => {
         type: 'warning',
         showCancelButton: false,
       }).then(() => {
-        location.href = '/login';
+        location.href = '/mas/#/login';
+        // useRouter().push({ path: '/login' })
       }).catch(() => {
-        location.href = '/login';
+        location.href = '/mas/#/login';
       });
       
       // Modal.confirm({
