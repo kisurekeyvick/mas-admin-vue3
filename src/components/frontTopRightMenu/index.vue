@@ -20,6 +20,9 @@
                 <a-menu-item
                     key="1"
                     @click="logOut">
+                    <span class="menu-item-icon">
+                        <el-icon><SwitchButton /></el-icon>
+                    </span>
                     退出登录
                 </a-menu-item>
                 <!-- <a-menu-item
@@ -117,5 +120,18 @@ export default { name: 'FrontTopRightMenu' };
         vertical-align: middle;
         color: rgba(0, 0, 0, 0.85);
         margin-left: 8px;
+    }
+
+    ::v-deep {
+        .ant-dropdown-menu-title-content {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .menu-item-icon {
+        margin-bottom: -4px;
+        margin-right: 4px;
+        display: inline-block;
     }
 </style>

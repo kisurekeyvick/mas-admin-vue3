@@ -47,16 +47,26 @@
                             v-bind="validateInfos.password">
                             <div class="form-item">
                                 <p class="form-item__title">密码</p>
-                                <a-input
-                                    v-model:value="formState.password"
-                                    type="password"
-                                    autocomplete
-                                    class="form-item__input"
-                                    placeholder="请输入登录密码">
-                                    <template #prefix>
-                                        <lock-outlined class="form-item__icon" />
-                                    </template>
-                                </a-input>
+                                <div class="pwdControl">
+                                    <a-input
+                                        v-model:value="formState.password"
+                                        :type="canSeePwd ? 'text' : 'password'"
+                                        autocomplete
+                                        class="form-item__input"
+                                        placeholder="请输入登录密码">
+                                        <template #prefix>
+                                            <lock-outlined class="form-item__icon" />
+                                        </template>
+                                    </a-input>
+                                    <span @click="toggleSeePwd" class="pwdControl-toggle">
+                                        <template v-if="canSeePwd">
+                                            <el-icon><View /></el-icon>
+                                        </template>
+                                        <template v-else>
+                                            <el-icon><Hide /></el-icon>
+                                        </template>
+                                    </span>
+                                </div>
                             </div>
                         </a-form-item>
                         <a-form-item
@@ -82,7 +92,9 @@
                         <el-button
                             :class="'login-btn'"
                             type="primary"
-                            @click="onSubmit">
+                            @click="onSubmit"
+                            :loading="logining"
+                        >
                             登录
                         </el-button>
                     </a-form>
@@ -93,7 +105,8 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, defineComponent, onMounted, reactive, ref
+  computed, defineComponent, onMounted, reactive, ref,
+  onUnmounted
 } from 'vue';
 import type { UnwrapRef } from 'vue';
 import { Form } from 'ant-design-vue';
@@ -120,6 +133,8 @@ const { value: loginInfo } = localStorage.get(StorageListEnum.LOGININFO) || {
   },
 };
 
+const logining = ref<boolean>(false)
+
 const videoUrL = computed(() => {
 //   const currentUrl = window.location.origin;
 //   return `${currentUrl}/smres/wiki/bgv.mp4`;
@@ -140,6 +155,9 @@ const formState: UnwrapRef<ILoginFormState> = reactive({
   uuid: ''
 });
 
+/** 是否允许看到密码 */
+const canSeePwd = ref<boolean>(false);
+
 const validPwd = async (rule: any, value: string): Promise<string> => {
   if (value === '') {
     return Promise.reject(new Error('密码不能为空'));
@@ -147,6 +165,14 @@ const validPwd = async (rule: any, value: string): Promise<string> => {
 
   return Promise.resolve('');
 };
+
+/**
+ * @function
+ * @desc 切换是否能够看到密码
+ */
+const toggleSeePwd = () => {
+    canSeePwd.value = !canSeePwd.value;
+}
 
 const rulesRef = reactive({
   username: [
@@ -210,6 +236,7 @@ const getLoginUserInfo = () => {
  */
 const onSubmit = () => {
     validate().then(async () => {
+        logining.value = true;
         //         /** 登陆成功之后，进行跳转页面 */
         //         loginAfterSkpi(router);
         const { encryptedAesKey, encryptedStr } = getEncryptorInfo(formState.password);
@@ -233,7 +260,9 @@ const onSubmit = () => {
             }
         }).catch(() => {
             getLoginCode();
-        })
+        }).finally(() => {
+            logining.value = false;
+        });
     });
 }
 
@@ -252,11 +281,22 @@ const getLoginCode = () => {
     })
 }
 
+const listenEnterKeyboard = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+        onSubmit();
+    }
+}
+
 onMounted(() => {
     // localStorage.clear();
     localStorage.remove(StorageListEnum.TOKEN);
     videoRef.value?.play();
     getLoginCode();
+    window.addEventListener('keydown', listenEnterKeyboard);
+})
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', listenEnterKeyboard);
 })
 </script>
 <script lang="ts">
@@ -360,6 +400,16 @@ export default { name: 'Login' };
                     cursor: pointer;
                     width: 100%;
                     margin-top: -16px;
+                }
+            }
+
+            .pwdControl {
+                display: flex;
+                width: 100%;
+
+                &-toggle {
+                    cursor: pointer;
+                    margin: 0 12px;
                 }
             }
         }
