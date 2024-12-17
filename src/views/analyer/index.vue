@@ -34,7 +34,7 @@
               /> -->
 
               <div class="appChartTitle">
-                <el-tooltip effect="dark" placement="top">
+                <!-- <el-tooltip effect="dark" placement="top">
                   <template #content>
                       <span>{{ appStore?.appMetricInfo?.appChartTitle || '' }}</span>
                   </template>
@@ -53,7 +53,22 @@
                       </el-tooltip>
                     </template>
                   </span>
-                </el-tooltip>
+                </el-tooltip> -->
+
+                <span class="appChartTitle-txt">
+                    {{ appStore?.appMetricInfo?.appChartTitle || '' }}
+
+                    <template v-if="appStore?.appMetricInfo?.appChartTitle">
+                      <el-tooltip effect="dark" placement="top">
+                        <template #content>
+                          <span>词条查询</span>
+                        </template>
+                        <span class="appChartTitle-txt_link" @click="handleWikiSearch">
+                          <el-icon><Connection /></el-icon>
+                        </span>
+                      </el-tooltip>
+                    </template>
+                  </span>
               </div>
               <AnalyerSetting
                 useStoreName="app"
