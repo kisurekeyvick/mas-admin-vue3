@@ -398,8 +398,12 @@ const toggleExpandTree = () => {
   analyerTreeVisible.value = !analyerTreeVisible.value
 }
 
+/**
+ * @desc 点击图表，收缩指标树
+ * 此功能暂时注释
+ */
 const handleHideAnalyerTree = () => {
-  analyerTreeVisible.value = false;
+  // analyerTreeVisible.value = false;
 }
 
 /**
