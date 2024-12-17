@@ -26,6 +26,7 @@
                         <span 
                             class="search-control__icon" 
                             :class="[appStore.themeInfo.theme]"
+                            @click="handleInitChange"
                         >
                             <search-outlined />
                         </span>
@@ -251,6 +252,18 @@ const handleInputBlur = () => {
     setTimeout(() => {
         canShowSearchResultList.value = false;
     }, 100);
+}
+
+/**
+ * @function
+ * @desc 初始加载数据
+ */
+const handleInitChange = () => {
+    searchInfo.keywords = '';
+    emit('change', {
+        action: 'initSearch',
+        payload: {}
+    });
 }
 
 /**

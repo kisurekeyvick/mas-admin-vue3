@@ -469,6 +469,18 @@ const selectTargetIndicator = async (treeNode: TreeNode) => {
 
 /**
  * @function
+ * @desc 加载默认第一条数据
+ */
+const loadDefaultIndicator = () => {
+  selectTargetIndicator(treeList.value[0]);
+}
+
+defineExpose({
+  'loadDefaultIndicator': loadDefaultIndicator
+});
+
+/**
+ * @function
  * @desc 加载全部分类
  */
 const loadMcsCategoryList = () => {

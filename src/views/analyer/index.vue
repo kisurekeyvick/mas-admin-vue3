@@ -77,6 +77,7 @@
 
           <div class="analyer-center_tree">
             <AnalyerTree
+              ref="AnalyerTreeRef"
               :theme="themeInfo.theme"
               @change="handleTreeSelect"
             />
@@ -195,6 +196,7 @@ const { query } = router.currentRoute.value;
 console.log('query', query)
 
 const AnalyerYearSelectRef = ref(null);
+const AnalyerTreeRef = ref(null);
 
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
@@ -237,6 +239,12 @@ const handleSearchChange = (resData: any) => {
     searchCategory.value = null;
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
+  } else if (resData.action === 'initSearch') {
+    /** 点击查询按钮，默认加载第一条数据 */
+    searchCategory.value = null;
+    yearList.value = getDefaultYearList();
+    canHistoryMenu.value = true;
+    AnalyerTreeRef?.value?.loadDefaultIndicator();
   }
 }
 
