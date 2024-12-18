@@ -529,6 +529,12 @@ export const getAnalyerChartOption = ({
                     type: 'inside', // 表示内置型数据区域缩放组件
                     start: 0, // 数据窗口范围的起始百分比
                     end: 100 // 数据窗口范围的结束百分比
+                },
+                {
+                    type: 'inside',
+                    orient: 'vertical',
+                    start: 0, // 数据窗口范围的起始百分比
+                    end: 100 // 数据窗口范围的结束百分比
                 }
             ]
         },
