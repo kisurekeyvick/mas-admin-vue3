@@ -557,8 +557,12 @@ const handleCompleteSelectIndicator = () => {
         const firstTarget = indicatorProps.value.options.find(option => option.value === firstClassifyId);
         const secondTarget = firstTarget.children.find(child => child.value === secondClassifyId);
         const target = secondTarget.children.find(child => child.value === indicatorId);
-        return target
-    });
+        if (!target) {
+            return null;
+        }
+        
+        return target;
+    }).filter(i => i);
 
     indicatorProps.value.isComplete = true;
 
