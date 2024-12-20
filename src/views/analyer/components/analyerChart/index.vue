@@ -571,6 +571,8 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 const debounceReloadData = debounce(() => {
   loadData().then(() => {
     emit('loadDataComplete');
+  }).catch(() => {
+    spinning.value = false;
   });
   /** 如果是图表类型，则重新渲染图表 */
   useStore().appChatViewType === chatViewTypeEnum.CHART && renderChart();
@@ -717,6 +719,11 @@ const loadData = async () => {
     spinning.value = true;
     const metricId = props?.category?.id;
 
+    if (!metricId) {
+      reject('');
+      return;
+    }
+
     metricId && apis.getMetricInfoById({
       id: metricId
     }).then(res => {
@@ -725,11 +732,6 @@ const loadData = async () => {
         useStore().updateAppMetricInfo(res.data);
       }
     });
-
-    if (!metricId) {
-      Promise.reject('');
-      return;
-    }
     
     apis.getMscTableListData({
         metricId,
@@ -766,7 +768,7 @@ onMounted(() => {
   loadMyUserCompany();
   spinning.value = true;
   loadData().finally(() => {
-    spinning.value = true;
+    spinning.value = false;
   });
 })
 </script>

@@ -254,12 +254,6 @@ const handleSearchChange = (resData: any) => {
     searchCategory.value = null;
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
-  } else if (resData.action === 'initSearch') {
-    /** 点击查询按钮，默认加载第一条数据 */
-    searchCategory.value = null;
-    yearList.value = getDefaultYearList();
-    canHistoryMenu.value = true;
-    AnalyerTreeRef?.value?.loadDefaultIndicator();
   }
 }
 

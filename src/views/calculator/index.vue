@@ -217,7 +217,7 @@ const { query } = router.currentRoute.value;
 console.log('query', query)
 
 /** Metric信息 */
-const calMetricInfo = ref<IMetricInfo | null>(null);
+const calMetricInfo = ref<IMetricInfo | null>({});
 
 /** 时间范围 */
 const yearList = ref<IYearList>(getDefaultYearList());
@@ -611,7 +611,7 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
         action: 'add'
     });
     searchCategory.value = searchCategoryVal;
-    calMetricInfo.value = appMetricInfoVal;
+    calMetricInfo.value = appMetricInfoVal || {};
     yearList.value = getDefaultYearList();
 
     /** 更新计算器缓存 */

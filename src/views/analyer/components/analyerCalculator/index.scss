@@ -28,8 +28,10 @@ $minContentWidth: 1200px;
         min-width: $minContentWidth;
 
         .contentLeft {
-            overflow-y: auto;
-            max-height: 310px;
+            .indicatorScrollList {
+                overflow-y: auto;
+                max-height: 310px;
+            }
 
             .indicatorList-item {
                 border-radius: 4px;

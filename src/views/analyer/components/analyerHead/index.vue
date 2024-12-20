@@ -26,7 +26,7 @@
                         <span 
                             class="search-control__icon" 
                             :class="[appStore.themeInfo.theme]"
-                            @click="handleInitChange"
+                            @click="selectFirstSearchResult"
                         >
                             <search-outlined />
                         </span>
@@ -256,14 +256,13 @@ const handleInputBlur = () => {
 
 /**
  * @function
- * @desc 初始加载数据
+ * @desc 点击查询icon，默认加载搜索的第一个结果项
  */
-const handleInitChange = () => {
-    searchInfo.keywords = '';
-    emit('change', {
-        action: 'initSearch',
-        payload: {}
-    });
+const selectFirstSearchResult = () => {
+    if (Array.isArray(searchResultList.value) && searchResultList.value.length > 0) {
+        const searchItem = searchResultList.value[0];
+        handleSelectSearchItem(searchItem);
+    }
 }
 
 /**

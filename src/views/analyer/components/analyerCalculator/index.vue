@@ -101,19 +101,14 @@
                                     </template>
                                 </el-tree-select> -->
                                 <el-cascader 
-                                    v-model="indicatorProps.value"
+                                    v-model="templateIndicatorValue"
                                     style="width: 500px"
                                     :options="indicatorProps.options" 
                                     :props="{multiple: true}" 
-                                    collapse-tags 
                                     clearable 
                                     filterable
                                 />
-                                <!-- <el-button @click="handleReSelectIndicator()">重选</el-button>
-                                <template v-if="!indicatorProps.isComplete">
-                                    <el-button @click="handleCompleteSelectIndicator()">确认</el-button>
-                                </template> -->
-                                <el-button type="primary" @click="handleCompleteSelectIndicator()">确认</el-button>
+                                <el-button type="primary" @click="handleCompleteSelectIndicator()">加入</el-button>
                             </div>
                         </el-form-item>
                     </div>
@@ -123,21 +118,32 @@
             <el-divider content-position="left">公式配置</el-divider>
             <div class="content">
                 <div class="contentLeft">
-                    <template v-for="(indicator, index) in indicatorList" :key="index">
-                        <div 
-                            class="indicatorList-item"
-                            :class="[indicator.tag]" 
-                            @click="selectIndicatorToCalculator(indicator)">
-                            <template v-if="indicator.tag === 'error'">
-                                <el-icon><WarnTriangleFilled /></el-icon>
+                    <div class="batch-delete" v-if="indicatorList.length > 0">
+                        <el-tooltip effect="dark" placement="right">
+                            <template #content>
+                                <span>批量删除</span>
                             </template>
-                            {{ indicator.label }}
-                        </div> 
-                    </template>
+                            <el-button type="danger" :icon="Delete" circle @click="handleBatchDeleteIndicator()" />
+                        </el-tooltip>
+                    </div>
+                    <div class="indicatorScrollList">
+                        <template v-for="(indicator, index) in indicatorList" :key="index">
+                            <div 
+                                class="indicatorList-item"
+                                :class="[indicator.tag]" 
+                                @click="selectIndicatorToCalculator(indicator)">
+                                <el-checkbox v-model="indicator.checked" />
+                                <template v-if="indicator.tag === 'error'">
+                                    <el-icon><WarnTriangleFilled /></el-icon>
+                                </template>
+                                {{ indicator.label }}
+                            </div> 
+                        </template>
 
-                    <template v-if="indicatorList.length === 0">
-                        <el-empty description="请预先选择底部的指标" />
-                    </template>
+                        <template v-if="indicatorList.length === 0">
+                            <el-empty description="请预先选择底部的指标" />
+                        </template>
+                    </div>
                 </div>
                 <div class="contentRight">
                     <div id="calculatorRef" />
@@ -242,7 +248,7 @@ import {
   computed, defineComponent, onMounted, reactive, ref,
   onBeforeMount, watch
 } from 'vue';
-import { Edit } from '@element-plus/icons-vue';
+import { Edit, Delete } from '@element-plus/icons-vue';
 import { useAppStore } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import Calculator from "@/components/calculator/index.js";
@@ -295,7 +301,8 @@ const historyForm = reactive({
 
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
-const remoteMetricsIndicatorList = ref<IRemoteMetricsIndicator[]>([])
+const remoteMetricsIndicatorList = ref<IRemoteMetricsIndicator[]>([]);
+const templateIndicatorValue = ref<Array<string[]>>([]);
 const indicatorProps = ref<{
     isComplete: boolean
     value: Array<string[]>
@@ -305,7 +312,7 @@ const indicatorProps = ref<{
     value: [],
     options: []
 });
-const indicatorList = ref<Array<IIndicatorOption>>([])
+const indicatorList = ref<Array<IIndicatorOption>>([]);
 
 /** 保存公式中 */
 const saveLoading = ref<boolean>(false);
@@ -455,6 +462,36 @@ const handleReSelectIndicator = () => {
 
 /**
  * @function
+ * @desc 批量删除
+ */
+const handleBatchDeleteIndicator = () => {
+    const exitChecked = indicatorList.value.some(i => i.checked);
+    if (!exitChecked) {
+        ElMessage({
+            message: '请勾选需要删除的指标',
+            type: 'error',
+        });
+        return;
+    }
+
+    /** 留下没有勾选的指标 */
+    indicatorProps.value.value = indicatorProps.value.value.map(item => {
+        const [firstClassifyId, secondClassifyId, indicatorId] = item;
+        const target = indicatorList.value.find(i => i.value === indicatorId && i.checked);
+        if (target) {
+            return null;
+        }
+
+        return item;
+    }).filter(i => i);
+    indicatorList.value = indicatorList.value.filter(i => !i.checked);
+
+    /** 更新指标选项的disable属性值 */
+    updateIndicatorPropsOption();
+}
+
+/**
+ * @function
  * @desc 更新计算器精度
  */
 const handlePrecisionChange = (value: number) => {
@@ -466,9 +503,55 @@ const handlePrecisionChange = (value: number) => {
 
 /**
  * @function
- * @desc 完成选择指标
+ * @desc 更新指标props的option中的disable属性
+ * TODO: 更新option的禁用
+ */
+const updateIndicatorPropsOption = () => {
+    indicatorProps.value.options.forEach(firstLayer => {
+        const { children: firstLayerChildren } = firstLayer;
+        let secondLayerSelectCount = 0;
+
+        firstLayerChildren.forEach(secondLayer => {
+            const { children: secondLayerChildren } = secondLayer;
+            let thirdLayerSelectCount = 0;
+
+            secondLayerChildren.forEach(thirdLayer => {
+                const isSelected = indicatorList.value.some(indicator => indicator.value === thirdLayer.value);
+                if (isSelected) {
+                    thirdLayerSelectCount ++;
+                    thirdLayer.disabled = true;
+                } else {
+                    thirdLayer.disabled = false;
+                }
+            });
+
+            if (thirdLayerSelectCount > 0 && secondLayerChildren.length === thirdLayerSelectCount) {
+                secondLayer.disabled = true;
+                secondLayerSelectCount ++;
+            } else {
+                secondLayer.disabled = false;
+            }
+        });
+
+        if (secondLayerSelectCount > 0 && firstLayerChildren.length === secondLayerSelectCount) {
+            firstLayer.disabled = true;
+        } else {
+            firstLayer.disabled = false;
+        }
+    })
+}
+
+/**
+ * @function
+ * @desc 加入选择的指标
  */
 const handleCompleteSelectIndicator = () => {
+    console.log('indicatorProps.value.options', indicatorProps.value.options)
+    console.log('templateIndicatorValue.value', templateIndicatorValue.value)
+    indicatorProps.value.value.unshift(...templateIndicatorValue.value);
+    indicatorProps.value.value = cloneDeep(indicatorProps.value.value);
+    templateIndicatorValue.value = [];
+
     indicatorList.value = indicatorProps.value.value.map(item => {
         const [firstClassifyId, secondClassifyId, indicatorId] = item;
         const firstTarget = indicatorProps.value.options.find(option => option.value === firstClassifyId);
@@ -476,9 +559,11 @@ const handleCompleteSelectIndicator = () => {
         const target = secondTarget.children.find(child => child.value === indicatorId);
         return target
     });
-    
+
     indicatorProps.value.isComplete = true;
 
+    /** 更新指标选项的disable属性值 */
+    updateIndicatorPropsOption();
 }
 
 /**
@@ -488,7 +573,7 @@ const handleCompleteSelectIndicator = () => {
 const selectIndicatorToCalculator = (indicator: IIndicator) => {
     const refValue = calculatorRef.value.refValue as ICalculatorRefValue;
     if (refValue?.onInsert) {
-        refValue.onInsert(indicator, indicatorTagName);
+        refValue.onInsert(cloneDeep(indicator), indicatorTagName);
     }
 }
 
