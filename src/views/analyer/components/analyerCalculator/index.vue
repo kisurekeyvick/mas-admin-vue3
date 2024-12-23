@@ -948,8 +948,6 @@ export default { name: 'Calculator' };
 $minContentWidth: 1200px;
 
 #calculatorRef {
-    margin-bottom: 48px;
-
     .INDICATOR_BOX {
         color: #4686f1 !important;
     }

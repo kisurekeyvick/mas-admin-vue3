@@ -24,23 +24,23 @@ $minContentWidth: 1200px;
         display: grid;
         grid-template-columns: 500px 1fr;
         grid-gap: 6px;
-        margin: 12px 0 24px;
+        margin: 12px 0 0px;
         min-width: $minContentWidth;
 
         .contentLeft {
             border: 1px solid #ddd;
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px;
 
             .batch-delete {
                 border-bottom: 1px solid #ddd;
-                padding-bottom: 12px;
+                padding-bottom: 10px;
             }
 
             .indicatorScrollList {
                 overflow-y: auto;
-                max-height: 310px;
-                margin-top: 6px;
+                max-height: 280px;
+                margin-top: 4px;
             }
 
             .indicatorList-item {
