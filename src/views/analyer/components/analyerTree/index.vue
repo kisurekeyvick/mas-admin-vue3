@@ -198,6 +198,10 @@
                       </div>
                   </div>
               </template>
+
+              <template v-if="treeRoot.children.length === 0">
+                <el-empty description="暂无数据" />
+              </template>
             </div>
           </template>
         </div>
