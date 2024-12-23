@@ -198,7 +198,7 @@ import { judgeExpressIsValid } from '@/views/analyer/components/analyerCalculato
 import apis from '@/api';
 import dayjs from 'dayjs';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { ElMessageBox, ElMessage } from 'element-plus';
 import { useLanguage } from '@/utils/i18/index.ts';
 import { calculateMetricsFormula } from './config'; 
 import type { IFormulaItem } from './config';

@@ -28,9 +28,19 @@ $minContentWidth: 1200px;
         min-width: $minContentWidth;
 
         .contentLeft {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+
+            .batch-delete {
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 12px;
+            }
+
             .indicatorScrollList {
                 overflow-y: auto;
                 max-height: 310px;
+                margin-top: 6px;
             }
 
             .indicatorList-item {
@@ -38,8 +48,24 @@ $minContentWidth: 1200px;
                 padding: 4px 12px;
                 cursor: pointer;
                 background-color: #f1f3f4;
-                margin: 6px;
+                margin: 6px 6px 0 0;
                 color: #70757a;
+                display: flex;
+                align-items: center;
+
+                &_ckeckbox {
+                    margin-right: 6px;
+                }
+
+                &_content {
+                    flex: 1;
+                }
+
+                &_delete {
+                    margin-left: 6px;
+                    cursor: pointer;
+                    font-size: 12px;
+                }
 
                 &.error {
                     color: $redColor !important;
@@ -48,7 +74,7 @@ $minContentWidth: 1200px;
                     .el-icon {
                         font-size: 20px;
                         float: left;
-                        margin: 0 8px 0 0;
+                        margin: 0 6px 0 0;
                     }
                 }
 

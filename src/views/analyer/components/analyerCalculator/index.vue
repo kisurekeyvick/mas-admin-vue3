@@ -119,29 +119,33 @@
             <div class="content">
                 <div class="contentLeft">
                     <div class="batch-delete" v-if="indicatorList.length > 0">
-                        <el-tooltip effect="dark" placement="right">
-                            <template #content>
-                                <span>批量删除</span>
-                            </template>
-                            <el-button type="danger" :icon="Delete" circle @click="handleBatchDeleteIndicator()" />
-                        </el-tooltip>
+                        <el-button type="danger" size="small" :icon="Delete"  @click="handleBatchDeleteIndicator()" >批量删除</el-button>
                     </div>
                     <div class="indicatorScrollList">
                         <template v-for="(indicator, index) in indicatorList" :key="index">
                             <div 
                                 class="indicatorList-item"
-                                :class="[indicator.tag]" 
-                                @click="selectIndicatorToCalculator(indicator)">
-                                <el-checkbox v-model="indicator.checked" />
-                                <template v-if="indicator.tag === 'error'">
-                                    <el-icon><WarnTriangleFilled /></el-icon>
-                                </template>
-                                {{ indicator.label }}
+                                :class="[indicator.tag]" >
+                                <el-checkbox class="indicatorList-item_ckeckbox" v-model="indicator.checked" />
+                                <span class="indicatorList-item_content" @click="selectIndicatorToCalculator(indicator)">
+                                    <template v-if="indicator.tag === 'error'">
+                                        <el-icon><WarnTriangleFilled /></el-icon>
+                                    </template>
+                                    {{ indicator.label }}
+                                </span>
+                                <span class="indicatorList-item_delete">
+                                    <el-button 
+                                        type="danger" 
+                                        :icon="Delete" 
+                                        size="small"
+                                        circle 
+                                        @click="handleDeleteIndicator(indicator, index)" />
+                                </span>
                             </div> 
                         </template>
 
                         <template v-if="indicatorList.length === 0">
-                            <el-empty description="请预先选择底部的指标" />
+                            <el-empty description="请预选指标" />
                         </template>
                     </div>
                 </div>
@@ -261,7 +265,7 @@ import type { IIndicator, ICalculatorRefValue, IIndicatorOption,
 import dayjs from 'dayjs';
 import { FieldStringOutlinedIconType } from '@ant-design/icons-vue/lib/icons/FieldStringOutlined';
 import { cloneDeep } from 'lodash-es';
-import { ElMessage, ElNotification } from 'element-plus';
+import { ElMessage, ElNotification, ElMessageBox } from 'element-plus';
 import type { ComponentSize, FormInstance, FormRules } from 'element-plus';
 import type { IFormulaItem } from '@/views/calculator/config';
 import { formulaKeyword } from '@/views/calculator/config';
@@ -462,6 +466,29 @@ const handleReSelectIndicator = () => {
 
 /**
  * @function
+ * @desc 删除某个指标
+ */
+const handleDeleteIndicator = (indicator, index: number) => {
+    const { tag, label } = indicator;
+    ElMessageBox.confirm(`是否确认删除${tag === 'error' ? '' : label}？`, '警告', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning',
+    }).then(() => {
+        indicatorList.value = indicatorList.value.filter(i => i.value !== indicator.value);
+
+        /** 更新指标选项的disable属性值 */
+        updateIndicatorPropsOption();
+
+        ElMessage({
+            message: '删除成功',
+            type: 'success',
+        });
+    });
+}
+
+/**
+ * @function
  * @desc 批量删除
  */
 const handleBatchDeleteIndicator = () => {
@@ -474,20 +501,31 @@ const handleBatchDeleteIndicator = () => {
         return;
     }
 
-    /** 留下没有勾选的指标 */
-    indicatorProps.value.value = indicatorProps.value.value.map(item => {
-        const [firstClassifyId, secondClassifyId, indicatorId] = item;
-        const target = indicatorList.value.find(i => i.value === indicatorId && i.checked);
-        if (target) {
-            return null;
-        }
+    ElMessageBox.confirm(`是否确认批量删除？`, '警告', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning',
+    }).then(() => {
+        /** 留下没有勾选的指标 */
+        indicatorProps.value.value = indicatorProps.value.value.map(item => {
+            const [firstClassifyId, secondClassifyId, indicatorId] = item;
+            const target = indicatorList.value.find(i => i.value === indicatorId && i.checked);
+            if (target) {
+                return null;
+            }
 
-        return item;
-    }).filter(i => i);
-    indicatorList.value = indicatorList.value.filter(i => !i.checked);
+            return item;
+        }).filter(i => i);
+        indicatorList.value = indicatorList.value.filter(i => !i.checked);
 
-    /** 更新指标选项的disable属性值 */
-    updateIndicatorPropsOption();
+        /** 更新指标选项的disable属性值 */
+        updateIndicatorPropsOption();
+
+        ElMessage({
+            message: '删除成功',
+            type: 'success',
+        });
+    });
 }
 
 /**
@@ -910,7 +948,6 @@ export default { name: 'Calculator' };
 $minContentWidth: 1200px;
 
 #calculatorRef {
-    margin-top: 6px;
     margin-bottom: 48px;
 
     .INDICATOR_BOX {
