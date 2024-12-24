@@ -121,7 +121,7 @@ const calculateCore = ({
             }).join('');
     
             if (hasNullValue) {
-                console.log(`实体: ${entity.entityName}, 年份索引: ${i}, 存在null值，跳过计算`);
+                // console.log(`实体: ${entity.entityName}, 年份索引: ${i}, 存在null值，跳过计算`);
                 resultEntity.yearDataList.push({
                     year: entity.yearDataList[i].year,
                     decimal_value: null,

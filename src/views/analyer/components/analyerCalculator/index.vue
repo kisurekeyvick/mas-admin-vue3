@@ -119,7 +119,7 @@
             <div class="content">
                 <div class="contentLeft">
                     <div class="batch-delete" v-if="indicatorList.length > 0">
-                        <el-button type="danger" size="small" :icon="Delete"  @click="handleBatchDeleteIndicator()" >批量删除</el-button>
+                        <el-button type="warning" size="small" :icon="Delete"  @click="handleBatchDeleteIndicator()" >批量删除</el-button>
                     </div>
                     <div class="indicatorScrollList">
                         <template v-for="(indicator, index) in indicatorList" :key="index">
@@ -135,7 +135,7 @@
                                 </span>
                                 <span class="indicatorList-item_delete">
                                     <el-button 
-                                        type="danger" 
+                                        type="warning" 
                                         :icon="Delete" 
                                         size="small"
                                         circle 
@@ -496,7 +496,7 @@ const handleBatchDeleteIndicator = () => {
     if (!exitChecked) {
         ElMessage({
             message: '请勾选需要删除的指标',
-            type: 'error',
+            type: 'warning',
         });
         return;
     }
