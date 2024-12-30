@@ -37,10 +37,12 @@ export interface TreeNode {
  */
 export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
     const nextList: TreeNode[] = list.filter(item => !item.parentId).map(item => {
+        const { metricList } = item;
+
         return {
             ...item,
             _isUsed: true,
-            categoryList: [],
+            categoryList: Array.isArray(metricList) ? metricList : [],
             children: []
         }
     }).sort((x, y) => x.sortOrder - y.sortOrder);

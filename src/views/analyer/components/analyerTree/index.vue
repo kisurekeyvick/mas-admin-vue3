@@ -99,8 +99,8 @@
                               indicator
                             })"
                         >
-                            <IconFont class="icon-font icon-indicator" type="icon-indicator" />
-                            <div class="title">[{{ indicator.metricCode }}] {{ indicator.metricName }}</div>
+                          <IconFont class="icon-font icon-point" type="icon-point" />
+                          <div class="title">[{{ indicator.metricCode }}] {{ indicator.metricName }}</div>
                         </div>
                     </div>
                   </template>
