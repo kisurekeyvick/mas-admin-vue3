@@ -6,6 +6,7 @@ import { cloneDeep } from 'lodash';
 import CryptoJS from 'crypto-js';
 import JSEncrypt from 'jsencrypt';
 import { useLanguage } from '@/utils/i18/index.ts';
+import dayjs from 'dayjs';
 
 /**
  * @function
@@ -13,9 +14,18 @@ import { useLanguage } from '@/utils/i18/index.ts';
  */
 export const loginAfterSkpi = (router: Router) => {
     const isLocal = isLocalEnv();
+    const curYear = Number(dayjs().format('YYYY'));
+    const yearList = [];
+    
+    for (let i = 0; i <= 5; i++) {
+      yearList.push(curYear - i);
+    }
+
+    yearList.reverse();
 
     router.push({ path: '/analyer', query: {
-      theme: useLanguage(['analyer', 'COMET'])
+      theme: useLanguage(['analyer', 'COMET']),
+      yearList: yearList.join(',')
     } });
 }
 

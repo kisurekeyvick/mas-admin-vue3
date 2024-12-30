@@ -783,7 +783,7 @@ watch(() => [props.willEditFormula], (info: any) => {
  */
 const loadAllMetricsIndicatorList = () => {
     return new Promise((resolve) => {
-        apis.getAllMetricsIndicatorList({
+        apis.getAllCategoryAndMetric({
             source: props.theme
         }).then(res => {
             if (res.code === 0) {
@@ -799,6 +799,8 @@ const loadAllMetricsIndicatorList = () => {
                         type: 'classify'
                     };
                 });
+
+                debugger
                 parentList.forEach((parent) => {
                     const { value } = parent;
                     const children = res.data.filter(item => item.parentId === value).map(item => {
