@@ -249,7 +249,6 @@ const handleSubmitDateTime = () => {
 
     const uniqueYearList = getYearList(dateTimeModalProps.value.dateTimeList);
     yearTimeList.value = [...uniqueYearList];
-    console.log('yearTimeList', yearTimeList.value)
     
     emit('change', {
         action: 'yearChange',

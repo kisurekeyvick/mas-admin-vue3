@@ -86,6 +86,8 @@ export interface IIndicatorOption {
     label: string
     value: string
     info: IMetricInfo
+    tag?: 'indicator' | 'classify'
+    children: IIndicatorOption[]
     [key: string]: any
 }
 
@@ -120,4 +122,68 @@ export const judgeExpressIsValid = ({
     } catch (error) {
         return true;   
     }
+}
+
+export const formatIndicatorOptions = (list: any[]) => {
+    const loopList = (item: IIndicatorOption) => {
+        const { value } = item;
+        const otherChildren = list.filter(item => item.parentId === value).map(item => {
+            return {
+                label: item['name'],
+                value: item['id'],
+                info: item,
+                type: 'classify',
+                children: []
+            };
+        });
+
+        otherChildren.forEach(child => {
+            const { metricList } = child.info;
+            child.children = formatMetricList(metricList || []);
+
+            return child;
+        });
+
+        if (Array.isArray(item.children)) {
+            item.children = item.children.concat(otherChildren);
+        } else {
+            item.children = []
+        }
+
+        if (item.children.length === 0) {
+            // item.disabled = true;
+        }
+
+        return item;
+    };
+
+    const formatMetricList = (sourceList: any) => {
+        return (sourceList || []).map((metricItem: any) => {
+            const children = list.filter(item => item.parentId === metricItem.id);
+
+            return {
+                label: `[${metricItem['metricCode']}] ${metricItem['metricName']}`,
+                value: metricItem['metricCode'],
+                info: metricItem,
+                tag: 'indicator',
+                children: Array.isArray(children) ? children.map(child => loopList(child)) : []
+            }
+        });
+    };
+
+    let rootList: IIndicatorOption[] = list.filter(item => !item.parentId).map(item => {
+        const { metricList } = item;
+        const children = formatMetricList(metricList || []);
+
+        return {
+            label: item['name'],
+            value: item['id'],
+            info: item,
+            children,
+            type: 'classify',
+        };
+    });
+
+    rootList = rootList.map(item => loopList(item));
+    return rootList;
 }

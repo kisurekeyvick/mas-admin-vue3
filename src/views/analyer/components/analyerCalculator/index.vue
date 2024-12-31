@@ -259,7 +259,7 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { getUUId } from '@/utils/common';
-import { sourceOptions } from './config';
+import { sourceOptions, formatIndicatorOptions } from './config';
 import type { IIndicator, ICalculatorRefValue, IIndicatorOption, 
     IExpressLogItem, IRemoteMetricsIndicator, IOnInsertParams } from './config.ts';
 import dayjs from 'dayjs';
@@ -790,48 +790,7 @@ const loadAllMetricsIndicatorList = () => {
                 /** 缓存远程数据 */
                 remoteMetricsIndicatorList.value = cloneDeep(res.data);
 
-                const parentList = res.data.filter(item => !item.parentId).map(item => {
-                    return {
-                        label: item['name'],
-                        value: item['id'],
-                        info: item,
-                        children: [],
-                        type: 'classify'
-                    };
-                });
-
-                debugger
-                parentList.forEach((parent) => {
-                    const { value } = parent;
-                    const children = res.data.filter(item => item.parentId === value).map(item => {
-                        return {
-                            label: item['name'],
-                            value: item['id'],
-                            info: item,
-                            type: 'classify',
-                            children: []
-                        };
-                    });
-
-                    children.forEach(child => {
-                        const { metricList } = child.info;
-                        child.children = (metricList || []).map(metricItem => {
-                            return {
-                                label: `[${metricItem['metricCode']}] ${metricItem['metricName']}`,
-                                value: metricItem['metricCode'],
-                                info: metricItem,
-                                tag: 'indicator',
-                                children: []
-                            }
-                        });
-
-                        return child;
-                    });
-
-                    parent.children = children;
-                })
-
-                indicatorProps.value.options = parentList;
+                indicatorProps.value.options = formatIndicatorOptions(res.data);
 
                 resolve(res.data);
             }

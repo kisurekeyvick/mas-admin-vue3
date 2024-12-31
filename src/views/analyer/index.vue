@@ -358,7 +358,7 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-    console.log('yearList.value', yearList.value)
+    
     /** 【重置】排序年份、默认接口排序 */
     chartSettingStore.updateAllSetting({
       ...chartSettingStore.chartSetting,
