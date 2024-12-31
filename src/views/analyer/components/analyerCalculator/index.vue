@@ -595,12 +595,9 @@ const updateIndicatorPropsOption = () => {
  * @desc 加入选择的指标
  */
 const handleCompleteSelectIndicator = () => {
-    console.log('indicatorProps.value.options', indicatorProps.value.options)
-    console.log('templateCascaderValue.value', templateCascaderValue.value)
-    indicatorProps.value.selectedMetricCodeList.unshift(...templateCascaderValue.value);
-    indicatorProps.value.selectedMetricCodeList = cloneDeep(indicatorProps.value.selectedMetricCodeList);
-    templateCascaderValue.value = [];
-
+    const { selectedMetricCodeList } = indicatorProps.value;
+    selectedMetricCodeList.unshift(...templateCascaderValue.value);
+    indicatorProps.value.selectedMetricCodeList = cloneDeep(selectedMetricCodeList);
     indicatorProps.value.selectedIndicatorList = indicatorProps.value.selectedMetricCodeList.map(item => {
         const [firstClassifyId, secondClassifyId, indicatorId] = item;
         const firstTarget = indicatorProps.value.options.find(option => option.value === firstClassifyId);
@@ -610,9 +607,11 @@ const handleCompleteSelectIndicator = () => {
             return null;
         }
         
+        target.checked = false;
         return target;
     }).filter(i => i);
 
+    templateCascaderValue.value = [];
     indicatorProps.value.isComplete = true;
 
     /** 更新指标选项的disable属性值 */
