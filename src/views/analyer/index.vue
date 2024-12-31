@@ -208,7 +208,6 @@ const shortcuts = [
 const router = useRouter();
 /** 获取查询参数 */
 const { query } = router.currentRoute.value;
-console.log('query', query)
 
 const AnalyerYearSelectRef = ref(null);
 const AnalyerTreeRef = ref(null);
@@ -325,9 +324,6 @@ const changeRoute = () => {
     metricId: appStore?.appMetricInfo?.id,
     categoryId: indicator?.categoryId
   };
-
-  console.log('appStore?.selectedTreeNodeInfo', appStore?.selectedTreeNodeInfo)
-  console.log('appStore?.appMetricInfo', appStore?.appMetricInfo)
 
   router.push({
       query

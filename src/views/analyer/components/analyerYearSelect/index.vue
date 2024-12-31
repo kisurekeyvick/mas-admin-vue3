@@ -242,7 +242,6 @@ const getYearList = (dateTimeList: IDateTimeItem[]) => {
  */
 const handleSubmitDateTime = () => {
     const isValid = dateTimeModalProps.value.dateTimeList.every(item => item.value.length > 0);
-    console.log('dateTimeModalProps.value.dateTimeList', dateTimeModalProps.value.dateTimeList)
     if (!isValid) {
         message.warning('存在未选择的时间，请继续选择！');
         return;

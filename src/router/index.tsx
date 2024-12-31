@@ -92,7 +92,7 @@ const navigatePage = (
  * @desc 路由守卫
  */
 router.beforeEach((to, from, next) => {
-  console.log('import.meta', import.meta)
+  // console.log('import.meta', import.meta)
   // if (import.meta.env.MODE === 'development') {
   //   /** 本地开发环境 */
   //   navigatePage(to, from, next);

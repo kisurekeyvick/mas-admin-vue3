@@ -214,7 +214,6 @@ const calculatorStore = useCalculatorStore();
 const router = useRouter();
 /** 获取查询参数 */
 const { query } = router.currentRoute.value;
-console.log('query', query)
 
 /** Metric信息 */
 const calMetricInfo = ref<IMetricInfo | null>({});
