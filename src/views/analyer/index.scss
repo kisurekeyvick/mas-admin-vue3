@@ -13,7 +13,7 @@ $maxWidth: calc(100% - 96px);
         width: 100%;
         top: 0;
         left: 0;
-        z-index: 100;
+        z-index: 200;
         animation: bounceInDown 1s ease-in-out;
         min-width: 1200px;
     }

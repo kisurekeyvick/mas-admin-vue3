@@ -526,19 +526,21 @@ export const getAnalyerChartOption = ({
             series: cityYearSeries.reverse(),
             // 缩放、展开
             dataZoom: [
+                // /** 只对Y轴缩放 */
                 {
                     type: 'inside', // 表示内置型数据区域缩放组件
+                    yAxisIndex: 'all',
                     start: 0, // 数据窗口范围的起始百分比
                     end: 100 // 数据窗口范围的结束百分比
                 },
+                /** 按住ctrl，允许缩放 */
                 {
-                    // x轴
-                    type: 'inside',
-                    orient: 'vertical',
-                    start: 0, // 数据窗口范围的起始百分比
-                    end: 100 // 数据窗口范围的结束百分比
+                    type: 'inside', 
+                    start: 0,
+                    end: 100,
+                    zoomOnMouseWheel: 'ctrl',
                 }
-            ]
+            ],
         },
         options: [
             {
@@ -638,4 +640,16 @@ export class DataConvertPipe {
     getData() {
         return cloneDeep(this.backUpTemplateData);
     }
+}
+
+
+export const getChartMaxAndMinNum = (valueList: number[]) => {
+    const max = Math.ceil(Math.max(...valueList));
+    const min = Math.ceil(Math.min(...valueList));
+
+
+
+    const numStr = String(max);
+    const len = numStr.length - 1;
+    const a = max / len
 }

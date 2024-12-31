@@ -234,6 +234,17 @@ const renderChart = async () => {
   if (canvasDom) {
       chrtRef.value = markRaw(echarts.init(canvasDom));
       chrtRef.value.setOption(chartOption);
+
+      chrtRef.value.on('dataZoom', (event: any) => {
+        const { start, end } = event.batch[0];
+        console.log('dataZoom', 'start：', start, 'end：', end)
+      });
+
+      // setTimeout(() => {
+      //   chrtRef.value.dispatchAction({
+      //     type: 'restore'
+      //   })
+      // }, 1000 * 4)      
   }
 }
 
