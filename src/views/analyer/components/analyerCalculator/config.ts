@@ -1,6 +1,7 @@
 import type { IMetricInfo } from '@/stores/app.ts';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { useLanguage } from '@/utils/i18/index.ts';
+import type { IFormulaItem } from '@/views/calculator/config';
 import { evaluate } from 'mathjs';
 
 export interface IClassifyIndicatorItem {
@@ -64,6 +65,7 @@ export interface IRemoteMetricsIndicator {
         id: string
         metricCode: string
         metricName: string
+        [key: string]: any
     }>
     name: string
     parentId: null | string
@@ -124,6 +126,12 @@ export const judgeExpressIsValid = ({
     }
 }
 
+/**
+ * @function
+ * @desc format指标选择数据
+ * @param list 
+ * @returns 
+ */
 export const formatIndicatorOptions = (list: any[]) => {
     const loopList = (item: IIndicatorOption) => {
         const { value } = item;
@@ -186,4 +194,120 @@ export const formatIndicatorOptions = (list: any[]) => {
 
     rootList = rootList.map(item => loopList(item));
     return rootList;
+}
+
+/**
+ * @function
+ * @desc 去除重复的指标数据
+ * @param list 
+ * @returns 
+ */
+export const uniqueResDataList = (list: IRemoteMetricsIndicator[]) => {
+    return list.map(item => {
+        const { metricList } = item;
+        const codeList: string[] = [];
+        const newMetricList = metricList.map(metric => {
+            if (!codeList.includes(metric.metricCode)) {
+                codeList.push(metric.metricCode);
+                return metric;
+            }
+
+            return null;
+        }).filter(i => i);
+
+        //@ts-ignore
+        item.metricList = newMetricList;
+        return item;
+    });
+}
+
+/**
+ * @function
+ * @desc 在数据加载完成之后，需要更新缓存的指标信息
+ * @param param0 
+ * @returns 
+ */
+export const initIndicatorListAfterDataLoad = ({
+    metricList,
+    formulaKeyword,
+    errorIndicatorTagName,
+    indicatorErrorTxt,
+    options
+}: {
+    metricList: string[]
+    formulaKeyword: string
+    errorIndicatorTagName: string
+    indicatorErrorTxt: string
+    options: IRemoteMetricsIndicator[]
+}) => {
+    const indicatorList = metricList.map((item) => {
+        let result: any = null
+        options.forEach((option) => {
+            if (!result) {
+                const target = option.metricList.find((metric) => metric.metricCode === item);
+                target && (result = target);
+            }
+        });
+
+        if (!result) {
+            return {
+                children: [],
+                info: {
+                    metricCode: item,
+                    statusName: errorIndicatorTagName
+                },
+                label: indicatorErrorTxt,
+                tag: 'error',
+                value: item,
+            }
+        }
+        
+        return {
+            children: [],
+            info: result,
+            label: result?.metricName,
+            tag: "indicator",
+            value: result?.metricCode
+        }
+    });
+
+    return indicatorList;
+}
+
+/**
+ * @function
+ * @desc 在修改状态下，初始化的计算器中选择过的指标数据
+ * @param param0 
+ * @returns 
+ */
+export const initMetricCodeListAfterDataLoad = ({
+    metricList,
+    options
+}: { metricList: string[]; options: IRemoteMetricsIndicator[] }) => {
+    const result = metricList.map(metricCode  => {
+        let metricTarget: IRemoteMetricsIndicator['metricList'][0] | null = null
+        const target = options.find(item => item.metricList.find(metric => {
+            if (metric.metricCode === metricCode) {
+                metricTarget = {...metric};
+                return true;
+            }
+
+            return false;
+        }));
+
+        if (target) {
+            const { parentId, id } = target;
+            if (!parentId) {
+                /** 选择的是一级分类下的指标 */
+                return [id, metricCode];
+            } else {
+                /** 选择额的是二级分类下的指标 */
+                return [parentId, id, metricCode];
+            }
+        } else {
+            return null;
+        }
+    }).filter(i => i);
+
+    return result;
 }

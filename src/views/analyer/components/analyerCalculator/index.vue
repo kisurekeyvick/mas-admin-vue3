@@ -101,7 +101,7 @@
                                     </template>
                                 </el-tree-select> -->
                                 <el-cascader 
-                                    v-model="templateIndicatorValue"
+                                    v-model="templateCascaderValue"
                                     style="width: 500px"
                                     :options="indicatorProps.options" 
                                     :props="{multiple: true}" 
@@ -118,11 +118,11 @@
             <el-divider content-position="left">公式配置</el-divider>
             <div class="content">
                 <div class="contentLeft">
-                    <div class="batch-delete" v-if="indicatorList.length > 0">
+                    <div class="batch-delete" v-if="indicatorProps.selectedIndicatorList.length > 0">
                         <el-button type="warning" size="small" :icon="Delete"  @click="handleBatchDeleteIndicator()" >批量删除</el-button>
                     </div>
                     <div class="indicatorScrollList">
-                        <template v-for="(indicator, index) in indicatorList" :key="index">
+                        <template v-for="(indicator, index) in indicatorProps.selectedIndicatorList" :key="index">
                             <div 
                                 class="indicatorList-item"
                                 :class="[indicator.tag]" >
@@ -144,7 +144,7 @@
                             </div> 
                         </template>
 
-                        <template v-if="indicatorList.length === 0">
+                        <template v-if="indicatorProps.selectedIndicatorList.length === 0">
                             <el-empty description="请预选指标" />
                         </template>
                     </div>
@@ -259,7 +259,9 @@ import Calculator from "@/components/calculator/index.js";
 import '@/components/calculator/style.css';
 import apis from '@/api';
 import { getUUId } from '@/utils/common';
-import { sourceOptions, formatIndicatorOptions } from './config';
+import { sourceOptions, formatIndicatorOptions, initMetricCodeListAfterDataLoad,
+    uniqueResDataList, initIndicatorListAfterDataLoad
+} from './config';
 import type { IIndicator, ICalculatorRefValue, IIndicatorOption, 
     IExpressLogItem, IRemoteMetricsIndicator, IOnInsertParams } from './config.ts';
 import dayjs from 'dayjs';
@@ -306,17 +308,18 @@ const historyForm = reactive({
 /** 指标数据属性 */
 const loading = ref<boolean>(true);
 const remoteMetricsIndicatorList = ref<IRemoteMetricsIndicator[]>([]);
-const templateIndicatorValue = ref<Array<string[]>>([]);
+const templateCascaderValue = ref<Array<string[]>>([]);
 const indicatorProps = ref<{
     isComplete: boolean
-    value: Array<string[]>
+    selectedMetricCodeList: Array<string[]>
+    selectedIndicatorList: Array<IIndicatorOption>
     options: Array<IIndicatorOption>
 }>({
     isComplete: false,
-    value: [],
+    selectedMetricCodeList: [],
+    selectedIndicatorList: [],
     options: []
 });
-const indicatorList = ref<Array<IIndicatorOption>>([]);
 
 /** 保存公式中 */
 const saveLoading = ref<boolean>(false);
@@ -458,10 +461,9 @@ const handleReSelectIndicator = () => {
     indicatorProps.value = {
         ...indicatorProps.value,
         isComplete: false,
-        value: []
+        selectedMetricCodeList: [],
+        selectedIndicatorList: []
     };
-
-    indicatorList.value = [];
 }
 
 /**
@@ -475,7 +477,8 @@ const handleDeleteIndicator = (indicator, index: number) => {
         cancelButtonText: '取消',
         type: 'warning',
     }).then(() => {
-        indicatorList.value = indicatorList.value.filter(i => i.value !== indicator.value);
+        const { selectedIndicatorList } = indicatorProps.value;
+        indicatorProps.value.selectedIndicatorList = selectedIndicatorList.filter(i => i.value !== indicator.value);
 
         /** 更新指标选项的disable属性值 */
         updateIndicatorPropsOption();
@@ -492,7 +495,7 @@ const handleDeleteIndicator = (indicator, index: number) => {
  * @desc 批量删除
  */
 const handleBatchDeleteIndicator = () => {
-    const exitChecked = indicatorList.value.some(i => i.checked);
+    const exitChecked = indicatorProps.value.selectedIndicatorList.some(i => i.checked);
     if (!exitChecked) {
         ElMessage({
             message: '请勾选需要删除的指标',
@@ -507,19 +510,27 @@ const handleBatchDeleteIndicator = () => {
         type: 'warning',
     }).then(() => {
         /** 留下没有勾选的指标 */
-        indicatorProps.value.value = indicatorProps.value.value.map(item => {
+        const { selectedIndicatorList, selectedMetricCodeList } = indicatorProps.value;
+        indicatorProps.value.selectedMetricCodeList = selectedMetricCodeList.map(item => {
             const [firstClassifyId, secondClassifyId, indicatorId] = item;
-            const target = indicatorList.value.find(i => i.value === indicatorId && i.checked);
+            const target = selectedIndicatorList.find(i => i.value === indicatorId && i.checked);
             if (target) {
                 return null;
             }
 
             return item;
         }).filter(i => i);
-        indicatorList.value = indicatorList.value.filter(i => !i.checked);
+        indicatorProps.value.selectedIndicatorList = selectedIndicatorList.filter(i => !i.checked).map(i => {
+            return {
+                ...i,
+                checked: false
+            }
+        });
 
         /** 更新指标选项的disable属性值 */
         updateIndicatorPropsOption();
+
+        console.log('indicatorProps.value.selectedIndicatorList', indicatorProps.value.selectedIndicatorList)
 
         ElMessage({
             message: '删除成功',
@@ -554,7 +565,7 @@ const updateIndicatorPropsOption = () => {
             let thirdLayerSelectCount = 0;
 
             secondLayerChildren.forEach(thirdLayer => {
-                const isSelected = indicatorList.value.some(indicator => indicator.value === thirdLayer.value);
+                const isSelected = indicatorProps.value.selectedIndicatorList.some(indicator => indicator.value === thirdLayer.value);
                 if (isSelected) {
                     thirdLayerSelectCount ++;
                     thirdLayer.disabled = true;
@@ -585,12 +596,12 @@ const updateIndicatorPropsOption = () => {
  */
 const handleCompleteSelectIndicator = () => {
     console.log('indicatorProps.value.options', indicatorProps.value.options)
-    console.log('templateIndicatorValue.value', templateIndicatorValue.value)
-    indicatorProps.value.value.unshift(...templateIndicatorValue.value);
-    indicatorProps.value.value = cloneDeep(indicatorProps.value.value);
-    templateIndicatorValue.value = [];
+    console.log('templateCascaderValue.value', templateCascaderValue.value)
+    indicatorProps.value.selectedMetricCodeList.unshift(...templateCascaderValue.value);
+    indicatorProps.value.selectedMetricCodeList = cloneDeep(indicatorProps.value.selectedMetricCodeList);
+    templateCascaderValue.value = [];
 
-    indicatorList.value = indicatorProps.value.value.map(item => {
+    indicatorProps.value.selectedIndicatorList = indicatorProps.value.selectedMetricCodeList.map(item => {
         const [firstClassifyId, secondClassifyId, indicatorId] = item;
         const firstTarget = indicatorProps.value.options.find(option => option.value === firstClassifyId);
         const secondTarget = firstTarget.children.find(child => child.value === secondClassifyId);
@@ -655,13 +666,13 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
         return pre;
     }, { insertIndicatorList: [], indicatorSelectValueList: [] });
 
-    const indicatorValueList = cloneDeep(indicatorList.value).map(item => item.value);
+    const indicatorValueList = cloneDeep(indicatorProps.value.selectedIndicatorList).map(item => item.value);
     const validInsertIndicatorList = insertIndicatorList.filter(item => !indicatorValueList.includes(item.value));
-    indicatorList.value.unshift(...validInsertIndicatorList);
+    indicatorProps.value.selectedIndicatorList.unshift(...validInsertIndicatorList);
 
-    const selectValueList = indicatorProps.value.value.map(item => item.join(''));
+    const selectValueList = indicatorProps.value.selectedMetricCodeList.map(item => item.join(''));
     const validSelectValueList = indicatorSelectValueList.filter(item => !selectValueList.includes(item.join('')));
-    indicatorProps.value.value.unshift(...validSelectValueList);
+    indicatorProps.value.selectedMetricCodeList.unshift(...validSelectValueList);
 
     /** 带入试算 */
     calculatorRef.value.refValue.onClear();
@@ -769,7 +780,7 @@ watch(() => [props.willEditFormula], (info: any) => {
     if (willEditFormula) {
         const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
         const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
-        indicatorProps.value.value = metricList;
+        indicatorProps.value.selectedMetricCodeList = metricList;
 
         Object.assign(calFormData, {
             source, formulaName: formulaName, precision, unit
@@ -787,22 +798,28 @@ const loadAllMetricsIndicatorList = () => {
             source: props.theme
         }).then(res => {
             if (res.code === 0) {
+                const uniqueList = uniqueResDataList(res.data);
+
                 /** 缓存远程数据 */
-                remoteMetricsIndicatorList.value = cloneDeep(res.data);
+                remoteMetricsIndicatorList.value = cloneDeep(uniqueList);
 
-                indicatorProps.value.options = formatIndicatorOptions(res.data);
+                indicatorProps.value.options = formatIndicatorOptions(uniqueList);
 
-                resolve(res.data);
+                resolve(uniqueList);
             }
         });
     });
 }
 
+/**
+ * @function
+ * @desc 获取插入的表达式列表
+ */
 const getInsertExpressList = (formula: string) => {
     const list = formula.split(',').map(item => {
         if (item.includes(formulaKeyword)) {
             const metricId = item.replace(formulaKeyword, '');
-            const metricTarget = indicatorList.value.find(i => i.value === metricId);
+            const metricTarget = indicatorProps.value.selectedIndicatorList.find(i => i.value === metricId);
 
             if (!metricTarget) {
                 return null;
@@ -827,42 +844,29 @@ const getInsertExpressList = (formula: string) => {
 onMounted(() => {
     const willEditFormula = cloneDeep(props.willEditFormula);
 
-    loadAllMetricsIndicatorList().then((options: any[]) => {
+    loadAllMetricsIndicatorList().then((options: IRemoteMetricsIndicator[]) => {
         /** 更新左侧指标选择 */
         if (willEditFormula) {
             const { formula } = willEditFormula;
             const metricList = formula.split(',').filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
-            indicatorList.value = metricList.map(item => {
-                let result = null
-                options.forEach(option => {
-                    if (!result) {
-                        const target = option.metricList.find(metric => metric.metricCode === item);
-                        target && (result = target);
-                    }
-                });
 
-                if (!result) {
-                    return {
-                        children: [],
-                        info: {
-                            metricCode: item,
-                            statusName: errorIndicatorTagName
-                        },
-                        label: indicatorErrorTxt,
-                        tag: 'error',
-                        value: item,
-                    }
-                }
-                
-                return {
-                    children: [],
-                    info: result,
-                    label: result?.metricName,
-                    tag: "indicator",
-                    value: result?.metricCode
-                }
+            /** 在修改状态下，初始化的计算器中选择过的指标数据 */
+            Object.assign(indicatorProps.value, {
+                selectedMetricCodeList: initMetricCodeListAfterDataLoad({
+                    metricList, options
+                }),
+                selectedIndicatorList: initIndicatorListAfterDataLoad({
+                    metricList,
+                    formulaKeyword,
+                    errorIndicatorTagName,
+                    indicatorErrorTxt,
+                    options
+                }),
+                isComplete: true
             });
-            indicatorProps.value.isComplete = true;
+
+            /** 重置级联选择器的值 */
+            templateCascaderValue.value = [];
         }
 
         /** 开始渲染计算器 */
@@ -893,6 +897,8 @@ onMounted(() => {
                 // }).filter(i => i);
                 refValue.onInsertExpressList(list, indicatorTagName);
             }
+        }).finally(() => {
+            updateIndicatorPropsOption();
         });
     });
     
