@@ -413,6 +413,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     }).then(res => {
       if (res.code === 0) {
         /** 将图表数据存储到全局 */
+        (res.data || []).sort((x, y) => x.sortOrder - y.sortOrder);
         useStore().updateAppChartData(res.data);
         resolve(cloneDeep(res.data));
       }
@@ -753,6 +754,7 @@ const loadData = async () => {
     }).then(res => {
         if (res.code === 0) {
           /** 将图表数据存储到全局 */
+          (res.data || []).sort((x, y) => x.sortOrder - y.sortOrder);
           useStore().updateAppChartData(res.data);
           const resData = res.data as IMetricsData[];
           const { elTableColumns, chartData, elTableData } = formatMetricsData(resData);

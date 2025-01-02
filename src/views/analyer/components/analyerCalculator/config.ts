@@ -4,6 +4,11 @@ import { useLanguage } from '@/utils/i18/index.ts';
 import type { IFormulaItem } from '@/views/calculator/config';
 import { evaluate } from 'mathjs';
 
+export const enum IndicatorOptionEnum {
+    'classify' = 'classify',
+    'indicator' = 'indicator'
+}
+
 export interface IClassifyIndicatorItem {
     label: string
     value: string
@@ -20,7 +25,7 @@ export interface ISecondClassifyItem {
     value: string
     info: any;
     children: Array<IClassifyIndicatorItem>
-    tag: 'classify'
+    tag: IndicatorOptionEnum.indicator
     [key: string]: any
 }
 
@@ -29,7 +34,7 @@ export interface IClassifyItem {
     value: string
     info: any;
     children: Array<ISecondClassifyItem>
-    tag: 'classify'
+    tag: IndicatorOptionEnum.classify
     [key: string]: any
 }
 
@@ -88,7 +93,7 @@ export interface IIndicatorOption {
     label: string
     value: string
     info: IMetricInfo
-    tag?: 'indicator' | 'classify'
+    tag?: IndicatorOptionEnum.indicator | IndicatorOptionEnum.classify
     children: IIndicatorOption[]
     [key: string]: any
 }
@@ -140,7 +145,7 @@ export const formatIndicatorOptions = (list: any[]) => {
                 label: item['name'],
                 value: item['id'],
                 info: item,
-                type: 'classify',
+                type: IndicatorOptionEnum.classify,
                 children: []
             };
         });
@@ -173,7 +178,7 @@ export const formatIndicatorOptions = (list: any[]) => {
                 label: `[${metricItem['metricCode']}] ${metricItem['metricName']}`,
                 value: metricItem['metricCode'],
                 info: metricItem,
-                tag: 'indicator',
+                tag: IndicatorOptionEnum.indicator,
                 children: Array.isArray(children) ? children.map(child => loopList(child)) : []
             }
         });
@@ -188,7 +193,7 @@ export const formatIndicatorOptions = (list: any[]) => {
             value: item['id'],
             info: item,
             children,
-            type: 'classify',
+            type: IndicatorOptionEnum.classify,
         };
     });
 
@@ -265,12 +270,12 @@ export const initIndicatorListAfterDataLoad = ({
         return {
             children: [],
             info: result,
-            label: result?.metricName,
-            tag: "indicator",
+            label: `[${result?.metricCode}] ${result?.metricName}` ,
+            tag: IndicatorOptionEnum.indicator,
             value: result?.metricCode
         }
     });
-
+    
     return indicatorList;
 }
 

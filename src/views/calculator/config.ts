@@ -22,6 +22,7 @@ interface ICalculateMetricsFormulaParams {
         [key: string]: any
     }
     precision?: number
+    source: 'CAMET' | 'COMET' | 'SHARE'
     yearList: number[]
     [key: string]: any
 }
@@ -32,14 +33,24 @@ interface ICalculateMetricsFormulaParams {
  * @param param0 
  * @returns 
  */
-const loadListMultiMetricsData = ({ metricIds, yearList }: {
-    metricIds: string[]
+const loadListMultiMetricsData = ({ metricCodeList, yearList, source }: {
+    metricCodeList: string[]
     yearList: number[]
+    source: ICalculateMetricsFormulaParams['source']
 }) => {
     return new Promise((resolve, reject) => {
-        apis.getListMultiMetricsData({
+        // apis.getListMultiMetricsData({
+        //     yearList,
+        //     metricIdList: metricCodeList
+        // }).then(res => {
+        //     console.log('查询多个指标数据(用于计算器)', res);
+        //     resolve(res.data); // 数据加载完成后调用 resolve
+        // });
+
+        apis.getListMultiMetricsDataByCode({
             yearList,
-            metricIdList: metricIds
+            metricCodeList,
+            source,
         }).then(res => {
             console.log('查询多个指标数据(用于计算器)', res);
             resolve(res.data); // 数据加载完成后调用 resolve
@@ -163,19 +174,21 @@ export const calculateMetricsFormula = async ({
     /** 精度 */
     precision,
     /** 年份 */
-    yearList
+    yearList,
+    /** 来源 */
+    source,
 }: ICalculateMetricsFormulaParams): Promise<IMetricsData[]> => {
     const { formulaName, formula } = expressionInfo;
-    const metricIds: string[] = [];
+    const metricCodeList: string[] = [];
     (formula || []).forEach((item: any) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
             let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
-            metricIds.push(metricId);           // 将 MetricId 添加到列表中
+            metricCodeList.push(metricId);           // 将 MetricId 添加到列表中
         }
     });
 
     const metricsDataMap = await loadListMultiMetricsData({
-        metricIds, yearList
+        metricCodeList, yearList, source
     });
 
     const calculatedResults = calculateCore({

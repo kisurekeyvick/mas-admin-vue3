@@ -44,21 +44,6 @@
                         @change="handleSettingChange"
                         @needTime="handleAskSelectTime('只有选择了时间，才能前往设置')"
                     />
-
-                    <!-- <div class="content-setting">
-                        <el-tooltip effect="dark" placement="top">
-                            <template #content>
-                                <span>配置公式</span>
-                            </template>
-                            <IconFont type="icon-calculator" @click="handleShowCalculator" />
-                        </el-tooltip>
-
-                        <el-divider direction="vertical" />
-
-                        <el-tooltip effect="dark" placement="top" content="返回主页">
-                            <IconFont type="icon-home" @click="handleBackHomePage"/>
-                        </el-tooltip>
-                    </div> -->
                 </div>
                 <AnalyerChart
                     ref="AnalyerChartRef"
@@ -86,8 +71,6 @@
                             :prefix-icon="Search"
                             size="large"
                         />
-
-                        <!-- <el-divider direction="vertical" /> -->
 
                         <div class="circle-add">
                             <el-tooltip effect="dark" placement="top">
@@ -348,12 +331,27 @@ const handleHideAnalyerTree = () => {
 
 /**
  * @function
+ * @desc 获取缓存在计算器中的source
+ */
+const getThemeSource = () => {
+    const { appMetricInfo } = calculatorStore.calculatorConfig;
+    if (appMetricInfo) {
+        const { source } = appMetricInfo;
+        return source || 'COMET';
+    }
+
+    return 'COMET';
+}
+
+/**
+ * @function
  * @desc 加载计算公式列表
  */
 const loadFormulaList = () => {
     return new Promise((resolve, reject) => {
         formulaLoading.value = true;
-        const payload = { source: 'COMET' };
+       
+        const payload = { source: getThemeSource() };
         apis.getFormulaList(payload).then((res) => {
             if (res.code === 0) {
                 backUpformulaList.value = res.data;
@@ -446,6 +444,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: bo
             precision: defaultDecimalPlaces || 2,
             formula: formula.split(',')
         },
+        source: getThemeSource(),
         yearList: yearList.value.actualValue
     });
 
@@ -601,7 +600,8 @@ const handleCloseCalculator = () => {
     const metricsDataList = await calculateMetricsFormula({
         //@ts-ignore
         expressionInfo,
-        yearList: yearList.value.actualValue
+        yearList: yearList.value.actualValue,
+        source: getThemeSource()
     });
 
     AnalyerChartRef?.value?.forceReRender(metricsDataList, {

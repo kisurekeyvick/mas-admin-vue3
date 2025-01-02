@@ -104,9 +104,10 @@
                                     v-model="templateCascaderValue"
                                     style="width: 500px"
                                     :options="indicatorProps.options" 
-                                    :props="{multiple: true}" 
+                                    :props="{multiple: false}" 
                                     clearable 
                                     filterable
+                                    :show-all-levels="false"
                                 />
                                 <el-button type="primary" @click="handleCompleteSelectIndicator()">加入</el-button>
                             </div>
@@ -260,7 +261,7 @@ import '@/components/calculator/style.css';
 import apis from '@/api';
 import { getUUId } from '@/utils/common';
 import { sourceOptions, formatIndicatorOptions, initMetricCodeListAfterDataLoad,
-    uniqueResDataList, initIndicatorListAfterDataLoad
+    uniqueResDataList, initIndicatorListAfterDataLoad, IndicatorOptionEnum
 } from './config';
 import type { IIndicator, ICalculatorRefValue, IIndicatorOption, 
     IExpressLogItem, IRemoteMetricsIndicator, IOnInsertParams } from './config.ts';
@@ -596,7 +597,28 @@ const updateIndicatorPropsOption = () => {
  */
 const handleCompleteSelectIndicator = () => {
     const { selectedMetricCodeList } = indicatorProps.value;
-    selectedMetricCodeList.unshift(...templateCascaderValue.value);
+    const templateList = Object.keys(templateCascaderValue.value).map(key => templateCascaderValue.value[key]);
+    console.log('templateList', templateList)
+    let curTarget = null;
+    templateList.forEach(id => {
+        if (curTarget) {
+            curTarget = curTarget.children.find(option => option.value === id);
+        } else {
+            curTarget = indicatorProps.value.options.find(option => option.value === id);
+        }
+    });
+    if (curTarget && curTarget.type === IndicatorOptionEnum.classify) {
+        ElMessage({
+            message: '您选择的是非指标数据',
+            type: 'warning',
+            duration: 5 * 1000
+        });
+        templateCascaderValue.value = [];
+        indicatorProps.value.isComplete = true;
+        return;
+    }
+
+    selectedMetricCodeList.unshift(...[templateList]);
     indicatorProps.value.selectedMetricCodeList = cloneDeep(selectedMetricCodeList);
     indicatorProps.value.selectedIndicatorList = indicatorProps.value.selectedMetricCodeList.map(item => {
         const [firstClassifyId, secondClassifyId, indicatorId] = item;
@@ -649,7 +671,7 @@ const handleReCalculatorExpress = (record: IExpressLogItem) => {
                         children: [],
                         info: cloneDeep(targetMetric),
                         label: targetMetric.metricName,
-                        tag: "classify",
+                        tag: IndicatorOptionEnum.classify,
                         value: targetMetric.metricCode,
                     }
                 };
@@ -847,7 +869,8 @@ onMounted(() => {
         /** 更新左侧指标选择 */
         if (willEditFormula) {
             const { formula } = willEditFormula;
-            const metricList = formula.split(',').filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
+            const templateMetricList = formula.split(',').filter(i => i.includes(formulaKeyword)).map(i => i.replace(formulaKeyword, ''));
+            const metricList = Array.from(new Set(templateMetricList)) as string[];
 
             /** 在修改状态下，初始化的计算器中选择过的指标数据 */
             Object.assign(indicatorProps.value, {
