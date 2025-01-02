@@ -200,10 +200,8 @@ const renderChart = async () => {
 
   spinning.value = false;
   const canvasDom = document.querySelector('#analyerChart') as HTMLElement;
-  console.log('chartDataRef.value', chartDataRef.value)
 
   let markLineData: IReferenceMarkLine[] = [];
-  console.log('chartLineSettingConfigRef.value', chartLineSettingConfigRef.value)
   if (chartLineSettingConfigRef.value.canLoad) {
     chartLineSettingConfigRef.value.canLoad = false;
     markLineData = await loadReferenceLineData();
@@ -221,15 +219,12 @@ const renderChart = async () => {
   });
 
   /** 更新年份图例 */
-  console.log('yearLegendList', yearLegendList)
   chartDataYearLegend.value = chartDataRef.value[0]['yearList'].map(year => {
     const target = yearLegendList.find(item => item.year === Number(year.label));
     return {
       year: Number(year.label), color: target.color || '#fff'
     };
   });
-
-  console.log('图表配置信息chartOption', chartOption)
 
   if (canvasDom) {
       chrtRef.value = markRaw(echarts.init(canvasDom));

@@ -41,9 +41,6 @@ export const useLogHistoryStore = defineStore('logHistory', () => {
         if (viewUrlsLogList.value.length > maxViewUrlsLength.value) {
             viewUrlsLogList.value.pop();
         }
-        // const url = buidUrl(payload.searchParams, config.pathName);
-
-        console.log('viewUrlsLog.value', viewUrlsLogList.value)
     }
 
     /** 发起url的改变 */

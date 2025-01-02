@@ -519,9 +519,9 @@ const handleDeleteFormula = (expressionInfo: IFormulaItem) => {
 
                 loadFormulaList().then( async (res) => {
                     if (!selectedFormula.value && backUpformulaList.value.length > 0) {
-                        /** 如果没有选中的计算公式，则加载默认第一个 */
-                        const [firstFormula] = backUpformulaList.value;
-                        handleSelectFormular(firstFormula);
+                        /** 如果没有选中的计算公式，则加载第一个有效的指标 */
+                        const firstValidFormula = backUpformulaList.value.find(item => item.formulaValid);
+                        handleSelectFormular(firstValidFormula);
                     }
                 });
             }
@@ -662,7 +662,7 @@ onMounted(() => {
             handleSelectFormular(targetFormular);
         } else if (!selectedFormula.value && backUpformulaList.value.length > 0) {
             /** 如果没有选中的计算公式，则加载第一个有效的指标 */
-            const firstValidFormula = backUpformulaList.value.find(item => item.formulaValid)
+            const firstValidFormula = backUpformulaList.value.find(item => item.formulaValid);
             handleSelectFormular(firstValidFormula);
         }
     });
