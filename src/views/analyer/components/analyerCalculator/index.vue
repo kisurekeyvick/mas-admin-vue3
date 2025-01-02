@@ -478,7 +478,8 @@ const handleDeleteIndicator = (indicator, index: number) => {
         cancelButtonText: '取消',
         type: 'warning',
     }).then(() => {
-        const { selectedIndicatorList } = indicatorProps.value;
+        const { selectedIndicatorList, selectedMetricCodeList } = indicatorProps.value;
+        indicatorProps.value.selectedMetricCodeList = selectedMetricCodeList.filter(list => !list.includes(indicator.value));
         indicatorProps.value.selectedIndicatorList = selectedIndicatorList.filter(i => i.value !== indicator.value);
 
         /** 更新指标选项的disable属性值 */
