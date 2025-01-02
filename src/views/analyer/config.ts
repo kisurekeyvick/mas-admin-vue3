@@ -33,3 +33,16 @@ export const getDefaultYearList = (yearList: string = ''): IYearList => {
         actualValue: [Number(dayjs().format('YYYY'))]
     };
 }
+
+export const buildYearsStr = (count: number = 5): string => {
+    const curYear = Number(dayjs().format('YYYY'));
+    const yearList = [];
+    
+    for (let i = 0; i <= count; i++) {
+      yearList.push(curYear - i);
+    }
+
+    yearList.reverse();
+
+    return yearList.join(',');
+}

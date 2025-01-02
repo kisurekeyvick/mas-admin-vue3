@@ -178,7 +178,7 @@ import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect
 import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
 import dayjs from 'dayjs';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
-import { buildYearsValue, getDefaultYearList } from './config';
+import { buildYearsValue, getDefaultYearList, buildYearsStr } from './config';
 import type { IYearList } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
 
@@ -293,6 +293,7 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
 const handleTreeSelect = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
+    yearList.value = getDefaultYearList(buildYearsStr(5));
     canHistoryTreeNode.value = true;
   }
 }

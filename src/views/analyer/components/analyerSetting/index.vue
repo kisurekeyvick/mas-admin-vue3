@@ -38,7 +38,7 @@
       <template v-if="settingModalProps.show">
         <el-drawer
           :model-value="true"
-          width='450px' 
+          width='550px' 
           direction="rtl"
           class="chartSetting-drawer"
           :before-close="handleCloseSettingModal"
@@ -56,8 +56,7 @@
             >
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
-                <el-divider content-position="left">城市</el-divider>
-
+                <!-- <el-divider content-position="left">城市</el-divider> -->
                 <el-form-item label="排序:">
                   <el-radio-group 
                     v-model="settingFormData.citySort"
@@ -123,127 +122,141 @@
                 </el-form-item>
               </template>
               
-              <el-divider content-position="left">图表辅助线</el-divider>
-              <div class="setting-alert">
-                <el-alert 
-                  show-icon
-                  type="warning"
-                  description="提示：空值不会参与计算"
-                  :closable="false"
-                />
-              </div>
-
-              <el-form-item label="辅助线:">
-                <el-select
-                  v-model="settingFormData.chartLineValue" 
-                  multiple
-                  :clearable="true"
-                  @change="handleChartLineSelect"
-                >
-                  <el-option
-                    v-for="item in chartLineOption"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
-                  />
-                </el-select>
-              </el-form-item>
-
-              <div class="chartLine-list">
-                <template v-for="(config, index) in settingFormData.chartLineConfigList" :key="config.value">
-                  <div class="chartLine-list_item">
-                    <el-card shadow="hover">
-                      <template #header>
-                        <div class="chartLine-cardHead">
-                          <span>{{ config.label }}</span>
-                          <span class="list-item_delete">
-                            <IconFont type="icon-delete" @click="handleDeleteLineItem(config, index)"/>
-                          </span>
-                        </div>
-                      </template>
-
-                      <div class="form-item">
-                        <span class="form-item_label">颜色:</span>
-                        <div class="form-item_value">
-                          <!-- <Vue3ColorPicker 
-                            v-model:pureColor="config.color"
-                          /> -->
-                          <el-color-picker v-model="config.color" />
-                        </div>
-                      </div>
-
-                      <div class="form-item">
-                        <span class="form-item_label">样式:</span>
-                        <div class="form-item_value">
-                          <el-radio-group v-model="config.lineStyle" name="radioGroup" size="small">
-                            <el-radio-button label="实线" value="solid" />
-                            <el-radio-button label="虚线" value="dashed" />
-                            <el-radio-button label="点状线" value="dotted" />
-                          </el-radio-group>
-                        </div>
-                      </div>
-
-                      <template v-if="useStoreName !== 'calculator'">
-                        <div class="form-item">
-                          <span class="form-item_label">是否全局:</span>
-                          <div class="form-item_value">
-                            <el-switch
-                              v-model="config.isAllYears"
-                              active-text="全局(所有年份)"
-                              inactive-text="非全局"
-                            />
-                          </div>
-                        </div>
-
-                        <template v-if="!config.isAllYears">
-                          <div class="form-item">
-                            <span class="form-item_label">年份选择:</span>
-                            <div class="form-item_value">
-                              <AnalyerYearSelect 
-                                size="small"
-                                :validYears="validYears"
-                                :data="config.yearSource"
-                                @change="handleAssistLineYearSelectChange($event, config)"
-                              />
-
-                              <!-- <el-select
-                                v-model="config.yearList"
-                                clearable
-                                multiple
-                                :clearable="true"
-                                placeholder="请选择需要计算的年份"
-                              >
-                                <el-option
-                                  v-for="item in yearOptions"
-                                  :key="item.value"
-                                  :label="item.label"
-                                  :value="item.value"
-                                />
-                              </el-select> -->
-                            </div>
-                          </div>
-                        </template>
-                      </template>
-                    </el-card>
-                  </div>
+              <el-card shadow="hover" class="setting-card">
+                <!-- <el-divider content-position="left">图表辅助线</el-divider> -->
+                <template #header>
+                  <span>图表辅助线</span>
                 </template>
-              </div>
 
-              <el-divider content-position="left">其他</el-divider>
-              <template v-if="showCurrencyConfig">
-                <el-form-item label="货币换算:">
+                <div class="setting-alert">
+                  <el-alert 
+                    show-icon
+                    type="warning"
+                    description="提示：空值不会参与计算"
+                    :closable="false"
+                  />
+                </div>
+
+                <el-form-item label="辅助线:">
                   <el-select
-                    v-model="settingFormData.PPPMetric" 
+                    v-model="settingFormData.chartLineValue" 
+                    multiple
                     :clearable="true"
+                    @change="handleChartLineSelect"
                   >
                     <el-option
-                      v-for="item in PPPMetricList"
+                      v-for="item in chartLineOption"
                       :key="item.value"
                       :label="item.label"
                       :value="item.value"
                     />
                   </el-select>
                 </el-form-item>
+
+                <div class="chartLine-list">
+                  <template v-for="(config, index) in settingFormData.chartLineConfigList" :key="config.value">
+                    <div class="chartLine-list_item">
+                      <el-card shadow="never">
+                        <template #header>
+                          <div class="chartLine-cardHead">
+                            <span>{{ config.label }}</span>
+                            <span class="list-item_delete">
+                              <IconFont type="icon-delete" @click="handleDeleteLineItem(config, index)"/>
+                            </span>
+                          </div>
+                        </template>
+
+                        <div class="form-item">
+                          <span class="form-item_label">颜色:</span>
+                          <div class="form-item_value">
+                            <!-- <Vue3ColorPicker 
+                              v-model:pureColor="config.color"
+                            /> -->
+                            <el-color-picker v-model="config.color" />
+                          </div>
+                        </div>
+
+                        <div class="form-item">
+                          <span class="form-item_label">样式:</span>
+                          <div class="form-item_value">
+                            <el-radio-group v-model="config.lineStyle" name="radioGroup" size="small">
+                              <el-radio-button label="实线" value="solid" />
+                              <el-radio-button label="虚线" value="dashed" />
+                              <el-radio-button label="点状线" value="dotted" />
+                            </el-radio-group>
+                          </div>
+                        </div>
+
+                        <template v-if="useStoreName !== 'calculator'">
+                          <div class="form-item">
+                            <span class="form-item_label">是否全局:</span>
+                            <div class="form-item_value">
+                              <el-switch
+                                v-model="config.isAllYears"
+                                active-text="全局(所有年份)"
+                                inactive-text="非全局"
+                              />
+                            </div>
+                          </div>
+
+                          <template v-if="!config.isAllYears">
+                            <div class="form-item">
+                              <span class="form-item_label">年份选择:</span>
+                              <div class="form-item_value">
+                                <AnalyerYearSelect 
+                                  size="small"
+                                  :validYears="validYears"
+                                  :data="config.yearSource"
+                                  @change="handleAssistLineYearSelectChange($event, config)"
+                                />
+
+                                <!-- <el-select
+                                  v-model="config.yearList"
+                                  clearable
+                                  multiple
+                                  :clearable="true"
+                                  placeholder="请选择需要计算的年份"
+                                >
+                                  <el-option
+                                    v-for="item in yearOptions"
+                                    :key="item.value"
+                                    :label="item.label"
+                                    :value="item.value"
+                                  />
+                                </el-select> -->
+                              </div>
+                            </div>
+                          </template>
+                        </template>
+                      </el-card>
+                    </div>
+                  </template>
+                </div>
+              </el-card>
+
+              <template v-if="showCurrencyConfig">
+                <el-card shadow="hover" class="setting-card">
+                  <!-- <el-divider content-position="left">其他</el-divider> -->
+                  <template #header>
+                    <span>其他</span>
+                  </template>
+
+                  <template v-if="showCurrencyConfig">
+                    <el-form-item label="货币换算:">
+                      <el-select
+                        v-model="settingFormData.PPPMetric" 
+                        :clearable="true"
+                      >
+                        <el-option
+                          v-for="item in PPPMetricList"
+                          :key="item.value"
+                          :label="item.label"
+                          :value="item.value"
+                        />
+                      </el-select>
+                    </el-form-item>
+                  </template>
+                </el-card>
               </template>
             </el-form>
           </div>
