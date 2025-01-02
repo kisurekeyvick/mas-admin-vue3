@@ -193,6 +193,14 @@ export const useAppStore = defineStore('app', () => {
             action: ''
         };
         appChartData.value = [];
+
+        /** 清除缓存 */
+        localStorage.remove(StorageListEnum.TOKEN);
+        localStorage.remove(StorageListEnum.USERINFO);
+        localStorage.remove(StorageListEnum.LOGININFO);
+        localStorage.remove(StorageListEnum.WIKIRIGHTTREELIST);
+        localStorage.remove(StorageListEnum.CALCULATORCONFIG);
+        localStorage.remove(StorageListEnum.CHARTSETTING);
     }
 
     /**

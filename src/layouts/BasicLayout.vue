@@ -215,10 +215,6 @@ const logOut = () => {
     onOk: async () => {
       apis.logOut().then(res => {
         appStore.appLogOut();
-        /** 移除token */
-        localStorage.remove(StorageListEnum.TOKEN);
-        localStorage.remove(StorageListEnum.USERINFO);
-        localStorage.remove(StorageListEnum.LOGININFO);
         /** 跳转至登录页 */
         link('/login');
       });
