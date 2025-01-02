@@ -19,9 +19,10 @@ interface ICalculateMetricsFormulaParams {
     expressionInfo: {
         formulaName: string
         formula: string[]
+        defaultDecimalPlaces: number
         [key: string]: any
     }
-    precision?: number
+    // precision?: number
     source: 'CAMET' | 'COMET' | 'SHARE'
     yearList: number[]
     [key: string]: any
@@ -71,12 +72,12 @@ export const formulaKeyword = 'Metric:';
 const calculateCore = ({
     formulaName,
     formula,
-    precision,
+    defaultDecimalPlaces,
     metricsDataMap
 }: {
     formulaName: string
     formula: string[]
-    precision: number
+    defaultDecimalPlaces: number
     metricsDataMap: any
 }): IMetricsData[] => {
     // 初始化结果数组
@@ -145,12 +146,11 @@ const calculateCore = ({
                     const plusNum = result > 0 ? 1 : -1;
     
                     // 修正精度
-                    result = parseFloat(Math.abs(result).toFixed(precision || 2)) * plusNum; // TODO:此处也要从calFormData获得结果精度
-    
+                    result = parseFloat(Math.abs(result).toFixed(defaultDecimalPlaces)) * plusNum; // TODO:此处也要从calFormData获得结果精度
                     resultEntity.yearDataList.push({
                         year: entity.yearDataList[i].year,
                         decimal_value: result,
-                        decimal_precision: precision // 用户指定一个计算后的精度
+                        decimal_precision: defaultDecimalPlaces // 用户指定一个计算后的精度
                     });
                 } catch (error) {
                     console.error('公式计算错误:', error);
@@ -171,14 +171,12 @@ const calculateCore = ({
 
 export const calculateMetricsFormula = async ({
     expressionInfo,
-    /** 精度 */
-    precision,
     /** 年份 */
     yearList,
     /** 来源 */
     source,
 }: ICalculateMetricsFormulaParams): Promise<IMetricsData[]> => {
-    const { formulaName, formula } = expressionInfo;
+    const { formulaName, formula, defaultDecimalPlaces } = expressionInfo;
     const metricCodeList: string[] = [];
     (formula || []).forEach((item: any) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
@@ -191,10 +189,11 @@ export const calculateMetricsFormula = async ({
         metricCodeList, yearList, source
     });
 
+    const finalDecimalPlaces = typeof defaultDecimalPlaces === 'number' ? defaultDecimalPlaces : 2;
     const calculatedResults = calculateCore({
         formulaName,
         formula,
-        precision: precision || 2,
+        defaultDecimalPlaces: finalDecimalPlaces,
         metricsDataMap
     });
     

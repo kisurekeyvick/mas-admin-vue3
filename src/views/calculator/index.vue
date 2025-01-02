@@ -441,7 +441,7 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: bo
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
             formulaName: formulaName,
-            precision: defaultDecimalPlaces || 2,
+            defaultDecimalPlaces,
             formula: formula.split(',')
         },
         source: getThemeSource(),

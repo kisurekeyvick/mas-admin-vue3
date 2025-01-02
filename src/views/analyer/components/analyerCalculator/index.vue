@@ -20,6 +20,8 @@
                 :rules="calFormRules"
             >
                 <div class="row">
+                    {{ calFormData }}
+
                     <div class="row-item">
                         <el-form-item label="公式名称:" prop="formulaName">
                             <el-input 
@@ -62,10 +64,10 @@
                         </el-form-item>
                     </div>
                     <div class="row-item ">
-                        <el-form-item label="结果精度:" prop="precision">
+                        <el-form-item label="结果精度:" prop="defaultDecimalPlaces">
                             <div class="precision-control">
                                 <el-slider 
-                                    v-model="calFormData.precision" 
+                                    v-model="calFormData.defaultDecimalPlaces" 
                                     :step="1" 
                                     show-stops 
                                     :min="0"
@@ -76,7 +78,7 @@
                                 <el-tag type="info">
                                     <span class="precision-control_value">
                                         精确到小数位后
-                                        <span class="weight">{{ calFormData.precision }}</span>
+                                        <span class="weight">{{ calFormData.defaultDecimalPlaces }}</span>
                                         位
                                     </span>
                                 </el-tag>
@@ -332,12 +334,12 @@ const calFormData = reactive<{
   formulaName: string, 
   source: string, 
   unit: string, 
-  precision: number 
+  defaultDecimalPlaces: number 
 }>({
   formulaName: '',  // 公式名称
   source: topMenuEnum.COMET,    //来源
   unit: '',         // 数学单位
-  precision: 2      // 精度，默认 2
+  defaultDecimalPlaces: 2      // 精度，默认 2
 });
 
 const calFormRules = reactive<FormRules<any>>({
@@ -428,7 +430,7 @@ const submit = (action: string = props.action) => {
             source: calFormData.source,
             formulaName: calFormData.formulaName,
             unit: calFormData.unit,
-            defaultDecimalPlaces: calFormData.precision,
+            defaultDecimalPlaces: calFormData.defaultDecimalPlaces,
             formula: formula.join(','),
             operation: operation.join(',')
         };
@@ -800,12 +802,12 @@ watch(() => [props.willEditFormula], (info: any) => {
     const [ willEditFormula ] = cloneDeep(info);
 
     if (willEditFormula) {
-        const { source, formulaName, formula, operation, unit = '', precision = 2 } = willEditFormula;
+        const { source, formulaName, formula, operation, unit = '', defaultDecimalPlaces } = willEditFormula;
         const metricList = formula.split(',').filter(i => i.includes('Metric')).map(i => i.replace('Metric:', ''));
         indicatorProps.value.selectedMetricCodeList = metricList;
-
+        const finalDecimalPlaces = typeof defaultDecimalPlaces === 'number' ? defaultDecimalPlaces : 2;
         Object.assign(calFormData, {
-            source, formulaName: formulaName, precision, unit
+            source, formulaName: formulaName, defaultDecimalPlaces: finalDecimalPlaces, unit
         });
     }
 }, { immediate: true })
