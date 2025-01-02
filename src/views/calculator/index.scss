@@ -133,7 +133,7 @@ $maxWidth: calc(100% - 96px);
                 display: flex;
                 align-items: center;
                 background-color: #fff;
-                box-shadow: 0 0 0 1px $cometColor inset;
+                
                 margin-bottom: 4px;
 
                 .circle-add {
@@ -166,13 +166,18 @@ $maxWidth: calc(100% - 96px);
                     grid-template-columns: 1fr 60px;
                     color: $unactivatedColor;
                     font-size: 16px;
-                    box-shadow: 0 1px 2px -2px rgba(0, 0, 0, 0.16),
+                    box-shadow: 0 1px 2px -2px rgba(0, 0, 0, 0.16);
 
                     &_text {
                         white-space: nowrap;
                         overflow: hidden;
                         text-overflow: ellipsis;
                         width: 100%;
+                        align-items: center;
+
+                        .formula-invalid {
+                            margin-top: -4px;
+                        }
                     }
 
                     &_operation {
@@ -250,6 +255,10 @@ $maxWidth: calc(100% - 96px);
 
         .calculator-search_title {
             background-color: $ThemergbaColor;
+        }
+
+        .formula-search {
+            box-shadow: 0 0 0 1px $ThemeColor inset;
         }
 
         .formulaList {        

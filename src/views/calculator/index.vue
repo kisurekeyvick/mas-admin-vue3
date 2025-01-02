@@ -104,10 +104,24 @@
                         <template v-for="(formula) in formulaProps.filterFormulaList" :key="formula.id">
                             <div 
                                 class="formulaList-item" 
-                                :class="[selectedFormula?.id === formula.id ? 'select' : '']"
-                                @click="handleSelectFormular(formula, true)"
+                                :class="[
+                                    formula.formulaValid ? '': 'invalid',
+                                    selectedFormula?.id === formula.id ? 'select' : ''
+                                ]"
+                                @click="handleBeforeSelectFormular(formula, true)"
                             >
                                 <div class="formulaList-item_text">
+                                    <template v-if="!formula.formulaValid">
+                                        <!-- <el-tooltip effect="dark" placement="left">
+                                            <template #content>
+                                                <span>当前公式无效，请点击编辑重新配置</span>
+                                            </template>
+
+                                            <el-icon><WarnTriangleFilled /></el-icon>
+                                        </el-tooltip> -->
+                                        <el-tag class="formula-invalid" type="danger" size="small">已失效</el-tag>
+                                    </template>
+
                                     {{ formula.formulaName }}
                                 </div>
 
@@ -375,6 +389,24 @@ const askAwakenTimeSearchControl = () => {
     }).then(() => {
         AnalyerYearSelectRef?.value?.awakenTimeSearchControl();
     });
+}
+
+/**
+ * @function
+ * @desc 在点击选择计算公式之前，需要判断是否公式有效
+ */
+const handleBeforeSelectFormular = (expressionInfo: IFormulaItem, needRecord: boolean = false) => {
+    if (!expressionInfo.formulaValid) {
+        ElMessageBox.confirm('当前公式无效，可以点击 "编辑" 按钮，配置公式', '提示', {
+            confirmButtonText: '编辑',
+            cancelButtonText: '取消',
+            type: 'warning',
+        }).then(() => {
+            handleEditFormula(expressionInfo);
+        });
+    } else {
+        handleSelectFormular(expressionInfo, needRecord);
+    }
 }
 
 /**

@@ -11,6 +11,7 @@ export interface IFormulaItem {
     username: string
     unit: string
     defaultDecimalPlaces?: number
+    formulaValid: boolean
 }
 
 
