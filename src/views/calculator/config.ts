@@ -197,6 +197,8 @@ export const calculateMetricsFormula = async ({
         precision: precision || 2,
         metricsDataMap
     });
+    
+    (calculatedResults || []).sort((x, y) => x.sortOrder - y.sortOrder);
 
     return Promise.resolve(calculatedResults);
 }
