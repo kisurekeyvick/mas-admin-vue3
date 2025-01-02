@@ -88,9 +88,9 @@ const calculateCore = ({
         .map(item => item.split(":")[1]);
 
     // 获取所有的实体列表，例如公司列表
-    // 所有 metricId 的实体列表是相同的，以第一个 metricId 的实体列表为基准
-    const firstMetricId = metricIdsInFormula[0];
-    const entities = metricsDataMap[firstMetricId];
+    // 所有 metricCode 的实体列表是相同的，以第一个 metricCode 的实体列表为基准
+    const firstMetricCode = metricIdsInFormula[0];
+    const entities = metricsDataMap[firstMetricCode];
 
     if (!entities || !Array.isArray(entities)) {
         return [];
@@ -113,8 +113,8 @@ const calculateCore = ({
             let hasNullValue = false; // 标记是否存在null值
             let expression = formula.map(item => {
                 if (item.startsWith("Metric:")) {
-                    const metricId = item.split(":")[1];
-                    const metricEntities = metricsDataMap[metricId];
+                    const metricCode = item.split(":")[1];
+                    const metricEntities = metricsDataMap[metricCode];
                     if (metricEntities && metricEntities[entityIndex]) {
                         const decimalValue = metricEntities[entityIndex].yearDataList[i]?.decimal_value;
                         if (decimalValue === null || decimalValue === undefined) {
@@ -182,8 +182,8 @@ export const calculateMetricsFormula = async ({
     const metricCodeList: string[] = [];
     (formula || []).forEach((item: any) => {
         if (typeof item === 'string' && item.startsWith("Metric:")) {
-            let metricId = item.split(":")[1];  // 获取 Metric: 后面的部分
-            metricCodeList.push(metricId);           // 将 MetricId 添加到列表中
+            let metricCode = item.split(":")[1];  // 获取 Metric: 后面的部分
+            metricCodeList.push(metricCode);           // 将 MetricId 添加到列表中
         }
     });
 
