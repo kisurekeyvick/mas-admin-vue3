@@ -20,8 +20,6 @@
                 :rules="calFormRules"
             >
                 <div class="row">
-                    {{ calFormData }}
-
                     <div class="row-item">
                         <el-form-item label="公式名称:" prop="formulaName">
                             <el-input 
