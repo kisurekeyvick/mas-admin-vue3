@@ -85,15 +85,17 @@
                   </el-form-item>
                 </template>
 
-                <el-form-item label="小数位:">
-                  <el-input-number 
-                    :style="{'width': '150px'}"
-                    v-model="settingFormData.tofixNum" 
-                    :min="0"
-                    placeholder="请输入小数位"
-                    controls-position="right"
-                  />
-                </el-form-item>
+                <template v-if="useStoreName !== 'calculator'">
+                  <el-form-item label="小数位:">
+                    <el-input-number 
+                      :style="{'width': '150px'}"
+                      v-model="settingFormData.tofixNum" 
+                      :min="0"
+                      placeholder="请输入小数位"
+                      controls-position="right"
+                    />
+                  </el-form-item>
+                </template>
 
                 <el-form-item label="城市选择:">
                   <CitySelect 
