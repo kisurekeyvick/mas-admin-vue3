@@ -25,7 +25,20 @@ const tourCount = 6;
 
 const getInitTourVisible = () => {
     const tourVisibleInfo = localStorage.get(StorageListEnum.TOURVISIBLE);
-    return tourVisibleInfo?.value || false;
+    if (tourVisibleInfo) {
+        return tourVisibleInfo.value;
+    }
+    
+    return false;
+}
+
+const canShowTourByStorage = () => {
+    const tourVisibleInfo = localStorage.get(StorageListEnum.TOURVISIBLE);
+    if (tourVisibleInfo) {
+        return tourVisibleInfo.value;
+    }
+
+    return true;
 }
 
 export const useTourStore = defineStore('tour', () => {
@@ -50,7 +63,11 @@ export const useTourStore = defineStore('tour', () => {
 
         if (tourRefList.value.length === tourCount) {
             tourRefList.value.sort((x, y) => x.sortOrder - y.sortOrder);
-            isTourOpen.value = true;
+
+            const canShow = canShowTourByStorage();
+            if (canShow) {
+                isTourOpen.value = true;
+            }
         }
     }
     

@@ -3,6 +3,7 @@
         class="analyer-tour"
         v-model="tourStore.isTourOpen"
         @close="handleClose()"
+        @finish="handleClose()"
     >
         <template v-for="(tourItem) in tourStore.tourRefList" :key="tourItem.key">
             <el-tour-step 
