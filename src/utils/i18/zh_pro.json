@@ -1,6 +1,6 @@
 {
     "login": {
-        "title": "COMET分析工具"
+        "title": "运营指标计算分析工具"
     },
     "analyer": {
         "COMET": "COMET",
@@ -9,12 +9,12 @@
     },
     "front": {
         "home": {
-            "title": "COMET分析工具"
+            "title": "运营指标计算分析工具"
         }
     },
     "components": {
         "frontTopLayout": {
-            "title": "COMET分析工具"
+            "title": "运营指标计算分析工具"
         }
     }
 }

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --mode development",
-    "dev-test": "vite --mode test",
+    "dev-prod": "vite --mode production",
     "build": "run-p build-only",
     "stage": "vite build --mode staging",
     "prod": "vite build --mode production",

@@ -16,7 +16,7 @@
             <div class="layout__head">
                 <IconFont class="layout__head-icon" type="icon-wiki"/>
                 <template v-if="!baseState.collapsed">
-                    <span class="layout__head-title">技术词条</span>
+                    <span class="layout__head-title">指标工具</span>
                 </template>
             </div>
         </template>
