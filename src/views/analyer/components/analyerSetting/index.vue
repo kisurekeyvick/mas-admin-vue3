@@ -476,6 +476,12 @@ const handleShowSettingModal = () => {
   }
 
   settingFormData.value = cloneDeep(chartSettingStore.chartSetting);
+  const { PPPMetric } = settingFormData.value;
+  const isExit = props.PPPMetricList.find(item => item.value === PPPMetric);
+  if (!isExit) {
+    settingFormData.value.PPPMetric = undefined;
+  }
+  
   Object.assign(settingModalProps.value, { show: true });
 }
 
