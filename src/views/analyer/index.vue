@@ -115,9 +115,6 @@
             <p class="fixed-expand_title">指标目录</p>
           </div>
         </div>
-        <div class="analyer-bottom">
-
-        </div>
 
         <DragBox
           :position="{ 
