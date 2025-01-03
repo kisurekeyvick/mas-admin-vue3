@@ -40,7 +40,7 @@
                   <template v-if="props.theme === topMenuEnum.SHARE">
                     <template v-for="keyName in Object.keys(themeConfigList)" :key="keyName">
                       <span :class="[ 'tagList-item', keyName ]" >
-                        {{ keyName.slice(0, 2) }}
+                        {{ themeConfigList[keyName]['title'] }}
                       </span>
                     </template>
                   </template>

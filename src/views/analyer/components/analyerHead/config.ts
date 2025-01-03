@@ -38,19 +38,22 @@ export const themeConfigList: any = {
         theme: topMenuEnum.COMET,
         rgbValue: '245, 173, 85',
         color: 'rgba(245, 173, 85, 1)',
-        rgbaColor: 'rgba(245, 173, 85, 0.3)'
+        rgbaColor: 'rgba(245, 173, 85, 0.3)',
+        title: useLanguage(['analyer', 'COMET'])
     },
     'CAMET': {
         theme: topMenuEnum.CAMET,
         rgbValue: '89, 95, 237',
         color: 'rgba(89, 95, 237, 1)',
         rgbaColor: 'rgba(89, 95, 237, 0.3)',
+        title: useLanguage(['analyer', 'CAMET']),
     },
     'SHARE': {
         theme: topMenuEnum.SHARE,
         rgbValue: '179, 93, 237',
         color: 'rgba(179, 93, 237, 1)',
         rgbaColor: 'rgba(179, 93, 237, 0.3)',
+        title: useLanguage(['analyer', 'SHARE']),
     }
 };
 
