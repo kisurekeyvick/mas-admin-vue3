@@ -1,6 +1,6 @@
 <template>
     <div class="analyer-yearSelect" :class="[props.theme, props.size || '']">
-        <div class="yearSelectInput" @click="handleShowDateTime">
+        <div class="yearSelectInput" @click="handleShowDateTime" ref="tourYearSelectRef">
             <span class="yearSelectInput-calendar">
                 <el-icon><Calendar /></el-icon>
             </span>
@@ -115,7 +115,10 @@ import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import SPYearPicker from '@/components/spYearPicker/index.vue';
 import { message } from 'ant-design-vue';
 import { buildYearsValue } from '@/views/analyer/config.ts';
+import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import dayjs from 'dayjs';
+
+const tourStore = useTourStore();
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -124,6 +127,9 @@ const props = defineProps<{
   validYears?: number[]
   size?: string
 }>();
+
+/** 漫游 */
+const tourYearSelectRef = ref();
 
 const yearTimeList = ref<number[]>([]);
 const dateTimeModalProps = ref<{
@@ -302,6 +308,18 @@ const handleClearDateTime = () => {
         }
     });
 }
+
+onMounted(() => {
+    tourStore.collectTourDomRef([
+        {
+            key: tourRefKeyEnum.YEARSELECT,
+            title: '年份检索',
+            content: '点击此处，调整您需要检索的年份，展示不同的数据',
+            el: tourYearSelectRef.value,
+            sortOrder: 2
+        }
+    ]);
+})
 
 watch(() => props.data, (data = []) => {
     yearTimeList.value = getYearList(data);

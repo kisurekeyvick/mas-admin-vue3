@@ -146,6 +146,7 @@
           />
         </template>
         
+        <AnalyerTour />
     </div>
 </template>
 <script lang="ts" setup>
@@ -163,6 +164,7 @@ import AnalyerSetting from '@/views/analyer/components/analyerSetting/index.vue'
 import AnalyerChart from '@/views/analyer/components/analyerChart/index.vue';
 import AnalyerTree from '@/views/analyer/components/analyerTree/index.vue';
 import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/index.vue';
+import AnalyerTour from '@/views/analyer/components/AnalyerTour/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';

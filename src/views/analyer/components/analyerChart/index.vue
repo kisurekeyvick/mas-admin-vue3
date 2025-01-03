@@ -2,6 +2,7 @@
   <div 
     class="analyer-ChartControl"
     :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
+    ref="tourChartOperationRef"
   >
     <template v-if="spinning">
       <a-skeleton active />
@@ -85,6 +86,7 @@ import type { IChartLineConfig } from '@/views/analyer/components/analyerSetting
 import { useAppStore } from '@/stores/app.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
+import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { ElMessage } from 'element-plus';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
@@ -115,6 +117,10 @@ const props = defineProps<{
 const appStore = useAppStore();
 const calculatorStore = useCalculatorStore();
 const chartSettingStore = useChartSettingStore();
+const tourStore = useTourStore();
+
+/** 漫游 */
+const tourChartOperationRef = ref();
 
 /**
  * @desc 使用状态库
@@ -766,6 +772,16 @@ onMounted(() => {
   spinning.value = true;
   loadData().finally(() => {
     spinning.value = false;
+
+    tourStore.collectTourDomRef([
+      {
+          key: tourRefKeyEnum.CHARTOPERATION,
+          title: '图表操作',
+          content: '使用鼠标滚轮缩放纵轴 按住 Ctrl+鼠标滚轮可同时缩放横轴和纵轴',
+          el: tourChartOperationRef.value,
+          sortOrder: 1
+      }
+    ]);
   });
 })
 </script>

@@ -1,5 +1,5 @@
 <template>
-    <div class="analyer-tree" :class="[props.theme]">
+    <div class="analyer-tree" :class="[props.theme]" ref="tourIndicatorSelectRef">
       <template v-if="spinning">
         <a-skeleton active />
         <a-skeleton active />
@@ -216,6 +216,7 @@ import IconFont from '@/components/routerIcon/index';
 import apis from '@/api';
 import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { useAppStore } from '@/stores/app.ts';
+import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
 import { buildTreeNodeList } from './config';
 import type { TreeNode, ICategoryItem } from './config';
@@ -232,6 +233,10 @@ const emit = defineEmits(['change', 'indicatorLoaded']);
 
 /** app Store */
 const appStore = useAppStore();
+const tourStore = useTourStore();
+
+/** 漫游 */
+const tourIndicatorSelectRef = ref();
 
 /** 是否处于加载中 */
 const spinning = ref<boolean>(true);
@@ -647,9 +652,17 @@ watch(() => props.theme, () => {
   loadMcsCategoryList();
 }, { immediate: true });
 
-// onMounted(() => {
-//   loadMcsCategoryList();
-// })
+onMounted(() => {
+  tourStore.collectTourDomRef([
+    {
+        key: tourRefKeyEnum.INDICATORSELECT,
+        title: '指标切换',
+        content: '点击此处，选取指标，默认展示近5年的数据',
+        el: tourIndicatorSelectRef.value,
+        sortOrder: 6
+    }
+  ]);
+})
 </script>
 <script lang="ts">
 export default { name: 'AnalyerTree' };

@@ -1,23 +1,24 @@
 <template>
     <div class="analyer-setting" :class="[props.theme]">
       <el-tooltip effect="dark" placement="top" content="浏览历史记录">
-        <div class="chatView-button log-history" @click="handleShowHistoryLog">
+        <div class="chatView-button log-history" @click="handleShowHistoryLog" ref="tourHistoryLogRef">
           <IconFont type="icon-log-history" />
         </div>
       </el-tooltip>      
 
       <el-divider direction="vertical" />
 
-      <el-button class="setting-btn" type="primary" @click="handleShowSettingModal">
-        <!-- <setting-outlined /> -->
-        <el-icon><Tools /></el-icon>
-        <span>设置</span>
-      </el-button>
+      <span ref="tourChartSetRef">
+        <el-button class="setting-btn" type="primary" @click="handleShowSettingModal" >
+            <el-icon><Tools /></el-icon>
+            <span>设置</span>
+        </el-button>
+      </span>
 
       <el-divider direction="vertical" />
 
       <el-tooltip effect="dark" placement="top" content="点击切换视图">
-        <div class="chatView-button" @click="handleChangeChatView">
+        <div class="chatView-button" @click="handleChangeChatView" ref="tourChartTableSwitchRef">
           <template v-if="chatViewType === chatViewTypeEnum.CHART">
             <IconFont type="icon-chart" />
           </template>
@@ -297,6 +298,7 @@ import IconFont from '@/components/routerIcon/index';
 import CitySelect from '@/components/citySelect/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
+import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import { useChartSettingStore } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
@@ -322,6 +324,12 @@ const props = defineProps<{
   PPPMetricList: Array<{ label: string; value: string; info: IPPPMetricListItem }>
   useStoreName: 'app' | 'calculator'
 }>();
+
+/** 漫游 */
+const tourStore = useTourStore();
+const tourHistoryLogRef = ref();
+const tourChartSetRef = ref();
+const tourChartTableSwitchRef = ref();
 
 /** 配置图表线条选项 */
 const chartLineOption = getChartLineOption();
@@ -621,6 +629,32 @@ const updateFormDataCityList = () => {
 
 watch(() => [appStore.appChartData, calculatorStore.appChartData], () => {
   updateFormDataCityList();
+})
+
+onMounted(() => {
+  tourStore.collectTourDomRef([
+    {
+        key: tourRefKeyEnum.HISTORYLOG,
+        title: '历史记录',
+        content: '点击此处，查看浏览历史记录',
+        el: tourHistoryLogRef.value,
+        sortOrder: 3
+    },
+    {
+      key: tourRefKeyEnum.CHARTSET,
+      title: '图表设置',
+      content: '点击此处，配置更多图表视图功能',
+      el: tourChartSetRef.value,
+      sortOrder: 4
+    },
+    {
+      key: tourRefKeyEnum.CHARTVIEWSWITCH,
+      title: '视图切换',
+      content: '点击此处，切换柱状图/表格模式',
+      el: tourChartTableSwitchRef.value,
+      sortOrder: 5
+    }
+  ]);
 })
 </script>
 <script lang="ts">
