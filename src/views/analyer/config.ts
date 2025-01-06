@@ -38,7 +38,7 @@ export const buildYearsStr = (count: number = 5): string => {
     const curYear = Number(dayjs().format('YYYY'));
     const yearList = [];
     
-    for (let i = 0; i <= count; i++) {
+    for (let i = 0; i < count; i++) {
       yearList.push(curYear - i);
     }
 
