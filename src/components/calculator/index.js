@@ -88,16 +88,16 @@ export class Calculator {
       title: '试算失败',
       tagType: 'danger',
     },
-    'STEPLOG': {
-      value: 'STEPLOG',
-      title: '步骤记录',
-      tagType: 'info',
-    }
+    // 'STEPLOG': {
+    //   value: 'STEPLOG',
+    //   title: '步骤记录',
+    //   tagType: 'info',
+    // }
   }
 
   static eventEnum = {
     'EQUCL': 'EQUCL',
-    'STEPLOG': 'STEPLOG'
+    // 'STEPLOG': 'STEPLOG'
   }
 
   constructor(selectors) {

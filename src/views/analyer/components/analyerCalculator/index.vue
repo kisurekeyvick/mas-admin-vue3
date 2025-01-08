@@ -205,7 +205,7 @@
                     >
                         <el-table-column prop="formula" label="表达式">
                             <template #default="scope">
-                                {{ scope.row.formula.join('') }}
+                                {{ formatFormulaExpress(scope.row.formula) }}
                             </template>
                         </el-table-column>
                         <el-table-column prop="statusInfo" label="状态">
@@ -726,8 +726,18 @@ const filterExpressLogList = computed<IExpressLogItem[]>(() => {
         });
     }
 
+    console.log('result', result)
     return result;
 });
+
+const formatFormulaExpress = (formula: string[]) => {
+    if (Array.isArray(formula) && formula.length > 0) {
+        const list = formula.map(i => i.replace('Metric:', ''));
+        return list.join('');
+    }
+
+    return '';
+}
 
 /**
  * @function
