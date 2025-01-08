@@ -734,7 +734,7 @@ const loadData = async () => {
         useStore().updateAppMetricInfo(res.data);
       }
     });
-    
+
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
@@ -743,6 +743,8 @@ const loadData = async () => {
         })
     }).then(res => {
         if (res.code === 0) {
+          /** 每一次加载msc数据，都需要询问是否初始化图表设置 */
+          chartSettingStore.initSettingByMasDataLoaded(metricId);
           /** 将图表数据存储到全局 */
           (res.data || []).sort((x, y) => x.sortOrder - y.sortOrder);
           useStore().updateAppChartData(res.data);

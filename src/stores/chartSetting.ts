@@ -42,10 +42,36 @@ export const useChartSettingStore = defineStore('chartSetting', () => {
         localStorage.set(StorageListEnum.CHARTSETTING, getDefaultSetting());
     }
 
+    /** 每一次mas加载数据，是否需要更新图表设置 */
+    function initSettingByMasDataLoaded(metricId: string) {
+        const cacheSetting = localStorage.get(StorageListEnum.CHARTSETTING);
+        if (cacheSetting?.value) {
+            if (metricId !== cacheSetting?.value?.metricId) {
+                chartSetting.value = {
+                    ...getDefaultSetting(),
+                    metricId
+                };
+                localStorage.set(StorageListEnum.CHARTSETTING, {
+                    ...chartSetting.value
+                });
+            }
+        } else {
+            chartSetting.value = {
+                ...getDefaultSetting(),
+                metricId
+            };
+
+            localStorage.set(StorageListEnum.CHARTSETTING, {
+                ...chartSetting.value
+            });
+        }
+    }
+
     return { 
         chartSetting,
         updateAllSetting,
         updateAllSettingByLocalStorage,
-        initAllSetting
+        initAllSetting,
+        initSettingByMasDataLoaded
     }
 })

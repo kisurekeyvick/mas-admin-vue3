@@ -91,7 +91,7 @@
                       :style="{'width': '150px'}"
                       v-model="settingFormData.tofixNum" 
                       :min="0"
-                      :max="10"
+                      :max="12"
                       placeholder="请输入小数位"
                       controls-position="right"
                     />
@@ -507,7 +507,11 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
     if (valid) {
       handleCloseSettingModal();
       console.log('settingFormData.value????', settingFormData.value)
-      chartSettingStore.updateAllSetting(settingFormData.value);
+      const { id: metricId } = appStore.appMetricInfo;
+      chartSettingStore.updateAllSetting({
+        ...settingFormData.value,
+        metricId
+      });
 
       emit('change', {
         action: 'submit',
