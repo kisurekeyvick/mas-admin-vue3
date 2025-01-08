@@ -91,6 +91,7 @@
                       :style="{'width': '150px'}"
                       v-model="settingFormData.tofixNum" 
                       :min="0"
+                      :max="10"
                       placeholder="请输入小数位"
                       controls-position="right"
                     />

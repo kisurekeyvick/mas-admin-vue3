@@ -193,7 +193,6 @@ export const useAppStore = defineStore('app', () => {
             action: ''
         };
         appChartData.value = [];
-
         /** 清除缓存 */
         localStorage.remove(StorageListEnum.TOKEN);
         localStorage.remove(StorageListEnum.USERINFO);

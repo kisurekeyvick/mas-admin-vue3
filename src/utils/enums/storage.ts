@@ -17,7 +17,6 @@ export enum StorageListEnum {
   CALCULATORCONFIG = 'MAS_UI_CALCULATORCONFIG',
   /** 漫游 */
   TOURVISIBLE = 'MAS_UI_TOURVISIBLE',
-
   /** 图表配置 */
   CHARTSETTING = 'MAS_UI_CHARTSETTING'
 }

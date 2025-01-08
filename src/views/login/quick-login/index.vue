@@ -28,11 +28,13 @@ import { useRouter } from 'vue-router';
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
 import apis from '@/api';
+import { useAppStore } from '@/stores/app.ts';
 import { loginAfterSkpi } from '@/utils/common';
 import type { ILoginFormState } from '@/views/login/config';
 import { UserOutlined, LockOutlined, EditOutlined } from '@ant-design/icons-vue';
 
 const router = useRouter();
+const appStore = useAppStore();
 
 const videoUrL = computed(() => {
   const currentUrl = window.location.origin;
@@ -96,6 +98,7 @@ const getQuerys = (e: string) => {
 };
 
 onBeforeMount(() => {
+  appStore.appLogOut();
   updateToken();
 });
 </script>

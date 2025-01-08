@@ -91,6 +91,7 @@ export const getDefaultSetting = ():IChartSetting => {
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: [],
+        tofixNum: 2,
         PPPMetric: 'default'
     }
 };

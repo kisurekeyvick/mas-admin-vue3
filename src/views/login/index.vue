@@ -289,6 +289,7 @@ const listenEnterKeyboard = (event: KeyboardEvent) => {
 
 onMounted(() => {
     // localStorage.clear();
+    appStore.appLogOut();
     localStorage.remove(StorageListEnum.TOKEN);
     videoRef.value?.play();
     getLoginCode();
