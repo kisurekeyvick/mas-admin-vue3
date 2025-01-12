@@ -326,7 +326,7 @@ const toggleExpandTree = () => {
 }
 
 const handleHideAnalyerTree = () => {
-    calculatorTreeVisible.value = false;
+    // calculatorTreeVisible.value = false;
 }
 
 /**
