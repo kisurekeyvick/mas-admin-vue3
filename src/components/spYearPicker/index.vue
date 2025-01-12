@@ -51,6 +51,11 @@
                                     class="option-item" 
                                     @click="toggleSelectOption(option)"
                                     :class="[optionPropsRef.selectYearList.includes(option) ? 'select' : '']">
+                                    <template v-if="(props?.hadDataYearsList || []).includes(Number(option))">
+                                        <span class="option-item_iconBox">
+                                            <IconFont class="icon-font shrink" type="icon-data" />
+                                        </span>
+                                    </template>
                                     {{ option }}
                                 </span>
                             </template>
@@ -87,6 +92,7 @@ const props = defineProps<{
     placeholder?: string
     clearable: boolean
     num: number
+    hadDataYearsList?: number[]
 }>();
 
 const yearList = ref<Array<dayjs.Dayjs>>([])

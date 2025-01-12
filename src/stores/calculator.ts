@@ -40,6 +40,12 @@ export const useCalculatorStore = defineStore('calculator', () => {
         calChartTitle.value = title;
     }
 
+    /** 指标对应有年代的数据集合(集合是years) */
+    const metricsHadDataYearsList = ref<number[]>([])
+    function updateMetricsHadDataYearsList(list: number[]) {
+        metricsHadDataYearsList.value = list;
+    }
+
     /** 图表的展示类型 */
     const __DONT__USE__appChatViewType = ref<string>(chatViewTypeEnum.CHART);
     function __DONT__USE__updateChatViewType(viewType: string) {
@@ -96,6 +102,8 @@ export const useCalculatorStore = defineStore('calculator', () => {
         calculatorConfig,
         updateCalModalConfig,
         updateCalModalConfigByStorage,
+        metricsHadDataYearsList,
+        updateMetricsHadDataYearsList,
 
 
         /** 此部分的计算器store，不要使用！！！！！ */

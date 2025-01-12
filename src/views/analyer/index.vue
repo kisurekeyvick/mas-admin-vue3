@@ -11,8 +11,9 @@
         >
           <div class="analyer-center_content" @click="handleHideAnalyerTree">
             <div class="content-config">
-              <AnalyerYearSelect 
+              <AnalyerYearSelect
                 ref="AnalyerYearSelectRef"
+                :hadDataYearsList="appStore.metricsHadDataYearsList"
                 :data="yearList.source"
                 :theme="themeInfo.theme"
                 @change="handleAnalyerYearSelectChange"

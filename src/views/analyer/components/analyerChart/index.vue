@@ -391,6 +391,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
   
   return new Promise((resolve) => {
     const metricId = props?.category?.id;
+    loadlistMetricsYears(metricId);
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
@@ -700,6 +701,18 @@ const loadMyUserCompany = () => {
 
 /**
  * @function
+ * @desc 加载metricId对应有年份的数据
+ */
+const loadlistMetricsYears = (metricId: string) => {
+  apis.getlistMetricsYears({ metricId }).then(res => {
+    if (res.code === 0) {
+      useStore().updateMetricsHadDataYearsList(res.data || []);
+    }
+  })
+}
+
+/**
+ * @function
  * @desc 加载数据
  */
 const loadData = async () => {
@@ -725,6 +738,8 @@ const loadData = async () => {
       reject('');
       return;
     }
+
+    metricId && loadlistMetricsYears(metricId);
 
     metricId && apis.getMetricInfoById({
       id: metricId

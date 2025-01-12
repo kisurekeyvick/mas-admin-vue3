@@ -47,6 +47,7 @@
                             <div class="item-control">
                                 <template v-if="dateTime.type === 'date'">
                                     <SPYearPicker
+                                        :hadDataYearsList="props?.hadDataYearsList || []"
                                         :value="dateTime.value"
                                         :theme="props.theme"
                                         :width="220"
@@ -126,6 +127,7 @@ const props = defineProps<{
   data: IDateTimeItem[]
   validYears?: number[]
   size?: string
+  hadDataYearsList?: number[]
 }>();
 
 /** 漫游 */

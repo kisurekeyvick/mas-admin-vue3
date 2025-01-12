@@ -178,6 +178,13 @@ export const useAppStore = defineStore('app', () => {
         };
     }
 
+    /** 指标对应有年代的数据集合(集合是years) */
+    const metricsHadDataYearsList = ref<number[]>([])
+    function updateMetricsHadDataYearsList(list: number[]) {
+        metricsHadDataYearsList.value = list;
+        console.log('metricsHadDataYearsList.value', metricsHadDataYearsList.value)
+    }
+
     /**
      * @desc 点击"退出登录"时候，调用的
      */
@@ -229,6 +236,8 @@ export const useAppStore = defineStore('app', () => {
         updateAppChartData,
         appMetricInfo,
         updateAppMetricInfo,
+        metricsHadDataYearsList,
+        updateMetricsHadDataYearsList,
 
         appLogOut,
         appRightTreeSelectNode,

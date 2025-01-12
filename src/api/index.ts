@@ -163,8 +163,14 @@ const apis = {
       params: query,
     })
   },
-
-
+  /** 查看哪些年份是存在数据的 */
+  getlistMetricsYears: (query?: any) => {
+    return service({
+      url: `/masapi/app-api/metric/listMetricsYears`,
+      method: 'get',
+      params: query,
+    })
+  },
 
 
 
