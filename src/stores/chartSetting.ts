@@ -43,13 +43,14 @@ export const useChartSettingStore = defineStore('chartSetting', () => {
     }
 
     /** 每一次mas加载数据，是否需要更新图表设置 */
-    function initSettingByMasDataLoaded(metricId: string) {
+    function initSettingByMasDataLoaded(metricId: string, initData: any = {}) {
         const cacheSetting = localStorage.get(StorageListEnum.CHARTSETTING);
         if (cacheSetting?.value) {
             if (metricId !== cacheSetting?.value?.metricId) {
                 chartSetting.value = {
                     ...getDefaultSetting(),
-                    metricId
+                    metricId,
+                    ...initData
                 };
                 localStorage.set(StorageListEnum.CHARTSETTING, {
                     ...chartSetting.value
@@ -58,13 +59,15 @@ export const useChartSettingStore = defineStore('chartSetting', () => {
         } else {
             chartSetting.value = {
                 ...getDefaultSetting(),
-                metricId
+                metricId,
+                ...initData
             };
-
             localStorage.set(StorageListEnum.CHARTSETTING, {
                 ...chartSetting.value
             });
         }
+
+        console.log('【初始化 chartSetting.value 数据】', chartSetting.value)
     }
 
     return { 

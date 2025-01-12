@@ -418,7 +418,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
  */
  const settingChangeForChartOrTable = async () => {
     const { 
-      citySort, citySortByYear, tofixNum, PPPMetric,
+      citySort, citySortByYear, tofixNum, PPPMetric, useOriginFixNum,
       chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
 
     chartLineSettingConfigRef.value = {
@@ -465,8 +465,8 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
       })
     }
 
-    if (typeof tofixNum === 'number') {
-      /** 存在小数位 */
+    if (typeof tofixNum === 'number' && !useOriginFixNum) {
+      /** 启用自定义精度 */
       await dataConvertPipe.pipe((nextRenderData) => {
         return nextRenderData.map(item => {
           return {
@@ -745,6 +745,12 @@ const loadData = async () => {
       id: metricId
     }).then(res => {
       if (res.code === 0) {
+        /** 每一次加载msc数据，都需要询问是否初始化图表设置 */
+        const { defaultDecimalPlaces } = res.data;
+        chartSettingStore.initSettingByMasDataLoaded(metricId, {
+          useOriginFixNum: true,
+          tofixNum: defaultDecimalPlaces === null ? 2 : defaultDecimalPlaces
+        });
         /** 更新记录metric信息 */
         useStore().updateAppMetricInfo(res.data);
       }
@@ -753,13 +759,11 @@ const loadData = async () => {
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
-          rangeTime: props?.rangeTime,
+          rangeTime: props?.rangeTime, 
           defaultYearsCount
         })
     }).then(res => {
         if (res.code === 0) {
-          /** 每一次加载msc数据，都需要询问是否初始化图表设置 */
-          chartSettingStore.initSettingByMasDataLoaded(metricId);
           /** 将图表数据存储到全局 */
           (res.data || []).sort((x, y) => x.sortOrder - y.sortOrder);
           useStore().updateAppChartData(res.data);

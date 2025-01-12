@@ -42,6 +42,7 @@ export interface IChartSetting {
     chartLineValue: string[]
     chartLineConfigList: Array<IChartLineConfig>
     cityList: string[]
+    useOriginFixNum: boolean
     tofixNum?: number
     PPPMetric?: string
     [key: string]: any
@@ -91,6 +92,7 @@ export const getDefaultSetting = ():IChartSetting => {
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: [],
+        useOriginFixNum: true,
         tofixNum: 2,
         PPPMetric: 'default'
     }

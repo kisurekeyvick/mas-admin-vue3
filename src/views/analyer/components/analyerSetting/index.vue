@@ -54,6 +54,7 @@
               ref="settingFormRef"
               :model="settingFormData"
               :rules="settingFormRules"
+              :label-width="100"
             >
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
@@ -86,16 +87,27 @@
                 </template>
 
                 <template v-if="useStoreName !== 'calculator'">
-                  <el-form-item label="小数位:">
-                    <el-input-number 
-                      :style="{'width': '150px'}"
-                      v-model="settingFormData.tofixNum" 
-                      :min="0"
-                      :max="12"
-                      placeholder="请输入小数位"
-                      controls-position="right"
+                  <el-form-item label="启用原始精度:">
+                    <el-switch 
+                      v-model="settingFormData.useOriginFixNum" 
+                      inline-prompt
+                      active-text="启用"
+                      inactive-text="不启用"  
                     />
                   </el-form-item>
+
+                  <template v-if="!settingFormData.useOriginFixNum">
+                    <el-form-item label="小数位:">
+                      <el-input-number 
+                        :style="{'width': '150px'}"
+                        v-model="settingFormData.tofixNum" 
+                        :min="0"
+                        :max="12"
+                        placeholder="请输入小数位"
+                        controls-position="right"
+                      />
+                    </el-form-item>
+                  </template>
                 </template>
 
                 <el-form-item label="城市选择:">
