@@ -74,6 +74,7 @@
               <AnalyerSetting
                 useStoreName="app"
                 :rangeTime="yearList.actualValue"
+                :hadDataYearsList="appStore.metricsHadDataYearsList"
                 :theme="themeInfo.theme"
                 :PPPMetricList="PPPMetricList"
                 @change="handleSettingChange"

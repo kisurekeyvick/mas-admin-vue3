@@ -338,6 +338,7 @@ const props = defineProps<{
   rangeTime: number[]
   PPPMetricList: Array<{ label: string; value: string; info: IPPPMetricListItem }>
   useStoreName: 'app' | 'calculator'
+  hadDataYearsList?: number[]
 }>();
 
 /** 漫游 */
@@ -444,7 +445,12 @@ const handleChangeChatView = () => {
  * @desc 排序选择发生变化
  */
 const handleCitySortChange = (event: string) => {
-  settingFormData.value.citySortByYear = '';
+  if (Array.isArray(props.hadDataYearsList) && props.hadDataYearsList.length > 0) {
+    const list = cloneDeep(props.hadDataYearsList).sort((x, y) => Number(y) - Number(x));
+    settingFormData.value.citySortByYear = String(list[0]);
+  } else {
+    settingFormData.value.citySortByYear = '';
+  }
 }
 
 /**
