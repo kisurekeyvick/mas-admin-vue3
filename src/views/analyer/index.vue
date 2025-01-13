@@ -59,7 +59,7 @@
                 <span class="appChartTitle-txt">
                     {{ appStore?.appMetricInfo?.appChartTitle || '' }}
                     <span v-if="chartSettingStore?.chartSetting?.PPPMetricName" class="appChartTitle-txt_PPP">
-                      {{ chartSettingStore?.chartSetting?.PPPMetricName || '' }}
+                      ({{ chartSettingStore?.chartSetting?.PPPMetricName || '' }})
                     </span>
                     
 
