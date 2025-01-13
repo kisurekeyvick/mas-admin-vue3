@@ -100,7 +100,17 @@
                             })"
                         >
                           <IconFont class="icon-font icon-point" type="icon-point" />
-                          <div class="title">[{{ indicator.metricCode }}] {{ indicator.metricName }}</div>
+                          <div class="title">
+                            [{{ indicator.metricCode }}] 
+                            {{ indicator.metricName }}
+                            
+                            <span class="tagList">
+                              <span class="tagList-item" :class="[props.theme]">{{ indicator.isLine ? '线' : '网' }}</span>
+                              <template v-if="indicator.isFinancial">
+                                <span class="tagList-item" :class="[props.theme]">财</span>
+                              </template>
+                            </span>
+                          </div>
                         </div>
                     </div>
                   </template>
@@ -191,7 +201,17 @@
                                 })"
                             >
                                 <IconFont class="icon-font icon-point" type="icon-point" />
-                                <div class="title">[{{ indicator.metricCode }}] {{ indicator.metricName }}</div>
+                                <div class="title">
+                                  [{{ indicator.metricCode }}] 
+                                  {{ indicator.metricName }}
+
+                                  <span class="tagList">
+                                    <span class="tagList-item" :class="[props.theme]">{{ indicator.isLine ? '线' : '网' }}</span>
+                                    <template v-if="indicator.isFinancial">
+                                      <span class="tagList-item" :class="[props.theme]">财</span>
+                                    </template>
+                                  </span>
+                                </div>
                             </div>
                           </div>
                         </template>

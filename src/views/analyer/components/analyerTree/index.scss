@@ -284,6 +284,12 @@
             .icon-font {
                 margin-top: 8px;
             }
+
+            .tagList {
+                @include tagListStyle;
+                display: inline-flex;
+                margin-left: 0px;
+            }
         }
     }
 }
