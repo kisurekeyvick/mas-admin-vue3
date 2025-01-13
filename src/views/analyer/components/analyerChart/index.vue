@@ -388,7 +388,6 @@ const loadReferenceLineData = (): Promise<IReferenceMarkLine[]> => {
  * @desc 基于PPP加载对应的图表数据
  */
 const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]> => {
-  
   return new Promise((resolve) => {
     const metricId = props?.category?.id;
     loadlistMetricsYears(metricId);
@@ -398,7 +397,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
           rangeTime: props?.rangeTime,
           defaultYearsCount
         }),
-        ...(PPPMetric !== 'default' || !PPPMetric) && {
+        ...PPPMetric && PPPMetric !== 'default' && {
           pppId: PPPMetric
         }
     }).then(res => {
@@ -428,31 +427,13 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 
     const dataConvertPipe: DataConvertPipe = new DataConvertPipe(useStore().appChartData);
     if (
-      PPPMetric && 
-      PPPMetric !== 'default' &&
-      props.category.isFinancial
+      PPPMetric && props.category.isFinancial
     ) {
       /** 如果PPP存在 */
       await dataConvertPipe.pipe(async (nextRenderData) => {
         const PPPData = await loadPPPListMultiMetricsData(PPPMetric);
         console.log('PPPData', PPPData)
         return PPPData;
-        // return nextRenderData.map(item => {
-        //   const pppTarget = PPPData.find(ppp => ppp.entityName === item.entityName);
-        //   if (pppTarget) {
-        //     item.yearDataList = item.yearDataList.map((yearDataItem) => {
-        //       const pppYearDataTarget = pppTarget.yearDataList.find(ppp => ppp.year === yearDataItem.year);
-        //       if (pppYearDataTarget) {
-        //         yearDataItem.decimal_value = yearDataItem.decimal_value * pppYearDataTarget.decimal_value;
-        //       }
-        //       return yearDataItem;
-        //     });
-
-        //     return item;
-        //   } else {
-        //     return item;
-        //   }
-        // });
       });
     } else {
       /** 如果没有PPP，则重置缓存的PPP图表数据 */

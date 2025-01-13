@@ -149,6 +149,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import type { IMenu, ISearchItem } from './config';
 import { topMenuEnum, getTopMenuList } from './config';
+import { pick } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
@@ -301,6 +302,17 @@ const handleInputChange = (event: any) => {
  * @param searchItem 
  */
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
+    let targetIndicator = {};
+    const targetCategory = appStore.appOriginMetricsList.find(originItem => originItem.id === searchItem.categoryId);
+    if (targetCategory) {
+        targetIndicator = targetCategory.metricList.find(metricItem => metricItem.id === searchItem.id);
+    }
+
+    appStore.appOriginMetricsList.forEach(item => {
+        const { metricList } = item;
+        const target = metricList.find(metricItem => metricItem)
+    });
+
     searchInfo.keywords = searchItem.metricName;
     searchResultList.value = [cloneDeep(searchItem)];
     
@@ -315,7 +327,8 @@ const handleInputChange = (event: any) => {
     emit('change', {
         action: 'search',
         payload: {
-            ...searchItem
+            ...searchItem,
+            ...pick(targetIndicator, ['isFinancial', 'isLine', 'isPpp'])
         }
     });
 }

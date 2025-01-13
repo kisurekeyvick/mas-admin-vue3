@@ -1,6 +1,8 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import type { TreeNode, ICategoryItem } from '@/views/analyer/components/analyerTree/config';
+import type { TreeNode, ICategoryItem,
+    IOriginMetricItem
+} from '@/views/analyer/components/analyerTree/config';
 import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import type { IMetricsData } from '@/views/analyer/components/analyerChart/config';
@@ -185,6 +187,12 @@ export const useAppStore = defineStore('app', () => {
         console.log('metricsHadDataYearsList.value', metricsHadDataYearsList.value)
     }
 
+    /** 缓存指标树 */
+    const appOriginMetricsList = ref<IOriginMetricItem[]>([])
+    function updateAppOriginMetricsList(list: IOriginMetricItem[]) {
+        appOriginMetricsList.value = list;
+    }
+
     /**
      * @desc 点击"退出登录"时候，调用的
      */
@@ -238,6 +246,8 @@ export const useAppStore = defineStore('app', () => {
         updateAppMetricInfo,
         metricsHadDataYearsList,
         updateMetricsHadDataYearsList,
+        appOriginMetricsList,
+        updateAppOriginMetricsList,
 
         appLogOut,
         appRightTreeSelectNode,

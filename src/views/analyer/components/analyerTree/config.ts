@@ -29,6 +29,15 @@ export interface TreeNode {
     [key: string]: any
 }
 
+export interface IOriginMetricItem {
+    id: string,
+    name: string,
+    parentId:string,
+    sortOrder: number,
+    source: 'CAMET' | 'COMET' | 'SHARE'
+    metricList: Array<ICategoryItem>
+}
+
 /**
  * @function
  * @desc 构建tree节点

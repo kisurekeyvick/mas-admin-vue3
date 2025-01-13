@@ -209,8 +209,8 @@
                             <div class="form-item_value">
                               <el-switch
                                 v-model="config.isAllYears"
-                                active-text="全局(所有年份)"
-                                inactive-text="非全局"
+                                active-text="是(所有年份)"
+                                inactive-text="否"
                               />
                             </div>
                           </div>
@@ -526,8 +526,11 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
       handleCloseSettingModal();
       console.log('settingFormData.value????', settingFormData.value)
       const { id: metricId } = appStore.appMetricInfo;
+      const { PPPMetric } = settingFormData.value;
+      const PPPTarget = props.PPPMetricList.find(item => item.value === PPPMetric)
       chartSettingStore.updateAllSetting({
         ...settingFormData.value,
+        PPPMetricName: PPPTarget?.label || '',
         metricId
       });
 

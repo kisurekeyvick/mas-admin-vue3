@@ -519,8 +519,12 @@ const loadMcsCategoryList = () => {
     source: props.theme
   }).then(res => {
     if (res.code === 0) {
+      /** 放在临时缓存中 */
+      appStore.updateAppOriginMetricsList(cloneDeep(res.data));
+
       const list = buildTreeNodeList(res.data);
       treeList.value = list;
+
       if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
         updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
       } else {
