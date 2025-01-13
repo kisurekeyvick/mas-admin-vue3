@@ -491,66 +491,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 
     /** 更新图表 */
     viewTypeChangeForChartOrTable();
- }
-
-/**
- * @function
- * @desc 根据设置，更新chat图表或者table
- */
-// const settingChangeForChartOrTable = async () => {
-//   console.log('【chartSetting】', 'chartSetting发生变化')
-//   const { 
-//     citySort, citySortByYear, tofixNum, PPPMetric,
-//     chartLineValue, chartLineConfigList, cityList } = chartSettingStore.chartSetting;
-  
-//   chartLineSettingConfigRef.value = {
-//     canLoad: true,
-//     configList: cloneDeep(chartLineConfigList)
-//   };
-    
-//   let nextRenderData: IMetricsData[] = cloneDeep(appStore.appChartData).filter(item => cityList.includes(item.entityName));
-//   if (typeof tofixNum === 'number') {
-//     /** 存在小数位 */
-//     nextRenderData = nextRenderData.map(item => {
-//       return {
-//         ...item,
-//         yearDataList: item.yearDataList.map(year => ({
-//           ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
-//         }))
-//       }
-//     });
-//   }
-
-//   if (citySort === 'default') {
-    
-//   } else if (citySort === 'highToLow') {
-//     nextRenderData = nextRenderData.sort((pre, cur) => {
-//       const preYearInfo = pre.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
-//       const curYearInfo = cur.yearDataList.find(item => Number(item.year) === Number(citySortByYear));
-
-//       return curYearInfo.decimal_value - preYearInfo.decimal_value;
-//     });
-//   }
-
-//   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
-//     /**
-//      * @desc 如果是echart视图，每次重新需渲染，需要调用clear
-//      */
-//     chrtRef?.value && chrtRef?.value?.clear();
-//   }
-
-//   const { elTableColumns, chartData, elTableData } = formatMetricsData(nextRenderData);        
-//   /** table数据结构 */
-//   elTableColumnsRef.value = elTableColumns;
-//   elTableDataRef.value = elTableData;
-
-//   /** 图表数据结构 */
-//   chartDataRef.value = chartData;
-
-//   /** 更新图表 */
-//   viewTypeChangeForChartOrTable();
-// }
-
+}
 
 const debounceReloadData = debounce(() => {
   loadData().then(() => {
@@ -640,9 +581,14 @@ watch(() => props.treeVisible, () => {
   }
 })
 
-watch(() => chartSettingStore.chartSetting, () => {
-  console.log('chartSetting发生变化')
-  settingChangeForChartOrTable();
+watch(() => chartSettingStore.chartSetting, (chartSetting) => {
+  if (chartSetting.shouldUpdateChartView) {
+    console.log('chartSetting发生变化，允许更新图表')
+    /** 一定要先执行，关闭设置的更新开关 */
+    chartSettingStore.closeUpdateChartView();
+    /** 然后再执行更新、渲染图表 */
+    settingChangeForChartOrTable();
+  }
 });
 
 watch(() => appStore.themeInfo, (value) => {
@@ -737,12 +683,16 @@ const loadData = async () => {
       }
     });
 
+    const { PPPMetric, metricId: settingMetricId } = chartSettingStore.chartSetting;
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
           rangeTime: props?.rangeTime, 
           defaultYearsCount
-        })
+        }),
+        ...settingMetricId === metricId && PPPMetric && PPPMetric !== 'default' && {
+          pppId: PPPMetric
+        },
     }).then(res => {
         if (res.code === 0) {
           /** 将图表数据存储到全局 */

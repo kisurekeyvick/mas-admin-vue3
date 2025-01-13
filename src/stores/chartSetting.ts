@@ -70,11 +70,25 @@ export const useChartSettingStore = defineStore('chartSetting', () => {
         console.log('【初始化 chartSetting.value 数据】', chartSetting.value)
     }
 
+    /** 控制设置完成，推动页面更新 */
+    function closeUpdateChartView() {
+        const historySetting = getRecordSetting();
+        const nextValue = {
+            ...historySetting,
+            shouldUpdateChartView: false
+        };
+        localStorage.set(StorageListEnum.CHARTSETTING, {
+            ...chartSetting.value
+        });
+        chartSetting.value = nextValue;
+    }
+
     return { 
         chartSetting,
         updateAllSetting,
         updateAllSettingByLocalStorage,
         initAllSetting,
-        initSettingByMasDataLoaded
+        initSettingByMasDataLoaded,
+        closeUpdateChartView
     }
 })

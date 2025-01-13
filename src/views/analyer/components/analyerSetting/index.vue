@@ -527,11 +527,19 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
       console.log('settingFormData.value????', settingFormData.value)
       const { id: metricId } = appStore.appMetricInfo;
       const { PPPMetric } = settingFormData.value;
-      const PPPTarget = props.PPPMetricList.find(item => item.value === PPPMetric)
+      
+
+      let PPPMetricName = '';
+      if (PPPMetric && PPPMetric !== 'default') {
+        const PPPTarget = props.PPPMetricList.find(item => item.value === PPPMetric);
+        PPPMetricName = PPPTarget?.label || '';
+      }
+
       chartSettingStore.updateAllSetting({
         ...settingFormData.value,
-        PPPMetricName: PPPTarget?.label || '',
-        metricId
+        PPPMetricName,
+        metricId,
+        shouldUpdateChartView: true
       });
 
       emit('change', {

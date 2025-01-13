@@ -45,6 +45,7 @@ export interface IChartSetting {
     useOriginFixNum: boolean
     tofixNum?: number
     PPPMetric?: string
+    shouldUpdateChartView: boolean
     [key: string]: any
 }
 
@@ -94,7 +95,8 @@ export const getDefaultSetting = ():IChartSetting => {
         cityList: [],
         useOriginFixNum: true,
         tofixNum: 2,
-        PPPMetric: 'default'
+        PPPMetric: 'default',
+        shouldUpdateChartView: false
     }
 };
 
