@@ -518,7 +518,8 @@ export const getAnalyerChartOption = ({
                     //     padding: [0, 0, 0, 12],
                     // },
                     // interval: 200
-                    scale: true,
+                    // 是否支持Y轴缩放
+                    scale: false,
                     // splitNumber: getYAxisSplitNumber(yAxisMax), //Math.ceil(yAxisMax / 200)
                 }
             ],
@@ -527,19 +528,25 @@ export const getAnalyerChartOption = ({
             // 缩放、展开
             dataZoom: [
                 // /** 只对Y轴缩放 */
-                {
-                    type: 'inside', // 表示内置型数据区域缩放组件
-                    yAxisIndex: 'all',
-                    start: 0, // 数据窗口范围的起始百分比
-                    end: 100 // 数据窗口范围的结束百分比
-                },
+                // {
+                //     type: 'inside', // 表示内置型数据区域缩放组件
+                //     yAxisIndex: 'all',
+                //     start: 0, // 数据窗口范围的起始百分比
+                //     end: 100 // 数据窗口范围的结束百分比
+                // },
                 /** 按住ctrl，允许缩放 */
+                // {
+                //     type: 'inside', 
+                //     start: 0,
+                //     end: 100,
+                //     zoomOnMouseWheel: 'ctrl',
+                // },
                 {
-                    type: 'inside', 
-                    start: 0,
+                    type: 'inside',
+                    xAxisIndex: 0,
+                    start: 0, 
                     end: 100,
-                    zoomOnMouseWheel: 'ctrl',
-                }
+                },
             ],
         },
         options: [

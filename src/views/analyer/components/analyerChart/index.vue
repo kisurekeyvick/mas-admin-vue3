@@ -730,7 +730,7 @@ onMounted(() => {
       {
           key: tourRefKeyEnum.CHARTOPERATION,
           title: '图表操作',
-          content: '使用鼠标滚轮缩放纵轴 按住 Ctrl+鼠标滚轮可同时缩放横轴和纵轴',
+          content: '鼠标滚轮仅支持横轴缩放',
           el: tourChartOperationRef.value,
           sortOrder: 1
       }
