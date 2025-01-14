@@ -73,6 +73,7 @@ export default defineConfig(({ mode }) => {
     },
     // 生产环境打包配置
     build: {
+      target: 'es5',
       terserOptions: {
         compress: {
           // 去除 console debugger
