@@ -41,7 +41,7 @@
                     v-if="canShowSearchResultList && !searchInfo.loading"
                     class="fixSearchList"
                     :class="[
-                        canShowSearchResultList ? 'show' : 'hide'
+                        // canShowSearchResultList ? 'show' : 'hide'
                     ]"
                 >
                     <template v-if="searchInfo.loading">
@@ -54,27 +54,26 @@
                             v-for="searchItem in searchResultList"
                             :key="searchItem.id"
                         >
-                            <div 
-                                class="searchItem"
-                                @click.stop="handleSelectSearchItem(searchItem)"
-                            >
-                                <span class="searchItem-icon">
-                                    <search-outlined />
-                                </span>
+                            <el-tooltip effect="dark" placement="right-end">
+                                <template #content>
+                                    <div class="searchItem-tooltip">
+                                        <span class="searchItem-keyword">
+                                            {{ searchItem.metricName }}
+                                        </span>
+                                        
+                                        <span class="searchItem-brief">
+                                            {{ searchItem.categoryName || '' }}
+                                        </span>
+                                    </div>
+                                </template>
 
-                                <el-tooltip effect="dark" placement="right-end">
-                                    <template #content>
-                                        <div class="searchItem-tooltip">
-                                            <span class="searchItem-keyword">
-                                                {{ searchItem.metricName }}
-                                            </span>
-                                            
-                                            <span class="searchItem-brief">
-                                                {{ searchItem.categoryName || '' }}
-                                            </span>
-                                        </div>
-                                    </template>
-
+                                <div 
+                                    class="searchItem"
+                                    @click.stop="handleSelectSearchItem(searchItem)"
+                                >
+                                    <span class="searchItem-icon">
+                                        <search-outlined />
+                                    </span>
                                     <span 
                                         class="searchItem-keyword"
                                         v-html="searchItem.highLightMetricName" 
@@ -84,11 +83,12 @@
                                     >
                                         {{ searchItem.categoryName || '' }}
                                     </span>
-                                </el-tooltip>
-                                <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
-                                    {{ searchItem.metricName }}
-                                </span> -->
-                            </div>
+                                    
+                                    <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
+                                        {{ searchItem.metricName }}
+                                    </span> -->
+                                </div>
+                            </el-tooltip>
                         </template>
 
                         <template v-if="searchResultList.length === 0">
@@ -268,9 +268,9 @@ const selectFirstSearchResult = () => {
     }
 }
 
-const debounceSetSearchResultListValue = debounce((list) => {
-    searchResultList.value = list;
-}, 50)
+// const debounceSetSearchResultListValue = debounce((list) => {
+//     searchResultList.value = list;
+// }, 50)
 
 /**
  * @function
@@ -294,12 +294,12 @@ const handleInputChange = (event: any) => {
         source: appStore.themeInfo.theme
     }).then((res: any) => {
         if (res.code === 0) {
-            debounceSetSearchResultListValue(res.data);
-            // searchResultList.value = res.data;
+            // debounceSetSearchResultListValue(res.data);
+            searchResultList.value = res.data;
         }
     }).catch(() => {
-        // searchResultList.value = [];
-        debounceSetSearchResultListValue([]);
+        searchResultList.value = [];
+        // debounceSetSearchResultListValue([]);
     }).finally(() => {
         Object.assign(searchInfo, { loading: false });
     });
@@ -317,20 +317,13 @@ const handleInputChange = (event: any) => {
  * @function
  * @desc 选择查询结果项
  * @param searchItem 
- * // @click.stop="handleSelectSearchItem(searchItem)"
  */
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
-    console.log('handleSelectSearchItem 触发选择-001')
     let targetIndicator = {};
     const targetCategory = appStore.appOriginMetricsList.find(originItem => originItem.id === searchItem.categoryId);
     if (targetCategory) {
         targetIndicator = targetCategory.metricList.find(metricItem => metricItem.id === searchItem.id);
     }
-
-    appStore.appOriginMetricsList.forEach(item => {
-        const { metricList } = item;
-        const target = metricList.find(metricItem => metricItem)
-    });
 
     searchInfo.keywords = searchItem.metricName;
     searchResultList.value = [cloneDeep(searchItem)];
@@ -342,8 +335,6 @@ const handleInputChange = (event: any) => {
         indicator: cloneDeep(searchItem),
         action: 'HEADSEARCH'
     })
-
-    console.log('handleSelectSearchItem 触发选择-002')
 
     emit('change', {
         action: 'search',
