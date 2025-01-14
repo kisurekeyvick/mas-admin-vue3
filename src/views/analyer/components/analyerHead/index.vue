@@ -68,7 +68,7 @@
                                 
                                 <div 
                                     class="searchItem"
-                                    @click="handleSelectSearchItem(searchItem)"
+                                    @click.stop="handleSelectSearchItem(searchItem)"
                                 >
                                     <span class="searchItem-icon">
                                         <search-outlined />
@@ -149,7 +149,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import type { IMenu, ISearchItem } from './config';
 import { topMenuEnum, getTopMenuList } from './config';
-import { pick } from 'lodash-es';
+import { debounce, pick } from 'lodash-es';
 
 /** app Store */
 const appStore = useAppStore();
@@ -266,6 +266,10 @@ const selectFirstSearchResult = () => {
     }
 }
 
+const debounceSetSearchResultListValue = debounce((list) => {
+    searchResultList.value = list;
+}, 50)
+
 /**
  * @function
  * @desc 输入内容发生变化
@@ -274,7 +278,6 @@ const selectFirstSearchResult = () => {
 const handleInputChange = (event: any) => {
     const value = event.target.value.trim();
     if (!value) {
-        searchResultList.value = [];
         canShowSearchResultList.value = false;
         return;
     } else {
@@ -289,8 +292,12 @@ const handleInputChange = (event: any) => {
         source: appStore.themeInfo.theme
     }).then((res: any) => {
         if (res.code === 0) {
-            searchResultList.value = res.data;
+            debounceSetSearchResultListValue(res.data);
+            // searchResultList.value = res.data;
         }
+    }).catch(() => {
+        // searchResultList.value = [];
+        debounceSetSearchResultListValue([]);
     }).finally(() => {
         Object.assign(searchInfo, { loading: false });
     });
@@ -302,6 +309,7 @@ const handleInputChange = (event: any) => {
  * @param searchItem 
  */
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
+    console.log('handleSelectSearchItem 触发选择-001')
     let targetIndicator = {};
     const targetCategory = appStore.appOriginMetricsList.find(originItem => originItem.id === searchItem.categoryId);
     if (targetCategory) {
@@ -323,6 +331,8 @@ const handleInputChange = (event: any) => {
         indicator: cloneDeep(searchItem),
         action: 'HEADSEARCH'
     })
+
+    console.log('handleSelectSearchItem 触发选择-002')
 
     emit('change', {
         action: 'search',
