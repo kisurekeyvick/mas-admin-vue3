@@ -38,11 +38,11 @@
                 />
 
                 <div 
+                    v-if="canShowSearchResultList && !searchInfo.loading"
                     class="fixSearchList"
                     :class="[
                         canShowSearchResultList ? 'show' : 'hide'
                     ]"
-                    @click.stop="handleClickFixSearchList"
                 >
                     <template v-if="searchInfo.loading">
                         <div class="searchItem">
@@ -54,12 +54,11 @@
                             v-for="searchItem in searchResultList"
                             :key="searchItem.id"
                         >
-                            <!-- @click.stop="handleSelectSearchItem(searchItem)" -->
                             <div 
                                 class="searchItem"
-                                :dataId="searchItem.id"
+                                @click.stop="handleSelectSearchItem(searchItem)"
                             >
-                                <span class="searchItem-icon" :dataId="searchItem.id">
+                                <span class="searchItem-icon">
                                     <search-outlined />
                                 </span>
 
@@ -77,13 +76,11 @@
                                     </template>
 
                                     <span 
-                                        class="searchItem-keyword" 
-                                        :dataId="searchItem.id"
+                                        class="searchItem-keyword"
                                         v-html="searchItem.highLightMetricName" 
                                     />
 
                                     <span class="searchItem-brief"
-                                        :dataId="searchItem.id"
                                     >
                                         {{ searchItem.categoryName || '' }}
                                     </span>
@@ -308,13 +305,13 @@ const handleInputChange = (event: any) => {
     });
 }
 
-const handleClickFixSearchList = (event: any) => {
-    const searchId = event.target.getAttribute('dataid');
-    const target = searchResultList.value.find(item => item.id === searchId);
-    if (target) {
-        handleSelectSearchItem(target);
-    }
-}
+// const handleClickFixSearchList = (event: any) => {
+//     const searchId = event.target.getAttribute('dataid');
+//     const target = searchResultList.value.find(item => item.id === searchId);
+//     if (target) {
+//         handleSelectSearchItem(target);
+//     }
+// }
 
 /**
  * @function
