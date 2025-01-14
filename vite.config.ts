@@ -77,7 +77,6 @@ export default defineConfig(({ mode }) => {
     },
     // 生产环境打包配置
     build: {
-      target: ['es2015'],
       minify: 'terser',
       terserOptions: {
         compress: {
