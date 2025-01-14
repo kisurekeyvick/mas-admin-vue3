@@ -110,7 +110,7 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
 import IconFont from '@/components/routerIcon/index';
-import { IDateTimeItem } from './config';
+import type { IDateTimeItem } from './config.ts';
 import { cloneDeep } from 'lodash-es';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import SPYearPicker from '@/components/spYearPicker/index.vue';

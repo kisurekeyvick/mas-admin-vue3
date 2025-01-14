@@ -90,8 +90,9 @@ import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
 import { ElMessage } from 'element-plus';
 import { getAnalyerChartOption, formatMetricsData, buildYearList, filerChartDataByHideYear,
-  IReferenceMarkLine, DataConvertPipe
-} from './config';
+  DataConvertPipe
+} from './config.ts';
+import type { IReferenceMarkLine } from './config.ts';
 import { getLocalReferenceLineData } from './locMath';
 import type { IYearList } from '@/views/analyer/config.ts';
 import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem, ILocalCityInfo } from './config';

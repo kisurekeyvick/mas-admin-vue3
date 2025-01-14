@@ -1,4 +1,4 @@
-import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config.ts';
 
 export const enum chatViewTypeEnum {
     TABLE = 'TABLE',

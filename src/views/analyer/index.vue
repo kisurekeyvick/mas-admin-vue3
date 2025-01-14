@@ -178,9 +178,8 @@ import { useLogHistoryStore } from '@/stores/logHistory.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { defaultYearsCount } from '@/views/analyer/components/analyerChart/config';
-import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
-import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config';
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config.ts';
+import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config.ts';
 import dayjs from 'dayjs';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
 import { buildYearsValue, getDefaultYearList, buildYearsStr } from './config';

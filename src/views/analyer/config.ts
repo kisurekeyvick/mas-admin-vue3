@@ -1,5 +1,5 @@
 import dayjs from "dayjs"
-import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config';
+import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config.ts';
 
 /**
  * @function
