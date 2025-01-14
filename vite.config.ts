@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import legacy from '@vitejs/plugin-legacy';
 import CompressionPlugin from 'vite-plugin-compression'
 
 const timestamp = new Date().getTime()
@@ -17,6 +18,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(), 
       vueJsx(),
+      legacy({
+        targets: ['ie >= 11', 'chrome >= 100']
+      }),
       /** gzip压缩 生产环境生成 .gz 文件 */
       CompressionPlugin({
         verbose: true,
@@ -73,7 +77,8 @@ export default defineConfig(({ mode }) => {
     },
     // 生产环境打包配置
     build: {
-      target: 'es5',
+      target: ['es2015'],
+      minify: 'terser',
       terserOptions: {
         compress: {
           // 去除 console debugger
