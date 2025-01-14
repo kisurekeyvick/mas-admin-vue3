@@ -53,40 +53,43 @@
                             v-for="searchItem in searchResultList"
                             :key="searchItem.id"
                         >
-                            <el-tooltip effect="dark" placement="right" content="点击切换视图">
-                                <template #content>
-                                    <div class="searchItem-tooltip">
-                                        <span class="searchItem-keyword">
-                                            {{ searchItem.metricName }}
-                                        </span>
-                                        
-                                        <span class="searchItem-brief">
-                                            {{ searchItem.categoryName || '' }}
-                                        </span>
-                                    </div>
-                                </template>
-                                
-                                <div 
-                                    class="searchItem"
-                                    @click.stop="handleSelectSearchItem(searchItem)"
-                                >
-                                    <span class="searchItem-icon">
-                                        <search-outlined />
-                                    </span>
+                            <div 
+                                class="searchItem"
+                                @click.stop="handleSelectSearchItem(searchItem)"
+                            >
+                                <span class="searchItem-icon">
+                                    <search-outlined />
+                                </span>
+
+
+                                <el-tooltip effect="dark" placement="right-end">
+                                    <template #content>
+                                        <div class="searchItem-tooltip">
+                                            <span class="searchItem-keyword">
+                                                {{ searchItem.metricName }}
+                                            </span>
+                                            
+                                            <span class="searchItem-brief">
+                                                {{ searchItem.categoryName || '' }}
+                                            </span>
+                                        </div>
+                                    </template>
 
                                     <span 
                                         class="searchItem-keyword" 
-                                        v-html="searchItem.highLightMetricName" />
+                                        v-html="searchItem.highLightMetricName" 
+                                    />
 
-                                    <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
-                                        {{ searchItem.metricName }}
-                                    </span> -->
-                                    
                                     <span class="searchItem-brief">
                                         {{ searchItem.categoryName || '' }}
                                     </span>
-                                </div>
-                            </el-tooltip>
+                                </el-tooltip>
+                                <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
+                                    {{ searchItem.metricName }}
+                                </span> -->
+                            </div>
+
+                            
                         </template>
 
                         <template v-if="searchResultList.length === 0">
