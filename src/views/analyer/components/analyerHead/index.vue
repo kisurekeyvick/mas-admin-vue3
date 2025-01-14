@@ -42,6 +42,7 @@
                     :class="[
                         canShowSearchResultList ? 'show' : 'hide'
                     ]"
+                    @click.stop="handleClickFixSearchList"
                 >
                     <template v-if="searchInfo.loading">
                         <div class="searchItem">
@@ -53,14 +54,14 @@
                             v-for="searchItem in searchResultList"
                             :key="searchItem.id"
                         >
+                            <!-- @click.stop="handleSelectSearchItem(searchItem)" -->
                             <div 
                                 class="searchItem"
-                                @click.stop="handleSelectSearchItem(searchItem)"
+                                :dataId="searchItem.id"
                             >
-                                <span class="searchItem-icon">
+                                <span class="searchItem-icon" :dataId="searchItem.id">
                                     <search-outlined />
                                 </span>
-
 
                                 <el-tooltip effect="dark" placement="right-end">
                                     <template #content>
@@ -77,10 +78,13 @@
 
                                     <span 
                                         class="searchItem-keyword" 
+                                        :dataId="searchItem.id"
                                         v-html="searchItem.highLightMetricName" 
                                     />
 
-                                    <span class="searchItem-brief">
+                                    <span class="searchItem-brief"
+                                        :dataId="searchItem.id"
+                                    >
                                         {{ searchItem.categoryName || '' }}
                                     </span>
                                 </el-tooltip>
@@ -88,8 +92,6 @@
                                     {{ searchItem.metricName }}
                                 </span> -->
                             </div>
-
-                            
                         </template>
 
                         <template v-if="searchResultList.length === 0">
@@ -306,10 +308,19 @@ const handleInputChange = (event: any) => {
     });
 }
 
+const handleClickFixSearchList = (event: any) => {
+    const searchId = event.target.getAttribute('dataid');
+    const target = searchResultList.value.find(item => item.id === searchId);
+    if (target) {
+        handleSelectSearchItem(target);
+    }
+}
+
 /**
  * @function
  * @desc 选择查询结果项
  * @param searchItem 
+ * // @click.stop="handleSelectSearchItem(searchItem)"
  */
  const handleSelectSearchItem = (searchItem: ISearchItem) => {
     console.log('handleSelectSearchItem 触发选择-001')
