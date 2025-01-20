@@ -138,7 +138,7 @@
 <script lang="ts" setup>
 import { ElMessage } from 'element-plus';
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch, onUnmounted
 } from 'vue';
 import { SearchOutlined } from '@ant-design/icons-vue';
 import IconFont from '@/components/routerIcon/index';
@@ -349,6 +349,25 @@ const handleInputChange = (event: any) => {
     });
 }
 
+/**
+ * @function
+ * @desc 监听点击事件
+ */
+const listenSearchListClick = (event) => {
+    const searchEle = document.querySelector('#FRONTV2_SEARCH_CONTROL');
+    const clickEle = event.target;
+    if (!searchEle.contains(clickEle)) {
+        canShowSearchResultList.value = false;
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('click', listenSearchListClick)
+})
+
+onUnmounted(() => {
+    window.removeEventListener('click', listenSearchListClick)
+})
 </script>
 <script lang="ts">
 export default { name: 'AnalyerHead' };
