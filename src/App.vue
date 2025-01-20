@@ -3,12 +3,15 @@
     :locale="zhCN"
   >
     <RouterView />
+
+    <SystemVersionCheck />
   </el-config-provider>
 </template>
 
 <script setup lang="ts">
 import { localStorage } from '@/utils/storage/index';
 import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
+import SystemVersionCheck from '@/components/systemVersionCheck/index.vue';
 import { onBeforeMount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import apis from '@/api/index';
