@@ -37,11 +37,12 @@
                     v-if="canShowSearchResultList"
                 />
 
+                <!-- v-if="canShowSearchResultList && !searchInfo.loading" -->
                 <div 
-                    v-if="canShowSearchResultList && !searchInfo.loading"
                     class="fixSearchList"
+                    :key="searchInfo.searchCount"
                     :class="[
-                        // canShowSearchResultList ? 'show' : 'hide'
+                        canShowSearchResultList ? 'show' : 'hide'
                     ]"
                 >
                     <template v-if="searchInfo.loading">
@@ -52,7 +53,7 @@
                     <template v-else>
                         <template
                             v-for="searchItem in searchResultList"
-                            :key="searchItem.id"
+                            :key="searchItem.id + '_' + searchInfo.searchCount"
                         >
                             <el-tooltip effect="dark" placement="right-end">
                                 <template #content>
@@ -182,9 +183,11 @@ const canShowSearchResultList = ref<boolean>(false);
  const searchInfo = reactive<{
     loading: boolean
     keywords: string
+    searchCount: number
 }>({
     loading: false,
-    keywords: ''
+    keywords: '',
+    searchCount: 0
 });
 
 /** 顶部菜单 */
@@ -301,6 +304,7 @@ const handleInputChange = (event: any) => {
         searchResultList.value = [];
         // debounceSetSearchResultListValue([]);
     }).finally(() => {
+        searchInfo.searchCount += 1;
         Object.assign(searchInfo, { loading: false });
     });
 }
