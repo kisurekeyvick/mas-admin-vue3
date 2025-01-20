@@ -91,11 +91,11 @@
                     text-align: left;
                     margin-left: 10px;
                     margin-right: 6px;
-                    padding: 6px;
                     border-radius: 4px;
                     overflow: hidden;
                     white-space: nowrap;
                     text-overflow: ellipsis;
+                    line-height: 40px;
 
                     &:hover {
                         background-color: #f4f5f7;

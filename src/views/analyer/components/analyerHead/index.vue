@@ -255,9 +255,9 @@ const handleClickSearchControl = () => {
  * @desc 失去焦点
  */
 const handleInputBlur = () => {
-    setTimeout(() => {
-        canShowSearchResultList.value = false;
-    }, 100);
+    // setTimeout(() => {
+    //     canShowSearchResultList.value = false;
+    // }, 100);
 }
 
 /**
