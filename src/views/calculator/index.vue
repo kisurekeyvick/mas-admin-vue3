@@ -150,7 +150,7 @@
                 <!-- <el-icon :size="20">
                     <Plus />
                 </el-icon> -->
-                <IconFont type="icon-add-express" />
+                <el-icon :size="45"><CirclePlusFilled /></el-icon>
                 <!-- <el-button type="primary" :icon="Plus" circle /> -->
             </el-tooltip>
           </div>
@@ -184,7 +184,7 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
-import { Search, Plus } from '@element-plus/icons-vue'
+import { Search, Plus, CirclePlusFilled } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
 import DragBox from '@/components/dragBox/index.vue';
 import AnalyerHead from '@/views/analyer/components/analyerHead/index.vue';
