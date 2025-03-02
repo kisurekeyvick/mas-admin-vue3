@@ -44,7 +44,7 @@
                       </span>
                     </template>
                   </template>
-                  <template v-else>
+                  <template v-else-if="props.theme !== topMenuEnum.COMET">
                     <span :class="[ 'tagList-item', treeRoot.source.toLocaleUpperCase() ]">
                       {{ treeRoot.source.slice(0, 2) }}
                     </span>
@@ -105,7 +105,9 @@
                             {{ indicator.metricName }}
                             
                             <span class="tagList">
-                              <span class="tagList-item" :class="[props.theme]">{{ indicator.isLine ? '线' : '网' }}</span>
+                              <template v-if="props.theme !== topMenuEnum.COMET">
+                                <span class="tagList-item" :class="[props.theme]">{{ props.theme }}{{ indicator.isLine ? '线' : '网' }}</span>
+                              </template>
                               <template v-if="indicator.isFinancial">
                                 <span class="tagList-item" :class="[props.theme]">财</span>
                               </template>
@@ -162,7 +164,7 @@
                                 </span>
                               </template>
                             </template>
-                            <template v-else>
+                            <template v-else-if="props.theme !== topMenuEnum.COMET">
                               <span :class="[ 'tagList-item', treeChild.source.toLocaleUpperCase() ]">
                                 {{ treeChild.source.slice(0, 2) }}
                               </span>
@@ -206,7 +208,10 @@
                                   {{ indicator.metricName }}
 
                                   <span class="tagList">
-                                    <span class="tagList-item" :class="[props.theme]">{{ indicator.isLine ? '线' : '网' }}</span>
+                                    <template v-if="props.theme !== topMenuEnum.COMET">
+                                      <span class="tagList-item" :class="[props.theme]">{{ indicator.isLine ? '线' : '网' }}</span>
+                                    </template>
+                                    
                                     <template v-if="indicator.isFinancial">
                                       <span class="tagList-item" :class="[props.theme]">财</span>
                                     </template>
