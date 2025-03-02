@@ -232,7 +232,7 @@ export const formatMetricsData = (resData: IMetricsData[]): {
     });
 
     /** table colums配置 */
-    const elTableColumns = columns.reverse();
+    const elTableColumns = columns; //.reverse();
 
     return {
         elTableColumns,
@@ -403,7 +403,7 @@ export const getAnalyerChartOption = ({
                             show: true,		//开启显示
                             position: 'top',	//在上方显示
                             textStyle: {	    //数值样式
-                                color: color,
+                                color: '#333',//color,
                                 fontWeight: 600
                             }
                         }

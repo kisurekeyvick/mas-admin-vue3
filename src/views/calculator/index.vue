@@ -72,15 +72,14 @@
                             size="large"
                         />
 
-                        <div class="circle-add">
+                        <!-- <div class="circle-add">
                             <el-tooltip effect="dark" placement="top">
                                 <template #content>
                                     <span>配置公式</span>
                                 </template>
                                 <el-button type="primary" :icon="Plus" circle @click="handleShowCalculator" />
-                                <!-- <IconFont type="icon-calculator" @click="handleShowCalculator" /> -->
                             </el-tooltip>
-                        </div>
+                        </div> -->
                     </div>
                     
                     <div class="formulaList">
@@ -141,6 +140,21 @@
           @moveing="handleMoving"
           @moveend="handleMoveend"
         >
+          <div class="calculatorBox addExpress"
+            @click="handleShowCalculator"
+          >
+            <el-tooltip effect="dark" placement="top">
+                <template #content>
+                    <span>配置公式</span>
+                </template>
+                <!-- <el-icon :size="20">
+                    <Plus />
+                </el-icon> -->
+                <IconFont type="icon-add-express" />
+                <!-- <el-button type="primary" :icon="Plus" circle /> -->
+            </el-tooltip>
+          </div>
+
           <div class="calculatorBox"
             @click="handleBackHomePage"
           >
