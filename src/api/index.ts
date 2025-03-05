@@ -163,7 +163,7 @@ const apis = {
       params: query,
     })
   },
-  /** 查看哪些年份是存在数据的 */
+  /** 【指标】查看哪些年份是存在数据的 */
   getlistMetricsYears: (query?: any) => {
     return service({
       url: `/masapi/app-api/metric/listMetricsYears`,
@@ -171,10 +171,14 @@ const apis = {
       params: query,
     })
   },
-
-
-
-
+  /** 【计算器】查看哪些年份是存在数据的 */
+  getlistMetricsYearsForCalculator: (data?: any) => {
+    return service({
+      url: `/masapi//app-api/metric/listMetricsYearsForMultiMetrics`,
+      method: 'post',
+      data: data,
+    })
+  },
 
 
 

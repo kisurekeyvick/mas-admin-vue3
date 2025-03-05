@@ -1,6 +1,7 @@
 import apis from '@/api';
 import { evaluate } from 'mathjs';
 import type { IMetricsData } from '@/views/analyer/components/analyerChart/config';
+import { getDefaultYearList } from '@/views/analyer/config';
 
 export interface IFormulaItem {
     source: 'COMET' | 'CAMET' | 'SHARE'
@@ -200,4 +201,37 @@ export const calculateMetricsFormula = async ({
     (calculatedResults || []).sort((x, y) => x.sortOrder - y.sortOrder);
 
     return Promise.resolve(calculatedResults);
+}
+
+export const getFormulaYearList = async({
+    expressionInfo,
+    /** 年份 */
+    yearList,
+    /** 来源 */
+    source,
+}: ICalculateMetricsFormulaParams) => {
+    const { formulaName, formula, defaultDecimalPlaces } = expressionInfo;
+    const metricCodeList: string[] = [];
+    (formula || []).forEach((item: any) => {
+        if (typeof item === 'string' && item.startsWith("Metric:")) {
+            let metricCode = item.split(":")[1];  // 获取 Metric: 后面的部分
+            metricCodeList.push(metricCode);           // 将 MetricId 添加到列表中
+        }
+    });
+
+    return new Promise((resolve, reject) => {
+        apis.getlistMetricsYearsForCalculator({
+            metricCodeList,
+            source,
+            yearList: [],
+        }).then((res) => {
+            if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+                resolve(getDefaultYearList(res.data.join(',')));
+            } else {
+                resolve(getDefaultYearList());
+            }
+        }).catch(() => {
+            resolve(getDefaultYearList());
+        })
+    })
 }

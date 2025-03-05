@@ -213,7 +213,7 @@ import dayjs from 'dayjs';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { useLanguage } from '@/utils/i18/index.ts';
-import { calculateMetricsFormula } from './config'; 
+import { calculateMetricsFormula, getFormulaYearList } from './config'; 
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
 
@@ -452,8 +452,20 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: bo
 
     const unit = expressionInfo.unit || '';
     calMetricInfo.value.appChartTitle = `${expressionInfo.formulaName}${unit ? `(${unit})`: ''}`;
-
     const { formula, formulaName, defaultDecimalPlaces } = expressionInfo;
+
+    const nextYearList = await getFormulaYearList({
+        expressionInfo: {
+            formulaName: formulaName,
+            defaultDecimalPlaces,
+            formula: formula.split(',')
+        },
+        source: getThemeSource(),
+        yearList: []
+    });
+
+    yearList.value = nextYearList;
+
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
             formulaName: formulaName,
@@ -631,6 +643,7 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
         const { yearList: yearListValue, searchParams, title } = activeViewUrlInfo;
         const { formulaId } = searchParams;
         yearList.value = yearListValue;
+        debugger
         const targetFormular = backUpformulaList.value.find(item => item.id === (formulaId || ''));
         
         if (targetFormular) {
@@ -659,8 +672,8 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     });
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal || {};
-    yearList.value = getDefaultYearList();
-
+    // yearList.value = getDefaultYearList();
+    // debugger
     /** 更新计算器缓存 */
     calculatorStore.updateCalModalConfigByStorage({
         calModalShow: false
