@@ -1,7 +1,6 @@
 const metaRegex = /<meta[^>]+name="version"[^>]+content="([^"]+)">/g;
 
 self.onmessage = (e: MessageEvent) => {
-    console.log('web worker消息', e);
     const { data } = e;
     const { url } = data;
 
@@ -17,7 +16,6 @@ self.onmessage = (e: MessageEvent) => {
             const metaTags = html.match(metaRegex) || [];
             const target = metaTags.find(i => i.includes('version'));
             if (target) {
-                console.log('target', target);
                 const key = 'content="';
                 const startIndex = target.lastIndexOf(key) + key.length;
                 const lastIndex = target.lastIndexOf('">');

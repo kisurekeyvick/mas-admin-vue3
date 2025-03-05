@@ -392,6 +392,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
   return new Promise((resolve) => {
     const metricId = props?.category?.id;
     loadlistMetricsYears(metricId);
+    debugger
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
@@ -557,9 +558,7 @@ const forceReRender = (nextRenderData: IMetricsData[], metricInfo: IMetricInfo |
   viewTypeChangeForChartOrTable();
 }
 
-defineExpose({
-  'forceReRender': forceReRender
-})
+
 
 /**
  * @desc 监听图表视图展示类型发生变化
@@ -608,6 +607,7 @@ watch(() => [props.rangeTime, props.category], () => {
   }
 
   if (props.useStoreName === 'app') {
+    console.log('==========================')
     initChartConfigData();
     debounceReloadData();
   }
@@ -720,7 +720,7 @@ const loadData = async () => {
   });
 }
 
-onMounted(() => {
+const initChartData = () => {
   loadMyUserCompany();
   spinning.value = true;
   loadData().finally(() => {
@@ -736,7 +736,14 @@ onMounted(() => {
       }
     ]);
   });
+}
+
+defineExpose({
+  'forceReRender': forceReRender,
+  'initChartData': initChartData
 })
+
+onMounted(() => {})
 </script>
 <script lang="ts">
 export default { name: 'AnalyerChart' };

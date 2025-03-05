@@ -25,7 +25,8 @@ export const loginAfterSkpi = (router: Router) => {
 
     router.push({ path: '/analyer', query: {
       theme: useLanguage(['analyer', 'COMET']),
-      yearList: yearList.join(',')
+      yearList: '',
+      // yearList: yearList.join(',')
     } });
 }
 

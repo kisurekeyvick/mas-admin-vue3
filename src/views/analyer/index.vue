@@ -86,6 +86,7 @@
               />
             </div>
             <AnalyerChart 
+              ref="AnalyerChartRef"
               useStoreName="app"
               :theme="themeInfo.theme"
               :category="searchCategory"
@@ -215,6 +216,7 @@ const { query } = router.currentRoute.value;
 
 const AnalyerYearSelectRef = ref(null);
 const AnalyerTreeRef = ref(null);
+const AnalyerChartRef = ref(null);
 
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
@@ -251,10 +253,12 @@ const canHistoryMenu = ref<boolean>(false);
 const handleSearchChange = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
+    debugger
   } else if (resData.action === 'topMenu') {
     const { menu } = resData.payload;
     /** 【重置】快速查询，选择的category */
     searchCategory.value = null;
+    debugger
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
   }
@@ -296,12 +300,14 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
  */
 const handleTreeSelect = async (resData: any) => {
   if (resData.action === 'search') {
-    searchCategory.value = resData.payload;
     const metricId = resData.payload?.id as string;
     const yearListValue = await updateYearListByMetricId({
       metricId
     });
+
+    searchCategory.value = resData.payload;
     yearList.value = yearListValue;
+
     // yearList.value = getDefaultYearList(buildYearsStr(5));
     canHistoryTreeNode.value = true;
   }
@@ -368,7 +374,7 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-    
+    debugger
     /** 【重置】排序年份、默认接口排序 */
     chartSettingStore.updateAllSetting({
       ...chartSettingStore.chartSetting,
@@ -540,27 +546,28 @@ const updateYearListByMetricId = async ({
  * @function
  * @desc 初始化页面状态
  */
-const initPageStatus = async () => {
-  const { categoryId, metricId, theme, yearList: yearListValue } = query;
-  const searchCategoryValue = { categoryId, metricId, id: metricId };
-  yearList.value = await updateYearListByMetricId({
-    metricId: metricId as string,
-    yearList: yearListValue as string
-  });
+// const initPageStatus = async () => {
+//   const { categoryId, metricId, theme, yearList: yearListValue } = query;
+//   const searchCategoryValue = { categoryId, metricId, id: metricId };
+//   yearList.value = await updateYearListByMetricId({
+//     metricId: metricId as string,
+//     yearList: yearListValue as string
+//   });
 
-  const theTheme = getTopMenuByTitle(theme);
-  searchCategory.value = { ...searchCategoryValue };
-  appStore.updateThemeInfo(theTheme.key);
-  appStore.updateSelectedTreeNodeInfo({
-    firstCategoryNode: null,
-    secondCategoryNode:null,
-    indicator: cloneDeep(searchCategoryValue),
-    action: 'URLSEARCH'
-  });
-}
+//   const theTheme = getTopMenuByTitle(theme);
+//   searchCategory.value = { ...searchCategoryValue };
+//   appStore.updateThemeInfo(theTheme.key);
+//   appStore.updateSelectedTreeNodeInfo({
+//     firstCategoryNode: null,
+//     secondCategoryNode:null,
+//     indicator: cloneDeep(searchCategoryValue),
+//     action: 'URLSEARCH'
+//   });
+// }
 
 onMounted(() => {
-  initPageStatus();
+  AnalyerChartRef?.value?.initChartData();
+  // initPageStatus();
   loadPPPMetrics();
 });
 </script>
