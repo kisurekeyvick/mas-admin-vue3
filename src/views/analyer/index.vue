@@ -294,10 +294,15 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
  * @function
  * @desc 点击tree节点
  */
-const handleTreeSelect = (resData: any) => {
+const handleTreeSelect = async (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
-    yearList.value = getDefaultYearList(buildYearsStr(5));
+    const metricId = resData.payload?.id as string;
+    const yearListValue = await updateYearListByMetricId({
+      metricId
+    });
+    yearList.value = yearListValue;
+    // yearList.value = getDefaultYearList(buildYearsStr(5));
     canHistoryTreeNode.value = true;
   }
 }
@@ -564,13 +569,36 @@ watch(() =>appStore.themeInfo, (info) => {
 
 /**
  * @function
+ * @desc 基于metricID 更新出数据的年份
+ */
+const updateYearListByMetricId = async ({
+  metricId, yearList
+}: { metricId?: string; yearList?: string }) => {
+
+  if (metricId) {
+    const metricsYears = await apis.getlistMetricsYears({ metricId });
+    const metricsYearList = (metricsYears.data || []).sort((x, y) => y - x).slice(0, 5);
+    debugger
+    return getDefaultYearList(metricsYearList.join(','));
+  } else if (yearList) {
+    return getDefaultYearList(yearList as string);
+  } else {
+    return getDefaultYearList(buildYearsStr(5));
+  }
+}
+
+/**
+ * @function
  * @desc 初始化页面状态
  */
-const initPageStatus = () => {
+const initPageStatus = async () => {
   const { categoryId, metricId, theme, yearList: yearListValue } = query;
   const searchCategoryValue = { categoryId, metricId, id: metricId };
+  yearList.value = await updateYearListByMetricId({
+    metricId: metricId as string,
+    yearList: yearListValue as string
+  });
 
-  yearList.value = getDefaultYearList(yearListValue as string);
   const theTheme = getTopMenuByTitle(theme);
   searchCategory.value = { ...searchCategoryValue };
   appStore.updateThemeInfo(theTheme.key);

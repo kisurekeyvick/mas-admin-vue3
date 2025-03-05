@@ -252,6 +252,12 @@ $maxWidth: calc(100% - 96px);
             }
         }
     }
+
+    .fix-btn {
+        position: fixed;
+        right: 24px;
+        bottom: 100px;
+    }
 }
 
 /* 主题配置 */

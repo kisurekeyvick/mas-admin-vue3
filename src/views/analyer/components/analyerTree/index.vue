@@ -307,7 +307,7 @@ const isTreeNodeSelectByAppStore = (curNode: TreeNode,
  * @desc toggle展开/收起 一级分类
  */
  const toggleExpandFirstCategoryItem = async (root: TreeNode): Promise<TreeNode> => {
-    const nextShow = !root.show;
+    const nextShow = !root?.show;
     treeList.value.forEach(item => {
         if (item.id === root.id) {
             root.show = nextShow;

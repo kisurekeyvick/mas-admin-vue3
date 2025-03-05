@@ -130,7 +130,7 @@
             </div>
         </div>
 
-        <DragBox
+        <!-- <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -139,33 +139,36 @@
           id="ANALYER-CALCULATOR"
           @moveing="handleMoving"
           @moveend="handleMoveend"
-        >
-          <div class="calculatorBox addExpress"
-            @click="handleShowCalculator"
-          >
-            <el-tooltip effect="dark" placement="top">
+        > -->
+          <div class="fix-btn">
+            <div class="calculatorBox addExpress"
+                @click="handleShowCalculator"
+            >
+                <el-tooltip effect="dark" placement="top">
+                    <template #content>
+                        <span>配置公式</span>
+                    </template>
+                    <!-- <el-icon :size="20">
+                        <Plus />
+                    </el-icon> -->
+                    <el-icon :size="45"><CirclePlusFilled /></el-icon>
+                    <!-- <el-button type="primary" :icon="Plus" circle /> -->
+                </el-tooltip>
+            </div>
+
+            <div class="calculatorBox"
+                @click="handleBackHomePage"
+            >
+                <el-tooltip effect="dark" placement="left">
                 <template #content>
-                    <span>配置公式</span>
+                    <span>返回主页</span>
                 </template>
-                <!-- <el-icon :size="20">
-                    <Plus />
-                </el-icon> -->
-                <el-icon :size="45"><CirclePlusFilled /></el-icon>
-                <!-- <el-button type="primary" :icon="Plus" circle /> -->
-            </el-tooltip>
+                <IconFont type="icon-home" />
+                </el-tooltip>
+            </div>
           </div>
 
-          <div class="calculatorBox"
-            @click="handleBackHomePage"
-          >
-            <el-tooltip effect="dark" placement="left">
-              <template #content>
-                <span>返回主页</span>
-              </template>
-              <IconFont type="icon-home" />
-            </el-tooltip>
-          </div>
-        </DragBox>
+        <!-- </DragBox> -->
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
