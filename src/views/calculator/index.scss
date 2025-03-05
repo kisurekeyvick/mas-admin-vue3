@@ -6,6 +6,7 @@ $maxWidth: calc(100% - 96px);
 
 .calculator {
     height: 100vh;
+    overflow: hidden;
 
     &-hide {
         display: none;

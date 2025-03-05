@@ -6,6 +6,7 @@ $maxWidth: calc(100% - 96px);
 
 .analyer {
     height: 100vh;
+    overflow: hidden;
     
     &-search {
         height: 75px;
