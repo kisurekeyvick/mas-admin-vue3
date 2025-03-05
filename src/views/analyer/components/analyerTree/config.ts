@@ -80,3 +80,75 @@ export const buildTreeNodeList = (list: TreeNode[]): TreeNode[] => {
     
     return nextList;
 }
+
+export const findTargetNodeByMetricId = ({
+    nodeList, metricId
+}: {
+    nodeList: TreeNode[]
+    metricId: string
+}) => {
+    let targetNode: TreeNode | null = null;
+
+    const loopNode = ({
+        rootItem,
+        curNode
+    }: {
+        rootItem: TreeNode
+        curNode: TreeNode
+    }) => {
+        if (targetNode) {
+            return;
+        }
+
+        const { id, children, categoryList } = curNode;
+        if (id === metricId) {
+            /** 找到了 */
+            targetNode = rootItem;
+            return;
+        }
+
+        if (Array.isArray(children) && children.length > 0) {
+            children.forEach(child => loopNode({
+                rootItem,
+                curNode: child
+            }));
+        }
+
+        if (Array.isArray(categoryList) && categoryList.length > 0) {
+            const isExit = categoryList.some(i => i.id === metricId);
+            if (isExit) {
+                /** 找到了 */
+                targetNode = rootItem;
+                return;
+            }
+        }
+    }
+
+    nodeList.forEach(nodeItem => loopNode({
+        rootItem: nodeItem,
+        curNode: nodeItem
+    }));
+
+
+    nodeList.forEach(listItem => {
+        const { children, categoryList } = listItem;
+
+        /** 第一层循环 */
+        if (Array.isArray(children)) {
+            const target = children.find(child => child.id === metricId);
+            if (target) {
+                targetNode = listItem;
+            }
+        }  
+        
+        /** 第一层循环 */
+        if (Array.isArray(categoryList)) {
+            const target = categoryList.find(cate => cate.id === metricId);
+            if (target) {
+                targetNode = listItem;
+            }
+        }
+    });
+
+    return targetNode;
+}

@@ -237,16 +237,21 @@
 import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch
 } from 'vue';
+import { useRouter } from 'vue-router';
 import IconFont from '@/components/routerIcon/index';
 import apis from '@/api';
 import { topMenuEnum, themeConfigList } from '@/views/analyer/components/analyerHead/config';
 import { useAppStore } from '@/stores/app.ts';
 import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import type { ISearchItem } from '@/views/analyer/components/analyerHead/config';
-import { buildTreeNodeList } from './config';
+import { buildTreeNodeList, findTargetNodeByMetricId } from './config';
 import type { TreeNode, ICategoryItem } from './config';
 import { cloneDeep } from 'lodash';
 import { resolve } from 'dns';
+
+/** 获取查询参数 */
+const router = useRouter();
+const { query } = router.currentRoute.value;
 
 /** 传递的参数 */
 const props = defineProps<{
@@ -452,7 +457,7 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
  * @function
  * @desc 默认选中第一层的指标，并加载其数据
  */
-const selectTargetIndicator = async (treeNode: TreeNode) => {
+const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => {
   const { id, children, categoryList } = treeNode;
   let indicator: ICategoryItem | null = null;
   await toggleExpandFirstCategoryItem(treeNode).then(() => {
@@ -478,7 +483,8 @@ const selectTargetIndicator = async (treeNode: TreeNode) => {
         ) {
           child.select = !child.select;
           secondCategoryNode = cloneDeep(child);
-          indicator = child.categoryList[0];
+          const targetIndicator = child.categoryList.find(i => i.id === defaultId);
+          indicator = targetIndicator || child.categoryList[0];
         }
       });
 
@@ -520,6 +526,8 @@ defineExpose({
 const loadMcsCategoryList = () => {
   spinning.value = true;
 
+  const { metricId } = query;
+
   apis.getAllCategoryAndMetric({
     source: props.theme
   }).then(res => {
@@ -532,80 +540,22 @@ const loadMcsCategoryList = () => {
 
       if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
         updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
+      } else if (metricId) {
+        /** 默认展开对应的界面 */
+        const targetNode = findTargetNodeByMetricId({
+          nodeList: list,
+          metricId: metricId as string
+        });
+
+        selectTargetIndicator(targetNode, metricId as string);
       } else {
-        /** 默认选中 */
+        /** 默认选中第一个 */
         selectTargetIndicator(list[0]);
       }
     }
   }).finally(() => {
     spinning.value = false;
   });
-
-  // apis.getMcsCategoryList({
-  //   source: props.theme
-  // }).then( async (res: any) => {
-  //     if (res.code === 0) {
-  //       const formatData = res.data.map((item: any) => {
-  //         return {
-  //           ...item,
-  //         };
-  //       });
-
-  //       // const list = buildTreeNodeList(formatData);
-  //       // const promiseAll = list.map(listItem => loadRootMcsCategoryItemList(listItem));
-  //       // Promise.all(promiseAll).then((rootNodeList) => {
-  //       //   // rootNodeList.forEach(item => {
-  //       //   //   loadTreeDataRecord.value[item.id] = {
-  //       //   //     load: true,
-  //       //   //     isLoading: false
-  //       //   //   };
-  //       //   // });
-
-  //       //   console.log('按需加载出来的全部数据', list)
-
-  //       //   // treeList.value = list;
-  //       //   // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH' && appStore?.selectedTreeNodeInfo?.indicator?.id) {
-  //       //   //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
-  //       //   // } else {
-  //       //   //   /** 默认选中 */
-  //       //   //   selectTargetIndicator(rootNodeList[0]);
-  //       //   // }
-  //       // }).finally(() => {
-  //       //   // spinning.value = false;
-  //       // });
-
-
-  //       // if (appStore?.selectedTreeNodeInfo?.action === 'URLSEARCH') {
-  //       //   /** 如果页面存在url的查询参数 */
-  //       //   /**
-  //       //    * TODO: 等待验证页面刷新
-  //       //    */
-  //       //   
-  //       //   treeList.value = list;
-  //       //   updateSelectedTreeNodeInfoWhenTopSearchChange(appStore?.selectedTreeNodeInfo);
-  //       //   return;
-  //       // } else {
-  //       //   /** 走无状态下的tree初始化 */
-  //       //   let defaultSelectedTreeNode = list[0];
-
-  //       //   const nextFirstListValue = await loadRootMcsCategoryItemList(defaultSelectedTreeNode);
-  //       //   defaultSelectedTreeNode = nextFirstListValue;
-
-  //       //   /** 记录加载的id */
-  //       //   loadTreeDataRecord.value[defaultSelectedTreeNode.id] = {
-  //       //     load: true,
-  //       //     isLoading: false
-  //       //   };
-          
-  //       //   treeList.value = list;
-
-  //       //   /** 默认选中 */
-  //       //   selectTargetIndicator(defaultSelectedTreeNode);
-  //       // }
-  //     }
-  // }).catch(() => {
-  //   spinning.value = false;
-  // });
 }
 
 /**

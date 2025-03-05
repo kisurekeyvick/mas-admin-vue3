@@ -382,32 +382,6 @@ const handleAnalyerYearSelectChange = (event) => {
   }
 }
 
-/**
- * @function
- * @desc 年份选择发生变化
- */
-// const handleYearListChange = (event: any[]) => {
-//   if (!event) {    
-//     yearList.value = {
-//       source: event,
-//       actualValue: []
-//     };
-//   } else {
-//     yearList.value = {
-//       source: event,
-//       actualValue: event.map(item => {
-//         return dayjs(item).format('YYYY')
-//       }).map(item => Number(item))
-//     };
-//   }
-
-//   /** 【重置】排序年份、默认接口排序 */
-//   chartSettingStore.updateAllSetting({
-//     ...chartSettingStore.chartSetting,
-//     citySortByYear: undefined,
-//     citySort: 'default'
-//   });
-// }
 
 const toggleExpandTree = () => {
   analyerTreeVisible.value = !analyerTreeVisible.value
@@ -420,30 +394,6 @@ const toggleExpandTree = () => {
 const handleHideAnalyerTree = () => {
   // analyerTreeVisible.value = false;
 }
-
-/**
- * @function
- * @desc 年份发生变化
- */
-// const handleYearChange = (data: any) => {
-//   const { action, payload } = data;
-//   dateTimeList.value = payload.dateTimeList;
-//   console.log('payload.dateTimeList', payload.dateTimeList)
-
-//   //@ts-ignore
-//   formatRangeTimeList.value = Array.from(new Set(payload.dateTimeList.reduce((pre, cur) => {
-//     if (typeof cur === 'string') {
-//       pre.push(Number(cur));
-//     } else if (Array.isArray(cur)) {
-//       const [start, end] = cur;
-//       for (let i = Number(start); i <= Number(end); i++) {
-//         pre.push(i);
-//       }
-//     }
-
-//     return pre;
-//   }, []))).sort((x: number, y: number) => x -y);
-// }
 
 const handleAskSelectTime = (msg = '只有选择了时间，才能前往设置') => {
   ElMessageBox.confirm(msg, '提示', {
@@ -578,7 +528,6 @@ const updateYearListByMetricId = async ({
   if (metricId) {
     const metricsYears = await apis.getlistMetricsYears({ metricId });
     const metricsYearList = (metricsYears.data || []).sort((x, y) => y - x).slice(0, 5);
-    debugger
     return getDefaultYearList(metricsYearList.join(','));
   } else if (yearList) {
     return getDefaultYearList(yearList as string);
