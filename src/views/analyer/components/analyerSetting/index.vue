@@ -525,7 +525,7 @@ const handleOKSettingModal = async (formEl: FormInstance) => {
     if (valid) {
       handleCloseSettingModal();
       console.log('settingFormData.value????', settingFormData.value)
-      const { id: metricId } = appStore.appMetricInfo;
+      const { id: metricId } = appStore?.appMetricInfo;
       const { PPPMetric } = settingFormData.value;
       
 
