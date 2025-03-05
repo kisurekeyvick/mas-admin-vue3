@@ -444,7 +444,8 @@ export const getAnalyerChartOption = ({
                 // },
                 tag: 'special',
                 normal: {
-                    color: colorList[colorList.length - 1],
+                    // color: colorList[colorList.length - 1],
+                    color: `${colorList[index]}`,
                     label: {
                         show: true,		//开启显示
                         position: 'top',	//在上方显示
