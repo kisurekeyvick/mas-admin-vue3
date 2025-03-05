@@ -123,7 +123,7 @@
           </div>
         </div>
 
-        <DragBox
+        <!-- <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -143,7 +143,19 @@
               <IconFont type="icon-calculator" />
             </el-tooltip>
           </div>
-        </DragBox>
+        </DragBox> -->
+        <div class="fix-btn">
+          <div class="calculatorBox"
+            @click="handleShowCalculator"
+          >
+            <el-tooltip effect="dark" placement="left">
+              <template #content>
+                <span>配置公式</span>
+              </template>
+              <IconFont type="icon-calculator" />
+            </el-tooltip>
+          </div>
+        </div>
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
