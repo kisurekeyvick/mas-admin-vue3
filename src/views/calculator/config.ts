@@ -226,7 +226,9 @@ export const getFormulaYearList = async({
             yearList: [],
         }).then((res) => {
             if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-                resolve(getDefaultYearList(res.data.join(',')));
+                const metricsYears = res.data
+                const metricsYearList = (metricsYears || []).sort((x, y) => y - x).slice(0, 5);
+                resolve(getDefaultYearList(metricsYearList.join(',')));
             } else {
                 resolve(getDefaultYearList());
             }

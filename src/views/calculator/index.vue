@@ -185,7 +185,7 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch, nextTick
 } from 'vue';
 import { Search, Plus, CirclePlusFilled } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
@@ -302,7 +302,7 @@ const handleAnalyerYearSelectChange = async (event) => {
  * @function
  * @desc 切换路由，并记录历史记录
  */
-const changeRoute = () => {
+const changeRoute = (shouldRecord: boolean = true) => {
     const query = {
         yearList: yearList.value.actualValue.join(','),
         formulaId: selectedFormula.value.id
@@ -312,19 +312,21 @@ const changeRoute = () => {
       query
     });
 
-    const logItem = {
-        title: calMetricInfo.value?.appChartTitle,
-        theme: topMenuEnum.CALCULATORINDICATOR,
-        searchParams: query,
-        yearList: cloneDeep(yearList.value),
-    };
+    if (shouldRecord) {
+        const logItem = {
+            title: calMetricInfo.value?.appChartTitle,
+            theme: topMenuEnum.CALCULATORINDICATOR,
+            searchParams: query,
+            yearList: cloneDeep(yearList.value),
+        };
 
-    setTimeout(() => {
-        logHistoryStore.insertViewUrlsLog({
-            ...logItem,
-            url: window.location.href
-        });
-    }, 20);
+        setTimeout(() => {
+            logHistoryStore.insertViewUrlsLog({
+                ...logItem,
+                url: window.location.href
+            });
+        }, 20);
+    }
 }
 
 const handleMoving= () => {
@@ -465,6 +467,9 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: bo
     });
 
     yearList.value = nextYearList;
+    nextTick(() => {
+        changeRoute(false);
+    });
 
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
