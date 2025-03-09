@@ -184,7 +184,6 @@ export const useAppStore = defineStore('app', () => {
     const metricsHadDataYearsList = ref<number[]>([])
     function updateMetricsHadDataYearsList(list: number[]) {
         metricsHadDataYearsList.value = list;
-        console.log('metricsHadDataYearsList.value', metricsHadDataYearsList.value)
     }
 
     /** 缓存指标树 */

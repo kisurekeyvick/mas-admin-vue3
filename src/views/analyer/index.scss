@@ -6,6 +6,7 @@ $maxWidth: calc(100% - 96px);
 
 .analyer {
     height: 100vh;
+    overflow: hidden;
     
     &-search {
         height: 75px;
@@ -149,6 +150,12 @@ $maxWidth: calc(100% - 96px);
         align-items: center;
         justify-content: center;
         background-color: #fff;
+    }
+
+    .fix-btn {
+        position: fixed;
+        right: 24px;
+        bottom: 100px;
     }
 }
 

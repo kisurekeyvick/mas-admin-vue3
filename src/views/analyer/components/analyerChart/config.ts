@@ -338,9 +338,41 @@ export const getAnalyerChartOption = ({
         }>
     }> = [];
     
+    /** series展示line label部分 */
+    const seriesLabelShowList: {[key: string]: {
+        label: string
+        value: number | string
+        year: number
+    }} = {};
     Object.keys(optionSeriesObj).forEach(optionKey => {
+        const list = optionSeriesObj[optionKey];
+
+        list.forEach(listItem => {
+            const updateObj = {
+                label: listItem.name,
+                value: listItem.value,
+                year: Number(optionKey)
+            }
+
+            if (seriesLabelShowList[listItem.name]) {
+                if (listItem.value) {
+                    /** 如果存在值，就更新 */
+                    seriesLabelShowList[listItem.name] = updateObj;
+                }
+            } else {
+                seriesLabelShowList[listItem.name] = updateObj;
+            }
+            
+        });
+    });
+
+    Object.keys(optionSeriesObj).forEach(optionKey => {
+        const list = optionSeriesObj[optionKey];
+        const formatData = list.map(i => ({
+            ...i, year: Number(optionKey)
+        }));
         finalSeriesList.push({
-            data: optionSeriesObj[optionKey]
+            data: formatData
         });
     });
     
@@ -351,6 +383,7 @@ export const getAnalyerChartOption = ({
         hueRange: 30
     });
     
+    // console.log('seriesLabelShowList', seriesLabelShowList)
     const seriesList = finalSeriesList.map((item, index) => {
         const { data } = item;
         return {
@@ -395,19 +428,41 @@ export const getAnalyerChartOption = ({
                 ...index !== finalSeriesList.length -1 && {
                     color: `${colorList[index]}`,
                 },
-                ...index === finalSeriesList.length -1 && {
-                    tag: 'special',
-                    normal: {
-                        color: colorList[colorList.length - 1],
-                        label: {
-                            show: true,		//开启显示
-                            position: 'top',	//在上方显示
-                            textStyle: {	    //数值样式
-                                color: '#333',//color,
-                                fontWeight: 600
+                // ...index === finalSeriesList.length -1 && {
+                //     tag: 'special',
+                //     normal: {
+                //         color: colorList[colorList.length - 1],
+                //         label: {
+                //             show: true,		//开启显示
+                //             position: 'top',	//在上方显示
+                //             textStyle: {	    //数值样式
+                //                 color: '#333',//color,
+                //                 fontWeight: 600
+                //             }
+                //         }
+                //     },
+                // },
+                tag: 'special',
+                normal: {
+                    // color: colorList[colorList.length - 1],
+                    color: `${colorList[index]}`,
+                    label: {
+                        show: true,		//开启显示
+                        position: 'top',	//在上方显示
+                        textStyle: {	    //数值样式
+                            color: '#333',//color,
+                            fontWeight: 600
+                        },
+                        formatter: (params: any) => {
+                            const { name, value, data: { year } } = params;
+
+                            if (seriesLabelShowList[name].year === year) {
+                                return value;
                             }
+
+                            return '';
                         }
-                    },
+                    }
                 },
                 /** 鼠标悬浮，柱子色系改变 */
                 // emphasis: {

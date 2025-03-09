@@ -6,6 +6,7 @@ $maxWidth: calc(100% - 96px);
 
 .calculator {
     height: 100vh;
+    overflow: hidden;
 
     &-hide {
         display: none;
@@ -251,6 +252,12 @@ $maxWidth: calc(100% - 96px);
                 width: 50px;
             }
         }
+    }
+
+    .fix-btn {
+        position: fixed;
+        right: 24px;
+        bottom: 100px;
     }
 }
 

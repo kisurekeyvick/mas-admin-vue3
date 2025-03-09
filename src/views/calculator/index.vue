@@ -130,7 +130,7 @@
             </div>
         </div>
 
-        <DragBox
+        <!-- <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -139,33 +139,36 @@
           id="ANALYER-CALCULATOR"
           @moveing="handleMoving"
           @moveend="handleMoveend"
-        >
-          <div class="calculatorBox addExpress"
-            @click="handleShowCalculator"
-          >
-            <el-tooltip effect="dark" placement="top">
+        > -->
+          <div class="fix-btn">
+            <div class="calculatorBox addExpress"
+                @click="handleShowCalculator"
+            >
+                <el-tooltip effect="dark" placement="top">
+                    <template #content>
+                        <span>配置公式</span>
+                    </template>
+                    <!-- <el-icon :size="20">
+                        <Plus />
+                    </el-icon> -->
+                    <el-icon :size="45"><CirclePlusFilled /></el-icon>
+                    <!-- <el-button type="primary" :icon="Plus" circle /> -->
+                </el-tooltip>
+            </div>
+
+            <div class="calculatorBox"
+                @click="handleBackHomePage"
+            >
+                <el-tooltip effect="dark" placement="left">
                 <template #content>
-                    <span>配置公式</span>
+                    <span>返回主页</span>
                 </template>
-                <!-- <el-icon :size="20">
-                    <Plus />
-                </el-icon> -->
-                <el-icon :size="45"><CirclePlusFilled /></el-icon>
-                <!-- <el-button type="primary" :icon="Plus" circle /> -->
-            </el-tooltip>
+                <IconFont type="icon-home" />
+                </el-tooltip>
+            </div>
           </div>
 
-          <div class="calculatorBox"
-            @click="handleBackHomePage"
-          >
-            <el-tooltip effect="dark" placement="left">
-              <template #content>
-                <span>返回主页</span>
-              </template>
-              <IconFont type="icon-home" />
-            </el-tooltip>
-          </div>
-        </DragBox>
+        <!-- </DragBox> -->
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
@@ -182,7 +185,7 @@
 </template>
 <script lang="ts" setup>
 import {
-  computed, reactive, ref, watchEffect, createVNode, onMounted, watch
+  computed, reactive, ref, watchEffect, createVNode, onMounted, watch, nextTick
 } from 'vue';
 import { Search, Plus, CirclePlusFilled } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router';
@@ -210,7 +213,7 @@ import dayjs from 'dayjs';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { useLanguage } from '@/utils/i18/index.ts';
-import { calculateMetricsFormula } from './config'; 
+import { calculateMetricsFormula, getFormulaYearList } from './config'; 
 import type { IFormulaItem } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
 
@@ -299,7 +302,7 @@ const handleAnalyerYearSelectChange = async (event) => {
  * @function
  * @desc 切换路由，并记录历史记录
  */
-const changeRoute = () => {
+const changeRoute = (shouldRecord: boolean = true) => {
     const query = {
         yearList: yearList.value.actualValue.join(','),
         formulaId: selectedFormula.value.id
@@ -309,19 +312,21 @@ const changeRoute = () => {
       query
     });
 
-    const logItem = {
-        title: calMetricInfo.value?.appChartTitle,
-        theme: topMenuEnum.CALCULATORINDICATOR,
-        searchParams: query,
-        yearList: cloneDeep(yearList.value),
-    };
+    if (shouldRecord) {
+        const logItem = {
+            title: calMetricInfo.value?.appChartTitle,
+            theme: topMenuEnum.CALCULATORINDICATOR,
+            searchParams: query,
+            yearList: cloneDeep(yearList.value),
+        };
 
-    setTimeout(() => {
-        logHistoryStore.insertViewUrlsLog({
-            ...logItem,
-            url: window.location.href
-        });
-    }, 20);
+        setTimeout(() => {
+            logHistoryStore.insertViewUrlsLog({
+                ...logItem,
+                url: window.location.href
+            });
+        }, 20);
+    }
 }
 
 const handleMoving= () => {
@@ -449,8 +454,23 @@ const handleSelectFormular = async (expressionInfo: IFormulaItem, needRecord: bo
 
     const unit = expressionInfo.unit || '';
     calMetricInfo.value.appChartTitle = `${expressionInfo.formulaName}${unit ? `(${unit})`: ''}`;
-
     const { formula, formulaName, defaultDecimalPlaces } = expressionInfo;
+
+    const nextYearList = await getFormulaYearList({
+        expressionInfo: {
+            formulaName: formulaName,
+            defaultDecimalPlaces,
+            formula: formula.split(',')
+        },
+        source: getThemeSource(),
+        yearList: []
+    });
+
+    yearList.value = nextYearList;
+    nextTick(() => {
+        changeRoute(false);
+    });
+
     const metricsDataList = await calculateMetricsFormula({
         expressionInfo: {
             formulaName: formulaName,
@@ -628,6 +648,7 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
         const { yearList: yearListValue, searchParams, title } = activeViewUrlInfo;
         const { formulaId } = searchParams;
         yearList.value = yearListValue;
+        debugger
         const targetFormular = backUpformulaList.value.find(item => item.id === (formulaId || ''));
         
         if (targetFormular) {
@@ -656,8 +677,8 @@ watch(() => calculatorStore.calculatorConfig, (config) => {
     });
     searchCategory.value = searchCategoryVal;
     calMetricInfo.value = appMetricInfoVal || {};
-    yearList.value = getDefaultYearList();
-
+    // yearList.value = getDefaultYearList();
+    // debugger
     /** 更新计算器缓存 */
     calculatorStore.updateCalModalConfigByStorage({
         calModalShow: false

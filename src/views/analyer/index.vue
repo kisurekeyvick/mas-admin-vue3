@@ -86,6 +86,7 @@
               />
             </div>
             <AnalyerChart 
+              ref="AnalyerChartRef"
               useStoreName="app"
               :theme="themeInfo.theme"
               :category="searchCategory"
@@ -122,7 +123,7 @@
           </div>
         </div>
 
-        <DragBox
+        <!-- <DragBox
           :position="{ 
             right: '24px',
             bottom: '100px'
@@ -142,7 +143,19 @@
               <IconFont type="icon-calculator" />
             </el-tooltip>
           </div>
-        </DragBox>
+        </DragBox> -->
+        <div class="fix-btn">
+          <div class="calculatorBox"
+            @click="handleShowCalculator"
+          >
+            <el-tooltip effect="dark" placement="left">
+              <template #content>
+                <span>配置公式</span>
+              </template>
+              <IconFont type="icon-calculator" />
+            </el-tooltip>
+          </div>
+        </div>
 
         <template v-if="calculatorProps.show">
           <AnalyerCalculator 
@@ -215,6 +228,7 @@ const { query } = router.currentRoute.value;
 
 const AnalyerYearSelectRef = ref(null);
 const AnalyerTreeRef = ref(null);
+const AnalyerChartRef = ref(null);
 
 /** 时间范围 */
 // const dateTimeList = ref<Array<IDateTimeItem>>([]);
@@ -251,10 +265,12 @@ const canHistoryMenu = ref<boolean>(false);
 const handleSearchChange = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
+    debugger
   } else if (resData.action === 'topMenu') {
     const { menu } = resData.payload;
     /** 【重置】快速查询，选择的category */
     searchCategory.value = null;
+    debugger
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
   }
@@ -294,10 +310,17 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
  * @function
  * @desc 点击tree节点
  */
-const handleTreeSelect = (resData: any) => {
+const handleTreeSelect = async (resData: any) => {
   if (resData.action === 'search') {
+    const metricId = resData.payload?.id as string;
+    const yearListValue = await updateYearListByMetricId({
+      metricId
+    });
+
     searchCategory.value = resData.payload;
-    yearList.value = getDefaultYearList(buildYearsStr(5));
+    yearList.value = yearListValue;
+
+    // yearList.value = getDefaultYearList(buildYearsStr(5));
     canHistoryTreeNode.value = true;
   }
 }
@@ -363,7 +386,7 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-    
+    debugger
     /** 【重置】排序年份、默认接口排序 */
     chartSettingStore.updateAllSetting({
       ...chartSettingStore.chartSetting,
@@ -377,32 +400,6 @@ const handleAnalyerYearSelectChange = (event) => {
   }
 }
 
-/**
- * @function
- * @desc 年份选择发生变化
- */
-// const handleYearListChange = (event: any[]) => {
-//   if (!event) {    
-//     yearList.value = {
-//       source: event,
-//       actualValue: []
-//     };
-//   } else {
-//     yearList.value = {
-//       source: event,
-//       actualValue: event.map(item => {
-//         return dayjs(item).format('YYYY')
-//       }).map(item => Number(item))
-//     };
-//   }
-
-//   /** 【重置】排序年份、默认接口排序 */
-//   chartSettingStore.updateAllSetting({
-//     ...chartSettingStore.chartSetting,
-//     citySortByYear: undefined,
-//     citySort: 'default'
-//   });
-// }
 
 const toggleExpandTree = () => {
   analyerTreeVisible.value = !analyerTreeVisible.value
@@ -415,30 +412,6 @@ const toggleExpandTree = () => {
 const handleHideAnalyerTree = () => {
   // analyerTreeVisible.value = false;
 }
-
-/**
- * @function
- * @desc 年份发生变化
- */
-// const handleYearChange = (data: any) => {
-//   const { action, payload } = data;
-//   dateTimeList.value = payload.dateTimeList;
-//   console.log('payload.dateTimeList', payload.dateTimeList)
-
-//   //@ts-ignore
-//   formatRangeTimeList.value = Array.from(new Set(payload.dateTimeList.reduce((pre, cur) => {
-//     if (typeof cur === 'string') {
-//       pre.push(Number(cur));
-//     } else if (Array.isArray(cur)) {
-//       const [start, end] = cur;
-//       for (let i = Number(start); i <= Number(end); i++) {
-//         pre.push(i);
-//       }
-//     }
-
-//     return pre;
-//   }, []))).sort((x: number, y: number) => x -y);
-// }
 
 const handleAskSelectTime = (msg = '只有选择了时间，才能前往设置') => {
   ElMessageBox.confirm(msg, '提示', {
@@ -564,26 +537,49 @@ watch(() =>appStore.themeInfo, (info) => {
 
 /**
  * @function
- * @desc 初始化页面状态
+ * @desc 基于metricID 更新出数据的年份
  */
-const initPageStatus = () => {
-  const { categoryId, metricId, theme, yearList: yearListValue } = query;
-  const searchCategoryValue = { categoryId, metricId, id: metricId };
+const updateYearListByMetricId = async ({
+  metricId, yearList
+}: { metricId?: string; yearList?: string }) => {
 
-  yearList.value = getDefaultYearList(yearListValue as string);
-  const theTheme = getTopMenuByTitle(theme);
-  searchCategory.value = { ...searchCategoryValue };
-  appStore.updateThemeInfo(theTheme.key);
-  appStore.updateSelectedTreeNodeInfo({
-    firstCategoryNode: null,
-    secondCategoryNode:null,
-    indicator: cloneDeep(searchCategoryValue),
-    action: 'URLSEARCH'
-  });
+  if (metricId) {
+    const metricsYears = await apis.getlistMetricsYears({ metricId });
+    const metricsYearList = (metricsYears.data || []).sort((x, y) => y - x).slice(0, 5);
+    return getDefaultYearList(metricsYearList.join(','));
+  } else if (yearList) {
+    return getDefaultYearList(yearList as string);
+  } else {
+    return getDefaultYearList(buildYearsStr(5));
+  }
 }
 
+/**
+ * @function
+ * @desc 初始化页面状态
+ */
+// const initPageStatus = async () => {
+//   const { categoryId, metricId, theme, yearList: yearListValue } = query;
+//   const searchCategoryValue = { categoryId, metricId, id: metricId };
+//   yearList.value = await updateYearListByMetricId({
+//     metricId: metricId as string,
+//     yearList: yearListValue as string
+//   });
+
+//   const theTheme = getTopMenuByTitle(theme);
+//   searchCategory.value = { ...searchCategoryValue };
+//   appStore.updateThemeInfo(theTheme.key);
+//   appStore.updateSelectedTreeNodeInfo({
+//     firstCategoryNode: null,
+//     secondCategoryNode:null,
+//     indicator: cloneDeep(searchCategoryValue),
+//     action: 'URLSEARCH'
+//   });
+// }
+
 onMounted(() => {
-  initPageStatus();
+  AnalyerChartRef?.value?.initChartData();
+  // initPageStatus();
   loadPPPMetrics();
 });
 </script>
