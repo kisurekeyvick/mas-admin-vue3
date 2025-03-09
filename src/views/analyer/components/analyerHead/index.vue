@@ -77,17 +77,13 @@
                                     </span>
                                     <span 
                                         class="searchItem-keyword"
-                                        v-html="searchItem.highLightMetricName" 
+                                        v-html="searchItem.highLightContent" 
                                     />
 
                                     <span class="searchItem-brief"
                                     >
                                         {{ searchItem.categoryName || '' }}
                                     </span>
-                                    
-                                    <!-- <span class="searchItem-keyword" v-html="searchItem.highLightMetricName">
-                                        {{ searchItem.metricName }}
-                                    </span> -->
                                 </div>
                             </el-tooltip>
                         </template>
@@ -293,7 +289,7 @@ const handleInputChange = (event: any) => {
 
     apis.fastSearch({
         limit: 15,
-        metricName: value,
+        keyword: value,
         source: appStore.themeInfo.theme
     }).then((res: any) => {
         if (res.code === 0) {
