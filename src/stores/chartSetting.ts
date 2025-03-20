@@ -7,6 +7,25 @@ import type { IChartSetting } from '@/views/analyer/components/analyerSetting/co
 
 /**
  * @function
+ * @desc 判断角色是否为 mas_internal
+ * @returns 
+ */
+export const isMasInternalInRoles = () => {
+    const useInfo = localStorage.get(StorageListEnum.USERINFO);
+    if (useInfo?.value) {
+        const { roles } = useInfo.value;
+        if (Array.isArray(roles) && roles.includes('mas_internal')) {
+            return true;
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    }
+}
+
+/**
+ * @function
  * @desc 获取设置的数据
  * @returns 
  */

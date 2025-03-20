@@ -186,7 +186,7 @@ import AnalyerCalculator from '@/views/analyer/components/analyerCalculator/inde
 import AnalyerTour from '@/views/analyer/components/analyerTour/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
-import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useChartSettingStore, isMasInternalInRoles } from '@/stores/chartSetting.ts';
 import { useLogHistoryStore } from '@/stores/logHistory.ts';
 import type { IThemeInfo } from '@/stores/app.ts';
 import apis from '@/api';
@@ -265,12 +265,10 @@ const canHistoryMenu = ref<boolean>(false);
 const handleSearchChange = (resData: any) => {
   if (resData.action === 'search') {
     searchCategory.value = resData.payload;
-    debugger
   } else if (resData.action === 'topMenu') {
     const { menu } = resData.payload;
     /** 【重置】快速查询，选择的category */
     searchCategory.value = null;
-    debugger
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
   }
@@ -386,12 +384,12 @@ const handleAnalyerYearSelectChange = (event) => {
       source: payload.source,
       actualValue: payload.actualValue
     };
-    debugger
+
     /** 【重置】排序年份、默认接口排序 */
     chartSettingStore.updateAllSetting({
       ...chartSettingStore.chartSetting,
       citySortByYear: undefined,
-      citySort: 'default'
+      citySort: isMasInternalInRoles() ? 'default' : 'highToLow'
     });
 
     if (yearList.value.actualValue.length > 0) {

@@ -84,7 +84,7 @@ import type { ISearchItem } from '@/views/analyer/components/analyerHead/config'
 import { chatViewTypeEnum } from '@/views/analyer/components/analyerSetting/config.ts';
 import type { IChartLineConfig } from '@/views/analyer/components/analyerSetting/config.ts';
 import { useAppStore } from '@/stores/app.ts';
-import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useChartSettingStore, isMasInternalInRoles } from '@/stores/chartSetting.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
 import { LoadingOutlined } from '@ant-design/icons-vue';
@@ -392,7 +392,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
   return new Promise((resolve) => {
     const metricId = props?.category?.id;
     loadlistMetricsYears(metricId);
-    debugger
+
     apis.getMscTableListData({
         metricId,
         yearList: buildYearList({
@@ -655,7 +655,7 @@ const loadData = async () => {
   chartSettingStore.updateAllSettingByLocalStorage({
     ...chartSettingStore.chartSetting,
     citySortByYear: undefined,
-    citySort: 'default'
+    citySort: isMasInternalInRoles() ? 'default': 'highToLow'
   });
   
   return new Promise((resolve, reject) => {

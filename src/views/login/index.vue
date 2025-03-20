@@ -121,6 +121,7 @@ import type { ILoginFormState } from '@/views/login/config';
 import { useLanguage, usePicture } from '@/utils/i18/index.ts';
 import { UserOutlined, LockOutlined, EditOutlined } from '@ant-design/icons-vue';
 import { omit } from 'lodash';
+import { getLoginUserInfo } from '@/views/login/config';
 
 const { useForm } = Form;
 const router = useRouter();
@@ -204,31 +205,30 @@ const rulesRef = reactive({
 
 const { validate, validateInfos } = useForm(formState, rulesRef);
 
-console.log('OK')
-
 /**
  * @function
  * @desc 获取用户信息
  */
-const getLoginUserInfo = () => {
-    return new Promise((resolve) => {
-        apis.getLoginUserInfo().then((res: any) => {
-            if (res.code === 0) {
-                const { user, roles } = res.data;
-                const isAdmin = (roles as string[]).some(i => i.includes('admin'));
-                localStorage.set(StorageListEnum.USERINFO, {
-                    ...user,
-                    username: user.nickname,
-                    isAdmin
-                });
+// const getLoginUserInfo = () => {
+//     return new Promise((resolve) => {
+//         apis.getLoginUserInfo().then((res: any) => {
+//             if (res.code === 0) {
+//                 const { user, roles } = res.data;
+//                 const isAdmin = (roles as string[]).some(i => i.includes('admin'));
+//                 localStorage.set(StorageListEnum.USERINFO, {
+//                     ...user,
+//                     username: user.nickname,
+//                     isAdmin,
+//                     roles
+//                 });
 
-                appStore.updateIsAppAdmin(isAdmin);
+//                 appStore.updateIsAppAdmin(isAdmin);
 
-                resolve('');
-            }
-        });
-    });
-}
+//                 resolve('');
+//             }
+//         });
+//     });
+// }
 
 /**
  * @function
@@ -253,7 +253,7 @@ const onSubmit = () => {
                 //     username: nick_name,
                 //     userId: user_id
                 // });
-                await getLoginUserInfo();
+                await getLoginUserInfo(appStore);
                 
                 /** 登陆成功之后，进行跳转页面 */
                 loginAfterSkpi(router);

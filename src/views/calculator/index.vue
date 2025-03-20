@@ -648,7 +648,7 @@ watch(() => logHistoryStore.activeViewUrlInfo, (activeViewUrlInfo) => {
         const { yearList: yearListValue, searchParams, title } = activeViewUrlInfo;
         const { formulaId } = searchParams;
         yearList.value = yearListValue;
-        debugger
+
         const targetFormular = backUpformulaList.value.find(item => item.id === (formulaId || ''));
         
         if (targetFormular) {

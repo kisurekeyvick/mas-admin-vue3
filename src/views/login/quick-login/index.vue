@@ -32,6 +32,7 @@ import { useAppStore } from '@/stores/app.ts';
 import { loginAfterSkpi } from '@/utils/common';
 import type { ILoginFormState } from '@/views/login/config';
 import { UserOutlined, LockOutlined, EditOutlined } from '@ant-design/icons-vue';
+import { getLoginUserInfo } from '@/views/login/config';
 
 const router = useRouter();
 const appStore = useAppStore();
@@ -72,14 +73,16 @@ const getQuerys = (e: string) => {
   if (token) {
     apis.loginByProbaseToken({
       pb_token: token
-    }).then((res: any) => {
+    }).then(async (res: any) => {
       if (res.code === 0) {
         const { jwt_token, nick_name, user_id } = res.data;
         localStorage.set(StorageListEnum.TOKEN, jwt_token);
-        localStorage.set(StorageListEnum.USERINFO, {
-          username: nick_name,
-          userId: user_id
-        });
+        // localStorage.set(StorageListEnum.USERINFO, {
+        //   username: nick_name,
+        //   userId: user_id
+        // });
+
+        await getLoginUserInfo(appStore);
         
         if (nextPage === 'admin') {
           router.push({ path: '/admin/dashboard' });

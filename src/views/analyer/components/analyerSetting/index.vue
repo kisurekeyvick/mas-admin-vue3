@@ -59,7 +59,7 @@
               <!-- 只有管理员才有权限对城市进行排序，普通用户是无法排序的 -->
               <template v-if="appStore.isAppAdmin">
                 <!-- <el-divider content-position="left">城市</el-divider> -->
-                <el-form-item label="排序:">
+                <el-form-item label="排序:" v-if="isMasInternal">
                   <el-radio-group 
                     v-model="settingFormData.citySort"
                     @change="handleCitySortChange"
@@ -315,7 +315,7 @@ import CitySelect from '@/components/citySelect/index.vue';
 import { useAppStore } from '@/stores/app.ts';
 import { useCalculatorStore } from '@/stores/calculator.ts';
 import { useTourStore, tourRefKeyEnum } from '@/stores/tour.ts';
-import { useChartSettingStore } from '@/stores/chartSetting.ts';
+import { useChartSettingStore, isMasInternalInRoles } from '@/stores/chartSetting.ts';
 import { generateRandomRGB } from '@/utils/common/index.ts';
 import { Modal } from 'ant-design-vue';
 import { topMenuEnum } from '@/views/analyer/components/analyerHead/config';
@@ -357,6 +357,9 @@ const validYears = ref<number[]>([])
 const yearOptions = ref<Array<{
   value: string; label: string
 }>>([]);
+
+/** 是否为mas_internal角色 */
+const isMasInternal = ref<boolean>(isMasInternalInRoles());
 
 /** Store数据 */
 const appStore = useAppStore();

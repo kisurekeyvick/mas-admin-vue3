@@ -1,4 +1,7 @@
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config.ts';
+import { StorageListEnum } from '@/utils/enums/storage';
+import { localStorage } from '@/utils/storage/index';
+import { isMasInternalInRoles } from '@/stores/chartSetting.ts';
 
 export const enum chatViewTypeEnum {
     TABLE = 'TABLE',
@@ -88,8 +91,10 @@ export const getChartLineOption = (): IAssistConfig[] => ([
  * @returns 
  */
 export const getDefaultSetting = ():IChartSetting => {
+    const citySort: 'default' | 'highToLow' = isMasInternalInRoles() ? 'default' : 'highToLow';
+
     return {
-        citySort: 'default',
+        citySort,
         chartLineValue: [],
         chartLineConfigList: [],
         cityList: [],
