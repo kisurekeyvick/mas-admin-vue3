@@ -181,9 +181,23 @@ export const formatMetricsData = (resData: IMetricsData[]): {
     elTableData: any[]
     chartData: IChartDataItem[]
 } => {
+    // 带圈数字（支持 1-20）
+    const circledNumbers = [
+        "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩",
+        "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"
+    ];
+
     const columns: Array<ITableColumn> = [];
-    const dataSource: ITableDataItem[] = resData.map(item => {
-        const { yearDataList, entityName } = item;
+
+    // 遍历 resData 并修改 entityName
+    const dataSource: ITableDataItem[] = resData.map((item, index) => {
+        let { yearDataList, entityName } = item;
+
+        // 如果 entityName 为 "#"开头，替换为带圈数字
+        if (entityName.startsWith("#") ) {
+            entityName = circledNumbers[index] || `(${index + 1})`; // 超过20后用普通数字
+        }
+
         const yearList = yearDataList.map(i => ({
             label: String(i.year),
             value: i['useValue'] || i['decimal_value']
@@ -199,7 +213,7 @@ export const formatMetricsData = (resData: IMetricsData[]): {
             Object.assign(dataItem, {
                 [year]: useValue || decimal_value
             });
-        })
+        });
 
         return dataItem;
     });
@@ -241,7 +255,8 @@ export const formatMetricsData = (resData: IMetricsData[]): {
         }),
         chartData: dataSource
     };
-}
+};
+
 
 export interface IYearLegendItem {
     color: string

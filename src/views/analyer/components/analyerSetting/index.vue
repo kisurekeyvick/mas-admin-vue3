@@ -75,6 +75,7 @@
                       v-model="settingFormData.citySortByYear"
                       clearable
                       placeholder="请选择要排序的年份"
+                      @change="handleCitySortYearChange"
                     >
                       <el-option
                         v-for="item in yearOptions"
@@ -451,6 +452,18 @@ const handleCitySortChange = (event: string) => {
   } else {
     settingFormData.value.citySortByYear = '';
   }
+}
+
+
+/**
+ * @function
+ * @desc 用户选择的排序年份发生了变化
+ */
+ const handleCitySortYearChange = (event: string) => {
+
+  // settingFormData.value.citySortByYear
+  // updateFormDataCityList();
+
 }
 
 /**
