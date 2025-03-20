@@ -344,6 +344,15 @@ export const getAnalyerChartOption = ({
         return `${nValue[nKey] || ''}${item.cityName}`;
     });
 
+    /** 设置xAxis文字大小 */
+    const maxlength = [...finalXAxisData].reduce((pre, cur) => {
+        if (cur.length > pre) {
+            pre = cur.length; 
+        }
+        return pre;
+    }, 0);
+    const xAxisFontsize = maxlength > 6 ? 10 : 15;
+
     /**
      * @desc 最终图表需要的yAxis数据结构
      */
@@ -575,7 +584,11 @@ export const getAnalyerChartOption = ({
             xAxis: [
                 {
                     type: 'category',
-                    axisLabel: { interval: 0, fontSize: 10 },
+                    axisLabel: { 
+                        interval: 0, 
+                        fontSize: xAxisFontsize,
+                        fontFamily: 'Microsoft YaHei',
+                    },
                     data: finalXAxisData,
                     splitLine: { show: false },
                 }
@@ -626,8 +639,9 @@ export const getAnalyerChartOption = ({
                     padding: [0, 0, 5, 0],
                     textStyle: {
                         color: '#6e7079',
+                        fontFamily: 'Microsoft YaHei',
                         fontWeight: 'normal',
-                        fontSize: 14
+                        fontSize: 16
                     },
                 },
                 series: seriesList,
