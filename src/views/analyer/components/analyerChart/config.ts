@@ -171,6 +171,8 @@ export const buildYearList = ({
     return actualValue;
 }
 
+
+
 /**
  * @function
  * @desc format Metrics数据，契合table Data和chart Data
@@ -181,11 +183,19 @@ export const formatMetricsData = (resData: IMetricsData[]): {
     elTableData: any[]
     chartData: IChartDataItem[]
 } => {
-    // 带圈数字（支持 1-20）
-    const circledNumbers = [
-        "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩",
-        "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"
-    ];
+    // 生成字母编号（AA, AB, ..., AZ, BA, BB, ..., ZZ）
+    const generateLetterPairs = (count: number): string[] => {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const result: string[] = [];
+        for (let i = 0; result.length < count; i++) {
+            const first = letters[Math.floor(i / 26) % 26];
+            const second = letters[i % 26];
+            result.push(first + second);
+        }
+        return result;
+    };
+
+    const letterPairs = generateLetterPairs(resData.length);
 
     const columns: Array<ITableColumn> = [];
 
@@ -193,9 +203,9 @@ export const formatMetricsData = (resData: IMetricsData[]): {
     const dataSource: ITableDataItem[] = resData.map((item, index) => {
         let { yearDataList, entityName } = item;
 
-        // 如果 entityName 为 "#"开头，替换为带圈数字
-        if (entityName.startsWith("#") ) {
-            entityName = circledNumbers[index] || `(${index + 1})`; // 超过20后用普通数字
+        // 如果 entityName 为 "#"开头，替换为字母编号
+        if (entityName.startsWith("#")) {
+            entityName = letterPairs[index] || `(${index + 1})`;
         }
 
         const yearList = yearDataList.map(i => ({
@@ -205,7 +215,6 @@ export const formatMetricsData = (resData: IMetricsData[]): {
         const dataItem = {
             cityName: entityName,
             yearList,
-            // info: cloneDeep(item)
         };
 
         yearDataList.forEach(yearDataItem => {
@@ -245,17 +254,19 @@ export const formatMetricsData = (resData: IMetricsData[]): {
         }
     });
 
-    /** table colums配置 */
-    const elTableColumns = columns; //.reverse();
+    /** table columns配置 */
+    const elTableColumns = columns;
 
     return {
         elTableColumns,
         elTableData: dataSource.map(item => {
-            return omit(item, ['yearList'])
+            return omit(item, ['yearList']);
         }),
         chartData: dataSource
     };
 };
+
+
 
 
 export interface IYearLegendItem {

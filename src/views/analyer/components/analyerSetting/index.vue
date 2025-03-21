@@ -111,7 +111,7 @@
                   </template>
                 </template>
 
-                <el-form-item label="城市选择:">
+                <el-form-item label="城市选择:" v-if="isMasInternal">
                   <CitySelect 
                     :theme="props.theme"
                     :cityList="settingFormData.cityList"

@@ -1,7 +1,7 @@
 import ZH_PRO from '@/utils/i18/zh_pro.json';
 import ZH_DEV from '@/utils/i18/zh_dev.json';
-import LunxunLogo from '@/assets/images/common/logo.png';
-import STLogo from '@/assets/images/common/stLogo.png';
+import LunxunLogo from '@/assets/images/common/logo_matrix.png';
+import STLogo from '@/assets/images/common/logo_matrix.png';
 
 /**
  * @function
