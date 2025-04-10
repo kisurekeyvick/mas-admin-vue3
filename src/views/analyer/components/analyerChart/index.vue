@@ -1,9 +1,6 @@
 <template>
-  <div 
-    class="analyer-ChartControl"
-    :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
-    ref="tourChartOperationRef"
-  >
+  <div class="analyer-ChartControl" :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
+    ref="tourChartOperationRef">
     <template v-if="spinning">
       <a-skeleton active />
       <a-skeleton active />
@@ -21,20 +18,16 @@
               {{ legend.year }}
           </span> -->
           <div class="chart-legend_item">
-            <span class="legend-item_block" 
-              :style="{'background': legend.color}"
-            />
+            <span class="legend-item_block" :style="{'background': legend.color}" />
             <span class="legend-item_title">{{ legend.year }}</span>
           </div>
         </template>
       </div>
 
-      <div id="analyerChart" 
-          :style="{
+      <div id="analyerChart" :style="{
               height: 'calc(100vh - 220px)',
               width: '100%'
-          }"
-      />
+          }" />
 
       <template v-if="chartDataRef.length === 0">
         <div class="chart-noData">
@@ -43,25 +36,17 @@
       </template>
     </template>
     <template v-else-if="useStore().appChatViewType === chatViewTypeEnum.TABLE && !spinning">
-      <el-table
-        :data="elTableDataRef"
-        style="width: 100%" 
-        :height="'calc(100vh - 270px)'"
-        :pagination="false"
-      > 
+      <div class="export-btn" style="margin-bottom: 10px;">
+        <el-button type="primary" @click="exportTableToExcel">导出Excel</el-button>
+      </div>
+
+      <el-table :data="elTableDataRef" style="width: 100%" :height="'calc(100vh - 270px)'" :pagination="false">
         <template v-for="col in elTableColumnsRef" :key="col.prop">
           <template v-if="col.fixed">
-            <el-table-column
-              :prop="col.prop"
-              :label="col.label"
-              :fixed="col.fixed"
-            />
+            <el-table-column :prop="col.prop" :label="col.label" :fixed="col.fixed" />
           </template>
           <template v-else>
-            <el-table-column
-              :prop="col.prop"
-              :label="col.label"
-            />
+            <el-table-column :prop="col.prop" :label="col.label" />
           </template>
         </template>
       </el-table>
@@ -99,6 +84,9 @@ import type { ITableColumn, IChartDataItem, IMetricsData, IYearLegendItem, ILoca
 import dayjs from 'dayjs';
 import { cloneDeep } from 'lodash-es';
 import type { IMetricInfo } from '@/stores/app.ts';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+
 
 /** emit事件 */
 const emit = defineEmits(['needTime', 'loadDataComplete']);
@@ -494,6 +482,47 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     /** 更新图表 */
     viewTypeChangeForChartOrTable();
 }
+
+
+// 导出Excel的方法
+const exportTableToExcel = () => {
+  // 获取table数据和列定义
+  const columns = elTableColumnsRef.value;
+  const data = elTableDataRef.value;
+
+  // 找到城市列
+  const cityColIndex = columns.findIndex(col => ['cityName'].includes(col.prop));
+  if (cityColIndex > -1) {
+    // 将城市列移至第一列
+    const [cityColumn] = columns.splice(cityColIndex, 1);
+    columns.unshift(cityColumn);
+  }
+
+  // 生成Excel的header
+  const header = columns.map(col => col.label);
+
+  // 生成数据
+  const rows = data.map(row => columns.map(col => row[col.prop]));
+
+  // 合并header与数据
+  const worksheetData = [header, ...rows];
+
+  // 创建worksheet和workbook
+  const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+  // 生成Excel文件
+  const excelBuffer = XLSX.write(workbook, {
+    bookType: 'xlsx',
+    type: 'array'
+  });
+
+  // 下载Excel文件
+  const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+  saveAs(blob, `数据导出${dayjs().format('YYYY-MM-DD-HH-mm-ss')}.xlsx`);
+};
+
 
 const debounceReloadData = debounce(() => {
   loadData().then(() => {
