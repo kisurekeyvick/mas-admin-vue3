@@ -599,6 +599,7 @@ export const getAnalyerChartOption = ({
                         interval: 0, 
                         fontSize: xAxisFontsize,
                         fontFamily: 'Microsoft YaHei',
+                        rotate: 90,
                     },
                     data: finalXAxisData,
                     splitLine: { show: false },
