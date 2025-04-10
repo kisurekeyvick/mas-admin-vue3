@@ -636,19 +636,19 @@ watch(() => appStore.themeInfo, (value) => {
 watch(() => [props.rangeTime, props.category], () => {
   if (props.rangeTime.length === 0) {
     emit('needTime')
-    // ElMessage({
-    //     message: '只有选择了时间，才能加载相关图表数据',
-    //     type: 'warning',
-    // });
     return;
   }
 
+  initChartConfigData();
+
   if (props.useStoreName === 'app') {
-    console.log('==========================')
-    initChartConfigData();
     debounceReloadData();
+  } else if (props.useStoreName === 'calculator') {
+    // 在calculator模式下，调用calculator模式专用的数据加载逻辑
+    debounceCalculatorReloadData();
   }
 });
+
 
 /**
  * @function
