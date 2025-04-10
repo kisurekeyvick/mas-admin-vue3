@@ -437,18 +437,26 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
     }
 
     if (typeof tofixNum === 'number' && !useOriginFixNum) {
-      /** 启用自定义精度 */
-      await dataConvertPipe.pipe((nextRenderData) => {
-        return nextRenderData.map(item => {
-          return {
-            ...item,
-            yearDataList: item.yearDataList.map(year => ({
-              ...year, useValue: Number(year['decimal_value']).toFixed(tofixNum)
-            }))
-          }
-        });
-      });
-    }
+  /** 启用自定义精度 */
+  await dataConvertPipe.pipe((nextRenderData) => {
+    return nextRenderData.map(item => ({
+      ...item,
+      yearDataList: item.yearDataList.map(year => {
+        const originalValue = year.decimal_value;
+        // 检查原始数据是否为数字
+        const formattedValue =
+          originalValue !== null && originalValue !== undefined && originalValue !== ''
+            ? Number(originalValue).toFixed(tofixNum)
+            : '';
+        return {
+          ...year,
+          useValue: formattedValue,
+        };
+      }),
+    }));
+  });
+}
+
 
     if (citySort === 'default') {
       
