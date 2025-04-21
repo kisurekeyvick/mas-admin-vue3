@@ -1,11 +1,15 @@
 <template>
-  <div class="analyer-ChartControl" :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
-    ref="tourChartOperationRef">
-    <template v-if="spinning">
+  <div 
+    class="analyer-ChartControl" 
+    :class="[treeVisible ? 'shrink' : 'expand', props.theme]"
+    v-loading="spinning"
+    ref="tourChartOperationRef"
+  >
+    <!-- <template v-if="spinning">
       <a-skeleton active />
       <a-skeleton active />
       <a-skeleton active />
-    </template>
+    </template> -->
 
     <template v-if="useStore().appChatViewType === chatViewTypeEnum.CHART && !spinning">
       <div class="chart-legend">
@@ -29,7 +33,8 @@
               width: '100%'
           }" />
 
-      <template v-if="chartDataRef.length === 0">
+      <template v-if="isNoData">
+        <!-- v-if="chartDataRef.length === 0" -->
         <div class="chart-noData">
           <el-empty :image-size="200" />
         </div>
@@ -129,6 +134,7 @@ const indicator = h(LoadingOutlined, {
   },
 });
 const spinning = ref<boolean>(false);
+const isNoData = ref<boolean>(false);
 
 /** table数据 */
 const elTableColumnsRef = ref<ITableColumn[]>([]);
@@ -486,6 +492,7 @@ const loadPPPListMultiMetricsData = (PPPMetric: string): Promise<IMetricsData[]>
 
     /** 图表数据结构 */
     chartDataRef.value = chartData;
+    isNoData.value = chartDataRef.value.length <=0;
 
     /** 更新图表 */
     viewTypeChangeForChartOrTable();
@@ -590,6 +597,7 @@ const forceReRender = (nextRenderData: IMetricsData[], metricInfo: IMetricInfo |
 
   /** 图表数据结构 */
   chartDataRef.value = chartData;
+  isNoData.value = chartDataRef.value.length <=0;
 
   /** 更新图表 */
   viewTypeChangeForChartOrTable();
@@ -603,6 +611,10 @@ const forceReRender = (nextRenderData: IMetricsData[], metricInfo: IMetricInfo |
  watch(() => useStore().appChatViewType, (value) => {
   viewTypeChangeForChartOrTable();
 });
+
+watch(() => appStore.chartLoadingByIndicatorTree, (nextState) => {
+  spinning.value = nextState.loading;
+})
 
 // watch(() => appStore.themeInfo, (value) => {
 //   if (appStore.appChatViewType === chatViewTypeEnum.CHART) {
@@ -745,6 +757,7 @@ const loadData = async () => {
 
           /** 图表数据结构 */
           chartDataRef.value = chartData;
+          isNoData.value = chartDataRef.value.length <=0;
 
           /** 更新图表 */
           viewTypeChangeForChartOrTable();

@@ -376,6 +376,10 @@ const handleSelectIndicator = ({
     indicator: cloneDeep(indicator)
   });
 
+  appStore.updateChartLoadingByIndicatorTree({
+    loading: true
+  });
+
   indicator.select = true;
 
   emit('change', {

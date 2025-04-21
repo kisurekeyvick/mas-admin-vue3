@@ -224,7 +224,12 @@ export const useAppStore = defineStore('app', () => {
         appNavitageQueryInfo.value = queryInfo;
     }
 
-    
+    const chartLoadingByIndicatorTree = ref<{ loading: boolean }>({
+        loading: false
+    });
+    function updateChartLoadingByIndicatorTree(nextState: { loading: boolean }) {
+        chartLoadingByIndicatorTree.value = nextState
+    }
 
     return {
         wikiToken,
@@ -252,6 +257,8 @@ export const useAppStore = defineStore('app', () => {
         appRightTreeSelectNode,
         appUpdateRightTreeSelectNode,
         appNavitageQueryInfo,
-        appUpdateNavitageQueryInfo
+        appUpdateNavitageQueryInfo,
+        chartLoadingByIndicatorTree,
+        updateChartLoadingByIndicatorTree
     }
 })
