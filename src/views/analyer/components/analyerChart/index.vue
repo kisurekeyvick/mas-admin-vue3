@@ -657,7 +657,7 @@ watch(() => [props.rangeTime, props.category], () => {
     debounceReloadData();
   } else if (props.useStoreName === 'calculator') {
     // 在calculator模式下，调用calculator模式专用的数据加载逻辑
-    debounceCalculatorReloadData();
+    // debounceCalculatorReloadData();
   }
 });
 
