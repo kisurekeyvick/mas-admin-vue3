@@ -50,7 +50,7 @@ export const buildYearsStr = (count: number = 5): string => {
 
 export const skipToWikiById = (wikiId: string) => {
     const token = getToken();
-    const directUrl = `${window.location.origin}/wiki/#/front/wikiDetail?wikiId=${wikiId}`;
+    const directUrl = `${window.location.origin}/wiki/#/frontVT?topMenu=wiki&wikiId=${wikiId}`;
     const url = `${window.location.origin}/wiki/#/quickLogin?token=${token}&directUrl=${encodeURI(directUrl)}`;
     window.open(url);
   }
