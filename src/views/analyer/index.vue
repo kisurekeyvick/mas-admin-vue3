@@ -62,8 +62,7 @@
                       ({{ chartSettingStore?.chartSetting?.PPPMetricName || '' }})
                     </span>
                     
-
-                    <template v-if="appStore?.appMetricInfo?.appChartTitle">
+                    <template v-if="appStore?.appMetricInfo?.appChartTitle && appStore?.appMetricInfo?.relatedTermName">
                       <el-tooltip effect="dark" placement="top">
                         <template #content>
                           <span>关联词条查询{{ '：' + appStore?.appMetricInfo?.relatedTermName }}</span>
