@@ -66,7 +66,7 @@
                     <template v-if="appStore?.appMetricInfo?.appChartTitle">
                       <el-tooltip effect="dark" placement="top">
                         <template #content>
-                          <span>词条查询</span>
+                          <span>关联词条查询{{ '：' + appStore?.appMetricInfo?.relatedTermName }}</span>
                         </template>
                         <span class="appChartTitle-txt_link" @click="handleWikiSearch">
                           <el-icon><Connection /></el-icon>
@@ -195,7 +195,7 @@ import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect
 import type { IPPPMetricListItem } from '@/views/analyer/components/analyerSetting/config.ts';
 import dayjs from 'dayjs';
 import { usePicture, useLanguage } from '@/utils/i18/index.ts';
-import { buildYearsValue, getDefaultYearList, buildYearsStr } from './config';
+import { buildYearsValue, getDefaultYearList, buildYearsStr, skipToWikiById } from './config';
 import type { IYearList } from './config';
 import { cloneDeep, debounce } from 'lodash-es';
 
@@ -501,7 +501,8 @@ const handleCloseCalculator = () => {
  * @desc 词条查询
  */
 const handleWikiSearch = () => {
-
+  const { relatedTermId } = appStore?.appMetricInfo;
+  skipToWikiById(relatedTermId);
 }
 
 /**

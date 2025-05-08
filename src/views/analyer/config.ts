@@ -1,5 +1,6 @@
 import dayjs from "dayjs"
 import type { IDateTimeItem } from '@/views/analyer/components/analyerYearSelect/config.ts';
+import { getToken } from '@/utils/http/index';
 
 /**
  * @function
@@ -46,3 +47,10 @@ export const buildYearsStr = (count: number = 5): string => {
 
     return yearList.join(',');
 }
+
+export const skipToWikiById = (wikiId: string) => {
+    const token = getToken();
+    const directUrl = `${window.location.origin}/wiki/#/front/wikiDetail?wikiId=${wikiId}`;
+    const url = `${window.location.origin}/wiki/#/quickLogin?token=${token}&directUrl=${encodeURI(directUrl)}`;
+    window.open(url);
+  }
