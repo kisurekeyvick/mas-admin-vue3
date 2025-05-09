@@ -60,6 +60,11 @@ const getQuerys = (e: string) => {
     return t
 }
 
+const getDirectUrl = () => {
+  const [_, directUrl] = window.location.href.split('directUrl=');
+  return directUrl;
+}
+
 /**
  * @function
  * @desc 更新token
@@ -69,7 +74,7 @@ const getQuerys = (e: string) => {
     [key: string]: any
   } = getQuerys(window.location.href);
   const { token, nextPage } = searchParams;
-
+  const directUrl = getDirectUrl();
   if (token) {
     apis.loginByProbaseToken({
       pb_token: token
@@ -84,6 +89,13 @@ const getQuerys = (e: string) => {
 
         await getLoginUserInfo(appStore);
         
+        if (directUrl) {
+          setTimeout(() => {
+            window.location.href = directUrl;
+          }, 50);
+          return;
+        }
+
         if (nextPage === 'admin') {
           router.push({ path: '/admin/dashboard' });
         } else {

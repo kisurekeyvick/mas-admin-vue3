@@ -106,7 +106,7 @@ watch(() => appStore.themeInfo, (info) => {
 }, { immediate: true });
 
 onBeforeMount(() => {
-  quickLogin();
+  // quickLogin();
 });
 </script>
 
