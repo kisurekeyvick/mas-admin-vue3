@@ -69,23 +69,15 @@ const getDirectUrl = () => {
  * @function
  * @desc 更新token
  */
- const updateToken = () => {
+ const updateToken = async () => {
   const searchParams: {
     [key: string]: any
   } = getQuerys(window.location.href);
   const { token, nextPage } = searchParams;
   const directUrl = getDirectUrl();
   if (token) {
-    apis.loginByProbaseToken({
-      pb_token: token
-    }).then(async (res: any) => {
-      if (res.code === 0) {
-        const { jwt_token, nick_name, user_id } = res.data;
-        localStorage.set(StorageListEnum.TOKEN, jwt_token);
-        // localStorage.set(StorageListEnum.USERINFO, {
-        //   username: nick_name,
-        //   userId: user_id
-        // });
+        localStorage.set(StorageListEnum.TOKEN, token);
+  
 
         await getLoginUserInfo(appStore);
         
@@ -101,12 +93,6 @@ const getDirectUrl = () => {
         } else {
           router.push({ path: '/frontV2' });
         }
-      } else {
-        router.push({ path: '/' });
-      }
-    }).catch((err) => {
-      router.push({ path: '/' });
-    });
   } else {
     router.push({ path: '/' });
   }

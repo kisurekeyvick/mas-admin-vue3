@@ -362,7 +362,7 @@ export const getAnalyerChartOption = ({
         }
         return pre;
     }, 0);
-    const xAxisFontsize = maxlength > 6 ? 10 : 15;
+    const xAxisFontsize = maxlength > 6 ? 12 : 16;
 
     /**
      * @desc 最终图表需要的yAxis数据结构
