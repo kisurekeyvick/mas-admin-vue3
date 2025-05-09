@@ -806,14 +806,6 @@ const apis = {
       params: query,
     });
   },
-  /** 【系统】【通过probase换取词条的token】 */
-  loginByProbaseToken: (data?: any) => {
-    return service({
-      url: `/wikiapi/wx/loginByProbaseToken?pb_token=${data.pb_token}`,
-      method: 'post',
-      data: data,
-    });
-  },
   /** 【系统埋点】记录交互、访问量 */
   recordBurialPoint: (data?: any) => {
     return service({
