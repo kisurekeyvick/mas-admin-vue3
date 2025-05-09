@@ -488,9 +488,16 @@ const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => 
           child.select = !child.select;
           secondCategoryNode = cloneDeep(child);
           const targetIndicator = child.categoryList.find(i => i.id === defaultId);
-          indicator = targetIndicator || child.categoryList[0];
+          if (targetIndicator) {
+            indicator = targetIndicator;
+          }
+          // indicator = targetIndicator || child.categoryList[0];
         }
       });
+
+      if (!indicator && Array.isArray(children) && children.length > 0 && children[0]?.categoryList?.[0]) {
+        indicator = children[0].categoryList[0];
+      }
 
       /** 更新选中 */
       appStore.updateSelectedTreeNodeInfo({
@@ -530,7 +537,7 @@ defineExpose({
 const loadMcsCategoryList = () => {
   spinning.value = true;
 
-  const { metricId } = query;
+  const { metricId, categoryId } = query;
 
   apis.getAllCategoryAndMetric({
     source: props.theme
@@ -550,7 +557,7 @@ const loadMcsCategoryList = () => {
           nodeList: list,
           metricId: metricId as string
         });
-
+        debugger
         selectTargetIndicator(targetNode, metricId as string);
       } else {
         /** 默认选中第一个 */
