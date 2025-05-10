@@ -1,20 +1,20 @@
 {
     "login": {
-        "title": "内测CO工具"
+        "title": "运营指标计算分析工具"
     },
     "analyer": {
-        "COMET": "CO",
-        "CAMET": "CA",
-        "SHARE": "SHA"
+        "COMET": "COMET",
+        "CAMET": "CAMET",
+        "SHARE": "SHARE"
     },
     "front": {
         "home": {
-            "title": "内测CO工具"
+            "title": "运营指标计算分析工具"
         }
     },
     "components": {
         "frontTopLayout": {
-            "title": "内测CO工具"
+            "title": "运营指标计算分析工具"
         }
     }
 }
