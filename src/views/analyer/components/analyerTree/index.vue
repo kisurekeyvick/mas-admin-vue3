@@ -459,6 +459,27 @@ const loadRootMcsCategoryItemList = async (rootNode: TreeNode): Promise<TreeNode
 
 /**
  * @function
+ * @desc 获取默认的指标
+ */
+const getDefaultIndicator = (children: TreeNode[]): ICategoryItem | null => {
+  let result = null;
+
+  children.forEach(child => {
+    if (result) {
+      return;
+    }
+
+    const { categoryList } = child;
+    if (Array.isArray(categoryList) && categoryList.length > 0) {
+      result = categoryList[0];
+    }
+  });
+
+  return result;
+}
+
+/**
+ * @function
  * @desc 默认选中第一层的指标，并加载其数据
  */
 const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => {
@@ -495,8 +516,9 @@ const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => 
         }
       });
 
-      if (!indicator && Array.isArray(children) && children.length > 0 && children[0]?.categoryList?.[0]) {
-        indicator = children[0].categoryList[0];
+      if (!indicator) {
+        /** 如果没有找到指标，这默认展示第一个 */
+        indicator = getDefaultIndicator(children);
       }
 
       /** 更新选中 */
@@ -557,7 +579,6 @@ const loadMcsCategoryList = () => {
           nodeList: list,
           metricId: metricId as string
         });
-        debugger
         selectTargetIndicator(targetNode, metricId as string);
       } else {
         /** 默认选中第一个 */
