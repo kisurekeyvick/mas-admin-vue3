@@ -172,6 +172,9 @@ import {
   computed, reactive, ref, watchEffect, createVNode, onMounted, watch,
   nextTick
 } from 'vue';
+import { localStorage } from '@/utils/storage/index';
+import { StorageListEnum, PageTypeEnum } from '@/utils/enums/storage';
+import { getLoginUserInfo } from '@/views/login/config';
 import { useRouter } from 'vue-router';
 import { topMenuEnum, themeConfigList, getTopMenuByTitle } from '@/views/analyer/components/analyerHead/config';
 import DragBox from '@/components/dragBox/index.vue';
@@ -576,10 +579,30 @@ const initPageStatus = async () => {
   //   yearList: yearListValue as string
   // });
 
-  const { theme } = query;
+  const { theme, token } = query;
   const theTheme = getTopMenuByTitle(theme);
-  // searchCategory.value = { ...searchCategoryValue };
-  appStore.updateThemeInfo(theTheme.key);
+
+  if (token) {
+    localStorage.set(StorageListEnum.TOKEN, token);
+    await getLoginUserInfo(appStore);
+    return new Promise((resolve) => {
+      appStore.updateThemeInfo(theTheme.key);
+      resolve('')
+    })
+  } else {
+    return new Promise((resolve) => {
+      appStore.updateThemeInfo(theTheme.key);
+      resolve('')
+    })
+  }
+
+
+  // localStorage.set(StorageListEnum.TOKEN, token);
+  // await getLoginUserInfo(appStore);
+  // // searchCategory.value = { ...searchCategoryValue };
+  // appStore.updateThemeInfo(theTheme.key);
+
+  
   // appStore.updateSelectedTreeNodeInfo({
   //   firstCategoryNode: null,
   //   secondCategoryNode:null,
@@ -589,10 +612,11 @@ const initPageStatus = async () => {
 }
 
 onMounted(() => {
-  initPageStatus();
-  AnalyerChartRef?.value?.initChartData();
-  // initPageStatus();
-  loadPPPMetrics();
+  initPageStatus().then(() => {
+    AnalyerChartRef?.value?.initChartData();
+    // initPageStatus();
+    loadPPPMetrics();
+  });
 });
 </script>
 <script lang="ts">
