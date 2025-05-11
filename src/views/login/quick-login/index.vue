@@ -2,7 +2,12 @@
     <a-layout>
       <a-layout-content>
         <div class="quickLogin">
-            <div class="quickLogin-video">
+          <a-spin 
+              tip="Loading..."
+              :spinning="spinning"
+              size="large"
+          />
+            <!-- <div class="quickLogin-video">
                 <video
                     :muted="true"
                     :autoplay="true"
@@ -12,7 +17,7 @@
                     >
                     <source :src="videoUrL" type="video/mp4" />
                 </video>
-            </div>
+            </div> -->
         </div>
       </a-layout-content>
     </a-layout>
@@ -42,6 +47,7 @@ const videoUrL = computed(() => {
   return `${currentUrl}/smres/wiki/bgv.mp4`;
 });
 
+const spinning = ref<boolean>(true)
 
 const getQuerys = (e: string) => {
     if (!e) return "";
@@ -106,8 +112,23 @@ export default { name: 'QuickLogin' };
 </script>
 <style scoped lang="scss">
 .quickLogin {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &-video {
+    width: 100vw;
     height: 100vh;
-    overflow: hidden;
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+    }
+  }
 
     // &-video {
     //     width: 100%;
