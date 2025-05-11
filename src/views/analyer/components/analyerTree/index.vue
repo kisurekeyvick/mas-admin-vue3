@@ -483,6 +483,9 @@ const getDefaultIndicator = (children: TreeNode[]): ICategoryItem | null => {
  * @desc 默认选中第一层的指标，并加载其数据
  */
 const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => {
+  if (!treeNode) {
+    return;
+  }
   const { id, children, categoryList } = treeNode;
   let indicator: ICategoryItem | null = null;
   await toggleExpandFirstCategoryItem(treeNode).then(() => {

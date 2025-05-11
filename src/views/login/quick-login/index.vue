@@ -80,10 +80,6 @@ const getDirectUrl = () => {
         await getLoginUserInfo(appStore);
         
         if (directUrl) {
-          console.log('directUrl', directUrl)
-          const params = getQuerys(directUrl);
-          console.log('解析参数', params);
-          debugger
           setTimeout(() => {
             window.location.href = directUrl;
           }, 50);

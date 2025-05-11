@@ -270,6 +270,18 @@ const handleSearchChange = (resData: any) => {
     searchCategory.value = null;
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
+
+    const { categoryId, metricId } = query;
+    const nextQuery = {
+      theme: useLanguage(['analyer', menu]),
+      yearList: yearList.value.actualValue.join(','),
+      metricId,
+      categoryId
+    };
+
+    router.push({
+      query: nextQuery
+    });
   }
 }
 
@@ -556,26 +568,28 @@ const updateYearListByMetricId = async ({
  * @function
  * @desc 初始化页面状态
  */
-// const initPageStatus = async () => {
-//   const { categoryId, metricId, theme, yearList: yearListValue } = query;
-//   const searchCategoryValue = { categoryId, metricId, id: metricId };
-//   yearList.value = await updateYearListByMetricId({
-//     metricId: metricId as string,
-//     yearList: yearListValue as string
-//   });
+const initPageStatus = async () => {
+  // const { categoryId, metricId, theme, yearList: yearListValue } = query;
+  // const searchCategoryValue = { categoryId, metricId, id: metricId };
+  // yearList.value = await updateYearListByMetricId({
+  //   metricId: metricId as string,
+  //   yearList: yearListValue as string
+  // });
 
-//   const theTheme = getTopMenuByTitle(theme);
-//   searchCategory.value = { ...searchCategoryValue };
-//   appStore.updateThemeInfo(theTheme.key);
-//   appStore.updateSelectedTreeNodeInfo({
-//     firstCategoryNode: null,
-//     secondCategoryNode:null,
-//     indicator: cloneDeep(searchCategoryValue),
-//     action: 'URLSEARCH'
-//   });
-// }
+  const { theme } = query;
+  const theTheme = getTopMenuByTitle(theme);
+  // searchCategory.value = { ...searchCategoryValue };
+  appStore.updateThemeInfo(theTheme.key);
+  // appStore.updateSelectedTreeNodeInfo({
+  //   firstCategoryNode: null,
+  //   secondCategoryNode:null,
+  //   indicator: cloneDeep(searchCategoryValue),
+  //   action: 'URLSEARCH'
+  // });
+}
 
 onMounted(() => {
+  initPageStatus();
   AnalyerChartRef?.value?.initChartData();
   // initPageStatus();
   loadPPPMetrics();

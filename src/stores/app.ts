@@ -126,7 +126,7 @@ export const useAppStore = defineStore('app', () => {
     /** 主题配置信息 */
     const themeInfo = ref<IThemeInfo>(themeConfigList[topMenuEnum.COMET])
     function updateThemeInfo(theme: topMenuEnum) {
-        const colorList = themeConfigList[theme];
+        const colorList = themeConfigList[theme] || topMenuEnum.COMET;
         themeInfo.value = colorList;
     }
 
