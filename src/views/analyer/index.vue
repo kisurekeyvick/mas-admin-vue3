@@ -271,17 +271,29 @@ const handleSearchChange = (resData: any) => {
     yearList.value = getDefaultYearList();
     canHistoryMenu.value = true;
 
-    const { categoryId, metricId } = query;
+    // const { categoryId, metricId } = query;
     const nextQuery = {
       theme: useLanguage(['analyer', menu]),
       yearList: yearList.value.actualValue.join(','),
-      metricId,
-      categoryId
+      metricId: '',
     };
 
-    router.push({
+    appStore.updateSelectedTreeNodeInfo({
+      firstCategoryNode: null,
+      secondCategoryNode: null,
+      indicator: null,
+      action: ''
+    });
+
+    router.replace({
       query: nextQuery
     });
+
+    setTimeout(() => {
+      AnalyerTreeRef?.value?.loadMcsCategoryList();
+    }, 50);
+    // const { origin, pathname }  = window.location;
+    // const urlPrefix = `${origin}${pathname}#/analyer/${paramsToQuery(nextQuery)}`
   }
 }
 

@@ -290,4 +290,19 @@ export const getEncryptorInfo = (strInfo: string): {
   };
 }
 
-
+export const getUrlQuerys = (e: string) => {
+  if (!e) return "";
+  var t = {},
+  r = [],
+  n = "",
+  a = "";
+  try {
+      var i = [];
+      if (e.indexOf("?") >= 0 && (i = e.substring(e.indexOf("?") + 1, e.length).split("&")), i.length > 0) for (var o in i) n = (r = i[o].split("="))[0],
+      a = r[1],
+      t[n] = a
+  } catch(s) {
+      t = {}
+  }
+  return t
+}

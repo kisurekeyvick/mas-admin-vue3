@@ -225,7 +225,7 @@
               </template>
 
               <template v-if="treeRoot.children.length === 0">
-                <el-empty description="暂无数据" />
+                <el-empty description="暂无二级分类" />
               </template>
             </div>
           </template>
@@ -247,7 +247,8 @@ import type { ISearchItem } from '@/views/analyer/components/analyerHead/config'
 import { buildTreeNodeList, findTargetNodeByMetricId } from './config';
 import type { TreeNode, ICategoryItem } from './config';
 import { cloneDeep } from 'lodash';
-import { resolve } from 'dns';
+import { getUrlQuerys } from '@/utils/common/index';
+
 
 /** 获取查询参数 */
 const router = useRouter();
@@ -287,10 +288,18 @@ const treeList = ref<TreeNode[]>([]);
 const isTreeNodeSelectByAppStore = (curNode: TreeNode, 
   matchFields: 'firstCategoryNode' | 'secondCategoryNode' | 'indicator') => {
   const selectedTreeNode = appStore?.selectedTreeNodeInfo?.[matchFields];
+
   if (!selectedTreeNode) {
     return false;
   }
-  
+
+  const { indicator } = appStore?.selectedTreeNodeInfo;
+  if (indicator && Array.isArray(curNode.categoryList)) {
+    curNode.categoryList.forEach(i => {
+      i.select = i.id === indicator.id;
+    });
+  }
+
   return curNode.id === selectedTreeNode.id;
 }
 
@@ -491,7 +500,12 @@ const selectTargetIndicator = async (treeNode: TreeNode, defaultId?: string) => 
   await toggleExpandFirstCategoryItem(treeNode).then(() => {
     if (categoryList.length > 0) {
       /** 如果第一层有数据，则直接选中第一个指标 */
-      indicator = cloneDeep(categoryList[0]);
+      const targetIndicator = categoryList.find(i => i.id === defaultId);
+      if (targetIndicator) {
+        indicator = targetIndicator;
+      } else {
+        indicator = cloneDeep(categoryList[0]);
+      }
 
       /** 更新选中 */
       appStore.updateSelectedTreeNodeInfo({
@@ -551,10 +565,6 @@ const loadDefaultIndicator = () => {
   selectTargetIndicator(treeList.value[0]);
 }
 
-defineExpose({
-  'loadDefaultIndicator': loadDefaultIndicator
-});
-
 /**
  * @function
  * @desc 加载全部分类
@@ -562,7 +572,7 @@ defineExpose({
 const loadMcsCategoryList = () => {
   spinning.value = true;
 
-  const { metricId, categoryId } = query;
+  const { metricId, categoryId } = getUrlQuerys(window.location.href);
 
   apis.getAllCategoryAndMetric({
     source: props.theme
@@ -592,6 +602,11 @@ const loadMcsCategoryList = () => {
     spinning.value = false;
   });
 }
+
+defineExpose({
+  'loadDefaultIndicator': loadDefaultIndicator,
+  'loadMcsCategoryList': loadMcsCategoryList
+});
 
 /**
  * @function

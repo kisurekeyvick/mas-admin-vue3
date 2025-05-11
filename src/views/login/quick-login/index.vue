@@ -27,6 +27,8 @@ import {
   computed, defineComponent, onMounted, reactive, ref,
   onBeforeMount
 } from 'vue';
+import { getTopMenuByTitle } from '@/views/analyer/components/analyerHead/config';
+import DragBox from '@/components/dragBox/index.vue';
 import type { UnwrapRef } from 'vue';
 import { Form } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
@@ -86,6 +88,11 @@ const getDirectUrl = () => {
         await getLoginUserInfo(appStore);
         
         if (directUrl) {
+          const { theme } = getQuerys(directUrl) as any;
+          if (theme) {
+            const theTheme = getTopMenuByTitle(theme);
+            appStore.updateThemeInfo(theTheme.key);
+          }
           setTimeout(() => {
             window.location.href = directUrl;
           }, 50);

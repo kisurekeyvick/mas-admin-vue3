@@ -9,6 +9,7 @@ import type { IMetricsData } from '@/views/analyer/components/analyerChart/confi
 import { StorageListEnum } from '@/utils/enums/storage';
 import { localStorage } from '@/utils/storage/index';
 import { cloneDeep } from 'lodash-es';
+import { getUrlQuerys } from '@/utils/common/index';
 
 export interface IWikiInfo {
     directoryInfo: IWikiTreeItem | null
@@ -98,6 +99,14 @@ const getIsAppAdmin = (): boolean => {
     return false;
 }
 
+const getThemeByUrl = () => {
+    const { theme } = getUrlQuerys(window.location.href) as any;
+    if (theme) {
+        return themeConfigList[theme];
+    }
+    return themeConfigList[topMenuEnum.COMET];
+}
+
 export const useAppStore = defineStore('app', () => {
     // return { count, doubleCount, increment }
     const wikiToken = ref('')
@@ -124,7 +133,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     /** 主题配置信息 */
-    const themeInfo = ref<IThemeInfo>(themeConfigList[topMenuEnum.COMET])
+    const themeInfo = ref<IThemeInfo>(getThemeByUrl())
     function updateThemeInfo(theme: topMenuEnum) {
         const colorList = themeConfigList[theme] || topMenuEnum.COMET;
         themeInfo.value = colorList;
