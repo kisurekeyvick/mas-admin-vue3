@@ -73,27 +73,13 @@ const getDirectUrl = () => {
   return directUrl;
 }
 
-/**
- * @function
- * @desc 更新token
- */
- const updateToken = async () => {
-  const searchParams: {
-    [key: string]: any
-  } = getQuerys(window.location.href);
-  const { token: urlToken, nextPage, joinSource } = searchParams;
-  const directUrl = getDirectUrl();
-
-  let token = urlToken;
-  if (token && !joinSource) {
-    /** 第三方登录，token转化 */
-    const { accessToken, refreshToken } = await apis.loginByTdToken(token).catch(() => {
-      /** 转化是被之后，则设置token为空字符串，最后直接返回login页面 */
-      token = '';
-    });
-    token = accessToken;
-  }
-
+const doIfToken = async ({
+  token, directUrl, nextPage
+}: {
+  token: string
+  directUrl: string
+  nextPage: string
+}) => {
   if (token) {
         localStorage.set(StorageListEnum.TOKEN, token);
         await getLoginUserInfo(appStore);
@@ -110,13 +96,40 @@ const getDirectUrl = () => {
           return;
         }
 
-        if (nextPage === 'admin') {
-          router.push({ path: '/admin/dashboard' });
-        } else {
-          router.push({ path: '/frontV2' });
-        }
+        router.push({ path: '/analyer' });
   } else {
     router.push({ path: '/' });
+  }
+}
+
+/**
+ * @function
+ * @desc 更新token
+ */
+ const updateToken = async () => {
+  const searchParams: {
+    [key: string]: any
+  } = getQuerys(window.location.href);
+  const { token: urlToken, nextPage, joinSource } = searchParams;
+  const directUrl = getDirectUrl();
+
+  let token = urlToken;
+  if (token && !joinSource) {
+    /** 第三方登录，token转化 */
+    apis.loginByTdToken(token).then((res) => {
+      if (res.code === 0) {
+        const { accessToken } = res.data;
+        doIfToken({ token: accessToken, nextPage, directUrl });
+      } else {
+        doIfToken({ token: '', nextPage, directUrl });
+      }
+    }).catch(() => {
+      doIfToken({ token: '', nextPage, directUrl });
+    });
+  } else {
+    doIfToken({
+      token, nextPage, directUrl
+    });
   }
 };
 
