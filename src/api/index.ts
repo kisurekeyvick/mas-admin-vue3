@@ -29,6 +29,13 @@ const apis = {
       method: 'get'
     });
   },
+  /** 【登录】【第三方token转化】 */
+  loginByTdToken: (tdToken?: any) => {
+    return service({
+      url: `/masapi/app-api/auth/loginByTdToken?td_token=${tdToken}`,
+      method: 'post'
+    });
+  },
   /** 【登录】退出登陆 */
   logOut: (data?: any) => {
     return service({

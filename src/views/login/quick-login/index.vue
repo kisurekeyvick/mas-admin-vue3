@@ -81,8 +81,19 @@ const getDirectUrl = () => {
   const searchParams: {
     [key: string]: any
   } = getQuerys(window.location.href);
-  const { token, nextPage } = searchParams;
+  const { token: urlToken, nextPage, joinSource } = searchParams;
   const directUrl = getDirectUrl();
+
+  let token = urlToken;
+  if (token && !joinSource) {
+    /** 第三方登录，token转化 */
+    const { accessToken, refreshToken } = await apis.loginByTdToken(token).catch(() => {
+      /** 转化是被之后，则设置token为空字符串，最后直接返回login页面 */
+      token = '';
+    });
+    token = accessToken;
+  }
+
   if (token) {
         localStorage.set(StorageListEnum.TOKEN, token);
         await getLoginUserInfo(appStore);
